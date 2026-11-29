@@ -19,7 +19,7 @@
 #pmapa .pm-top{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:6px}
 #pmapa .pm-logo{font-weight:800;font-size:20px;color:var(--g)}#pmapa .pm-logo span{color:#a16207}
 #pmapa .pm-x{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700}
-#pmapa h1{font-size:26px;margin:6px 0 4px;line-height:1.2}
+#pmapa h1{font-size:26px;margin:6px 0 4px;line-height:1.2;outline:none}
 #pmapa .pm-sub{color:var(--mut);margin:0 0 14px;font-size:15px;line-height:1.45}
 #pmapa .pm-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;overflow:clip;box-shadow:var(--sh)}
 #pmapa .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
@@ -110,7 +110,7 @@
     root.id = "pmapa"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Elegí tu provincia");
     root.innerHTML = `<div class="pm-in">
       <div class="pm-top"><div class="pm-logo">🛒 Super<span>Barato</span></div>${primera ? "" : '<button class="pm-x" type="button" data-pmx>✕ Cerrar</button>'}</div>
-      <h1>${primera ? "¡Bienvenido! ¿Desde qué provincia comprás?" : "Cambiar de provincia"}</h1>
+      <h1 tabindex="-1">${primera ? "¡Bienvenido! ¿Desde qué provincia comprás?" : "Cambiar de provincia"}</h1>
       <p class="pm-sub">Elegí tu provincia en el mapa (o en la lista) y te mostramos solo los supermercados, precios y descuentos de ahí. La podés cambiar cuando quieras desde el botón 🗺️ de arriba.</p>
       <div class="pm-box"><div class="mapwrap">
         <div class="stage"><div class="plano"></div><div class="tt"></div></div>
@@ -118,7 +118,7 @@
           <h2>🔍 Zoom</h2>
           <p>Acá ves de cerca la provincia que señalás. También podés tocarla acá para elegirla.</p>
           <div class="zoombox"><svg id="pmzoom" viewBox="0 0 100 100"></svg><div class="zname"></div></div>
-          <div class="zbtns"><button type="button" data-zcaba>📍 CABA y alrededores</button><button type="button" data-zpais>🇦🇷 Todo el país</button></div>
+          <div class="zbtns"><button type="button" data-zcaba>🔍 Ver CABA y alrededores</button><button type="button" data-zpais>🔍 Ver todo el país</button></div>
           <div class="lista"><p>¿Preferís elegir de una lista?</p><select aria-label="Elegí tu provincia de la lista"><option value="">Elegí tu provincia…</option></select></div>
         </div>
       </div>
@@ -127,6 +127,9 @@
     </div>`;
     document.body.appendChild(root);
     document.documentElement.style.overflow = "hidden";
+    // la página de atrás queda "inerte" (sin foco del teclado ni lectura del lector de pantalla) mientras se elige
+    const inertes = [...document.body.children].filter(el => el !== root && !el.inert && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName));
+    for (const el of inertes) el.inert = true;
     const $ = s => root.querySelector(s);
     const plano = $(".plano"), tt = $(".tt"), stage = $(".stage"), sel = $("select"), zoom = $("#pmzoom"), zname = $(".zname");
 
@@ -263,7 +266,7 @@
 
     let resolver;
     const tecla = e => { if (e.key === "Escape" && !primera) cerrar(null); };
-    const cerrar = v => { document.removeEventListener("keydown", tecla); document.documentElement.style.overflow = ""; root.remove(); resolver(v); };
+    const cerrar = v => { document.removeEventListener("keydown", tecla); document.documentElement.style.overflow = ""; for (const el of inertes) el.inert = false; root.remove(); resolver(v); };
     function elegir(n) {
       elegida = n; ultimoToque = null; fijar(n); zActual = null; zoomA(n);
       base.querySelectorAll(".prov").forEach(p => p.classList.toggle("sel", p.dataset.n === n));
@@ -276,6 +279,7 @@
     if (!primera) $(".elegido .txt").textContent = "👆 Tocá la provincia nueva en el mapa.";
     const ini = actual && POR_COD[actual] ? POR_COD[actual][1] : null;
     if (ini) elegir(ini); else zoomVista("ins");
+    $("h1").focus({ preventScroll: true });
     window.cerrarMapa = primera ? null : () => { if (root.isConnected) cerrar(null); };
     return new Promise(r => { resolver = r; });
   };

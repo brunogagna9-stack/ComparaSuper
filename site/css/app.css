@@ -14,7 +14,7 @@
 }
 [data-theme="dark"]{
   color-scheme:dark;
-  --g:#2fbf89; --g2:#27a576; --gl:#173b2c; --gll:#13291f; --gtx:#5fd6a7;
+  --g:#13865f; --g2:#0f7350; --gl:#173b2c; --gll:#13291f; --gtx:#5fd6a7;
   --hdr:#0b3d2c; --hdr2:#0f5a40;
   --y:#ffc23d; --yl:#3a2e10; --ytx:#ffd77a; --r:#f06a6a; --rl:#3d1c1c; --rtx:#ffb3b3; --bl:#1b2747; --btx:#a9c1ff;
   --ink:#e7efea; --ink2:#bccbc3; --mut:#8fa197; --line:#26352e; --bg:#0d1512; --card:#16211c; --soft:#1e2c25;
@@ -613,7 +613,7 @@ body.noscroll{overflow:hidden}
 .vopts button:hover,.vopts button.on{background:var(--gll)}
 .vopts .vi{font-size:20px;width:24px;text-align:center}
 .vopts small{display:block;color:var(--mut);font-size:12px}
-.vopts b{margin-left:auto;color:var(--g)}
+.vopts b{margin-left:auto;color:var(--gtx)}
 .fpromo{display:flex!important;align-items:center;gap:8px;background:var(--yl);color:var(--ytx);border-radius:10px;padding:10px 12px!important;font-weight:700;margin:4px 0 6px}
 .grid.v-m{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid.v-s{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -1266,7 +1266,7 @@ header.site{view-transition-name:encabezado}
 .hmenu .hmk{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);padding:8px 10px 4px}
 .hmenu a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
 .hmenu a:hover,.hmenu a:focus-visible{background:var(--gll);outline:none}
-.hmenu a .ic{width:20px;height:20px;flex:none;margin-top:1px;color:var(--g)}
+.hmenu a .ic{width:20px;height:20px;flex:none;margin-top:1px;color:var(--gtx)}
 .hmenu a span{display:flex;flex-direction:column;line-height:1.25}
 .hmenu a b{font-size:14.5px}.hmenu a small{font-size:12.5px;color:var(--mut)}
 @media (max-width:640px){.hmenu{display:none!important}}
@@ -1421,3 +1421,29 @@ h3.misg{font-size:14px;margin:14px 0 6px;color:var(--mut)}
 [data-theme="dark"] .nalerta{background:#3a2f12;color:#ffe3a1}
 
 .refl{display:inline-block;margin-top:6px;font-size:13px;color:var(--mut,#64748b)}
+
+/* ---- jueces (nov 2026): aviso de datos en una línea, dentro de la vista (sin saltos al cargar) ---- */
+#view > .avisodatos{display:flex;align-items:flex-start;gap:6px;padding:6px 8px 6px 14px;text-align:left;font-size:13px;line-height:1.4;border:0;border-bottom:1px solid #f0d58a}
+[data-theme=dark] #view > .avisodatos{border-color:#5c4a12}
+.avisodatos details{flex:1;min-width:0}
+.avisodatos summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:2px 0}
+.avisodatos summary::-webkit-details-marker{display:none}
+.avisodatos .avmas{text-decoration:underline;font-weight:600;white-space:nowrap}
+.avisodatos details[open] .avmas{display:none}
+.avisodatos .avtxt{padding:4px 0 2px}
+.avisodatos .avx{flex:none;width:32px;height:32px;margin:-4px -2px -4px 0;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;border-radius:8px}
+.avisodatos .avx:hover{background:rgba(0,0,0,.08)}
+/* botones de ayuda: uno solo ("Ayuda") en todas las pantallas; en el celular van en el menú "Más" y no tapan nada */
+.fab.fmas{display:flex}
+.fabs .fab:not(.fmas){display:none}
+.fabs.abierto .fab:not(.fmas){display:flex;animation:fabin .16s ease-out}
+.fabs.abierto .fab:not(.fmas) .ft{display:inline;padding-right:16px}
+.fabs.abierto .fab:not(.fmas){padding-left:14px}
+.fabs{flex-direction:column-reverse}
+@media (max-width:640px){
+  .fabs{display:none}
+  .chat{bottom:calc(72px + env(safe-area-inset-bottom));height:calc(100vh - 160px)}
+}
+/* en el iPhone, un campo con letra menor a 16 px hace zoom al tocarlo: en el celular, 16 px */
+@media (max-width:900px) and (pointer:coarse){input,select,textarea{font-size:16px!important}}
+#view{min-height:100vh}

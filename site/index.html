@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://superbarato.com.ar/">
 <meta property="og:image" content="https://superbarato.com.ar/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>try{var t=JSON.parse(localStorage.getItem("cs_tema"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem("cs_tema"))||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://wsrv.nl" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -116,6 +116,7 @@
   <a href="#" data-ticket><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> Escanear un ticket</a>
   <a href="#como"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Cómo funciona</a>
   <a href="#sugerencias"><svg class="ic" aria-hidden="true"><use href="#i-message-circle"/></svg> Dejanos tu sugerencia</a>
+  <a href="#" data-bot role="button"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg> Asistente virtual</a>
   <a href="#" data-aporte target="_blank" rel="noopener" id="baporte" hidden>☕ Apoyá SuperBarato</a>
   <a href="#" data-tour><svg class="ic" aria-hidden="true"><use href="#i-circle-help"/></svg> Guía rápida</a>
   <a href="#" data-instalar><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg> Instalar como app</a>

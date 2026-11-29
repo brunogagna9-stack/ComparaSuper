@@ -11,10 +11,10 @@ test.beforeEach(async ({ page }) => {
 // además del "style" de las capturas, se oculta en la página misma: el aviso cambia de largo según la fecha y corría todo
 const listo = async page => {
   await page.waitForFunction(() => typeof READY !== "undefined" && READY, null, { timeout: 45000 });
-  await page.addStyleTag({ content: "#avisodatos{display:none!important}" });
+  await page.addStyleTag({ content: "#avisodatos,.avisodatos{display:none!important}" });
 };
 // el aviso de "precios de hace N días" depende de la fecha de los datos: se oculta para que no corra la página
-const opciones = page => ({ animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01, style: "#avisodatos{display:none!important}",
+const opciones = page => ({ animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01, style: "#avisodatos,.avisodatos{display:none!important}",
   mask: [page.locator("#fupd"), page.locator(".anuncio"), page.locator("#pbtn .cnt"), page.locator(".fabs")] });
 
 for (const [nombre, hash] of [["conocenos", "#nosotros"], ["terminos", "#legal"], ["como-funciona", "#como"]]) {

@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "SuperBarato · Precios de supermercados",
   "short_name": "SuperBarato",
   "description": "Compará precios de supermercados y mayoristas de todo el país, ofertas y descuentos de bancos y billeteras.",
@@ -13,13 +14,25 @@
       "src": "img/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "img/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "share_target": {
@@ -62,6 +75,34 @@
           "sizes": "192x192"
         }
       ]
+    }
+  ],
+  "categories": [
+    "shopping",
+    "food",
+    "finance"
+  ],
+  "screenshots": [
+    {
+      "src": "img/capturas/celular-inicio.png",
+      "sizes": "1080x2340",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Inicio con ofertas y descuentos del día"
+    },
+    {
+      "src": "img/capturas/celular-conviene.png",
+      "sizes": "1080x2340",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "¿Dónde conviene mi compra?"
+    },
+    {
+      "src": "img/capturas/pc-inicio.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "SuperBarato en la computadora"
     }
   ]
 }

@@ -81,7 +81,10 @@ function applyTheme(t) {
   const bt = $("[data-tema]"); if (bt) bt.innerHTML = t === "dark" ? ic("sun") + " Modo claro" : ic("moon") + " Modo oscuro";
   const m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0b3d2c" : "#0e7a55";
 }
-applyTheme(LS.get("cs_tema", "light"));
+// si la persona nunca eligió, se usa el tema del teléfono o la compu (y se sigue si lo cambia)
+const temaSis = matchMedia("(prefers-color-scheme: dark)");
+applyTheme(LS.get("cs_tema") || (temaSis.matches ? "dark" : "light"));
+temaSis.addEventListener?.("change", e => { if (!LS.get("cs_tema")) applyTheme(e.matches ? "dark" : "light"); });
 
 /* ---------- datos ---------- */
 let D, P, BY = {}, ST = {}, HIST, CFG = {};
@@ -199,6 +202,20 @@ function ensureLinks() {
   });
   return LINKS_P;
 }
+/* aviso de datos atrasados: una sola línea (con "Ver más") y se puede cerrar hasta que cambie la fecha de los precios.
+   Va adentro de la vista (#view) y se agrega en el mismo momento en que se dibuja cada pantalla, así no empuja la
+   página hacia abajo cuando aparece (antes daba un "salto" muy grande al cargar). */
+let AVISO = "";
+function avisoArmar(av, partes, corto) {
+  const clave = `${D.updated}|${D.stores.filter(st => st.viejo).map(st => st.id).join(",")}`;
+  av.remove();
+  if (LS.get("cs_aviso_cerrado") === clave) return;
+  AVISO = `<div class="avisodatos" role="status" data-clave="${esc(clave)}"><details><summary><span>${corto}</span><span class="avmas">Ver más</span></summary><div class="avtxt">${partes.join("<br>")}</div></details><button type="button" class="avx" data-avx aria-label="Cerrar aviso" title="Cerrar aviso">×</button></div>`;
+  avisoPoner();
+  new MutationObserver(avisoPoner).observe($("#view"), { childList: true });
+}
+function avisoPoner() { const v = $("#view"); if (AVISO && v && !v.querySelector(":scope > .avisodatos")) v.insertAdjacentHTML("afterbegin", AVISO); }
+document.addEventListener("click", e => { const x = e.target.closest("[data-avx]"); if (!x) return; const a = x.closest(".avisodatos"); LS.set("cs_aviso_cerrado", a.dataset.clave); AVISO = ""; a.remove(); });
 async function load() {
   const [m, p, c] = await Promise.all([
     PROV === "AR-C" || UBIC ? loadSuc().then(() => fetch(DIR() + "meta.json")).then(r => (r.ok ? r.json() : null)).catch(() => null) :
@@ -2316,6 +2333,7 @@ document.addEventListener("click", e => {
   const vm = $("#vmenu"); if (vm && vm.open && !vm.contains(e.target)) vm.open = false;
   if (e.target.closest("[data-ubic]")) { e.preventDefault(); modalUbic(); return; }
   if (e.target.closest("[data-scan]")) { e.preventDefault(); modalScan(); return; }
+  if (e.target.closest("[data-bot]")) { e.preventDefault(); if (!$("#bsheet").hidden) masShow(false); botOpen(true); return; }
   if (e.target.closest("[data-tour]")) { e.preventDefault(); if (!$("#bsheet").hidden) masShow(false); startTour(); return; }
   const ag = e.target.closest("[data-agendar]"); if (ag) { e.preventDefault(); modalAgendar(ag.dataset.agendar); return; }
   const cm = e.target.closest("[data-cmp]"); if (cm) { e.preventDefault(); cmpToggle(cm.dataset.cmp); if (!$("#drawer").hidden && openProduct.id) { const st = $("#drawer").scrollTop; openProduct(openProduct.id); $("#drawer").scrollTop = st; } return; }
@@ -2736,9 +2754,9 @@ const TOUR = [
   ["#uloc", "📍 Tu ubicación", "Te mostramos los comercios que tenés cerca y sus promos."],
   [".hbtn.cart", "🛒 Mi carrito", "Sumá productos con el +. Después lo mandás por WhatsApp o lo usás en el súper para ir tachando."],
   [".tabs a[data-v=conviene]", "📊 ¿Dónde conviene mi compra?", "Te dice en qué súper, qué día y con qué medio de pago sale menos toda tu compra.", "desk"],
-  ["#bmore", "☰ Más opciones", "Acá están Descuentos por día, ¿Dónde conviene?, tu carrito, el modo oscuro, el tamaño de letra y más.", "mob"],
+  ["#bmore", "☰ Más opciones", "Acá están Descuentos por día, ¿Dónde conviene?, tu carrito, la guía, el asistente, el modo oscuro, el tamaño de letra y más.", "mob"],
   ["#hsize", "Aa Tamaño de letra", "Si te cuesta leer, agrandá la letra de toda la página."],
-  ["#fmas", "🙋 Ayuda", "Tocá acá para ver esta guía otra vez, dejarnos una sugerencia o hablar con el asistente.", "mob"],
+  ["#fmas", "🙋 Ayuda", "Tocá acá para ver esta guía otra vez, dejarnos una sugerencia o hablar con el asistente.", "desk"],
   [".fab.guia", "❓ Guía rápida", "Si te perdés, tocá este botón y te volvemos a mostrar esta guía."],
   ["#botbtn", "🤖 Asistente", "¿Dudas? Preguntale al asistente: precios, descuentos del día o cómo usar la página."],
 ];
@@ -2756,7 +2774,7 @@ async function startTour() {
     showProgress: true, progressText: "{{current}} de {{total}}", nextBtnText: "Siguiente →", prevBtnText: "← Atrás", doneBtnText: "¡Listo!",
     allowClose: true, overlayOpacity: 0.55, stagePadding: 6, stageRadius: 12, popoverClass: "cs-tour", smoothScroll: true,
     steps: steps.map(([el, title, description]) => ({ element: el, popover: { title, description } })),
-    onDestroyed: () => { TOURD = null; ovDone("tour"); LS.set("cs_tour", 1); toast("¡Listo! La guía la podés volver a ver con el botón de ayuda, abajo a la derecha"); },
+    onDestroyed: () => { TOURD = null; ovDone("tour"); LS.set("cs_tour", 1); toast(innerWidth <= 640 ? "¡Listo! La guía la podés volver a ver desde el menú «Más»" : "¡Listo! La guía la podés volver a ver con el botón de ayuda, abajo a la derecha"); },
   });
   ovOpen("tour", () => TOURD && TOURD.destroy());
   TOURD.drive();
@@ -2765,7 +2783,7 @@ function tourViejo() { closeModal(); closeDrawer && !$("#drawer").hidden && clos
 function tourSteps() { const mob = innerWidth <= 640; return TOUR.filter(s => !s[3] || (s[3] === "mob") === mob).filter(s => { const el = $(s[0]); return el && el.getBoundingClientRect().width > 0; }); }
 function tourGo(i) {
   const steps = tourSteps(); if (i < 0) i = 0;
-  if (i >= steps.length) { if (!$("#tour")) return; $("#tour").remove(); ovDone("tour"); LS.set("cs_tour", 1); toast("¡Listo! La guía la podés volver a ver con el botón ❓ de abajo a la derecha"); return; }
+  if (i >= steps.length) { if (!$("#tour")) return; $("#tour").remove(); ovDone("tour"); LS.set("cs_tour", 1); toast(innerWidth <= 640 ? "¡Listo! La guía la podés volver a ver desde el menú «Más»" : "¡Listo! La guía la podés volver a ver con el botón de ayuda, abajo a la derecha"); return; }
   TOURI = i;
   const [sel, t, d] = steps[i], el = $(sel);
   el.scrollIntoView({ block: "nearest" });
@@ -3059,7 +3077,9 @@ listaCompartida();
     const onl = D.online_updated && Math.round((new Date(hoyAR) - new Date(D.online_updated)) / 864e5) <= 1;
     if (atraso >= 2) partes.push(`⚠️ <b>Los precios de sucursales son del ${fechaDM(D.updated)}</b>: hace ${atraso} días que no podemos actualizarlos desde la base oficial, así que pueden haber cambiado.${onl ? " Los precios online sí están al día." : ""}`);
     if (viejas.length) partes.push(`⚠️ ${viejas.length === 1 ? "La cadena" : "Las cadenas"} <b>${esc(viejas.join(", "))}</b> no ${viejas.length === 1 ? "informa" : "informan"} precios hace más de ${DIAS_VIEJO} días: ${viejas.length === 1 ? "la mostramos" : "las mostramos"} como «desactualizado» y no ${viejas.length === 1 ? "cuenta" : "cuentan"} para «el más barato».`);
-    if (av && partes.length) { av.innerHTML = partes.join("<br>"); av.hidden = false; }
+    const corto = atraso >= 2 ? `⚠️ <b>Precios de sucursales del ${fechaDM(D.updated)}</b> (hace ${atraso} días)${onl ? " · los online, al día" : ""}`
+      : `⚠️ ${viejas.length === 1 ? `<b>${esc(viejas[0])}</b> no informa` : `<b>${viejas.length} cadenas</b> no informan`} precios hace más de ${DIAS_VIEJO} días`;
+    if (av && partes.length) avisoArmar(av, partes, corto);
   }
   $("#mdot").hidden = !MEDIOS; $("#cdot").hidden = !FAV.size;
   saveLista(); refreshAvisos(); updUbic(); route();

@@ -7,7 +7,7 @@
 importScripts("js/vendor/workbox/workbox-sw.js");
 workbox.setConfig({ modulePathPrefix: "js/vendor/workbox/", debug: false });
 
-const VERSION = "cs-v12";
+const VERSION = "cs-v13";
 const { registerRoute, setCatchHandler } = workbox.routing;
 const { NetworkFirst, CacheFirst, StaleWhileRevalidate } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
@@ -42,7 +42,14 @@ registerRoute(({ url }) => /tile\.openstreetmap\.org$/.test(url.host) || (/tiles
   new CacheFirst({ cacheName: "cs-mapas", plugins: [new CacheableResponsePlugin({ statuses: [0, 200] }), new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: 14 * 24 * 3600, purgeOnQuotaError: true })] }));
 
 // sin señal y sin nada guardado para esa dirección: se muestra la página principal guardada
-setCatchHandler(async ({ request }) => {
+// (una página de producto /p/CODIGO.html se abre en la web principal con esa ficha: si se devolviera la página principal
+// en la dirección /p/..., los archivos de diseño no se encontrarían y se vería sin estilos)
+setCatchHandler(async ({ request, url }) => {
+  const base = new URL("./", self.registration.scope).pathname;
+  if (request.mode === "navigate" && url.pathname !== base && url.pathname !== base + "index.html") {
+    const m = url.pathname.match(/\/p\/(\d+)\.html$/);
+    return Response.redirect(self.registration.scope + (m ? `#p-${m[1]}` : url.hash), 302);
+  }
   if (request.mode === "navigate") return (await caches.match("index.html", { ignoreSearch: true })) || (await caches.match("./")) || Response.error();
   return Response.error();
 });
