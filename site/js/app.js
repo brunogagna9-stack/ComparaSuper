@@ -217,9 +217,10 @@ function avisoArmar(av, partes, corto) {
 function avisoPoner() { const v = $("#view"); if (AVISO && v && !v.querySelector(":scope > .avisodatos")) v.insertAdjacentHTML("afterbegin", AVISO); }
 document.addEventListener("click", e => { const x = e.target.closest("[data-avx]"); if (!x) return; const a = x.closest(".avisodatos"); LS.set("cs_aviso_cerrado", a.dataset.clave); AVISO = ""; a.remove(); });
 async function load() {
+  const metaP = PROV === "AR-C" || UBIC ? Promise.all([loadSuc(), fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null)]).then(([, m]) => m) :   // a la vez, no uno detrás del otro
+    fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
   const [m, p, c] = await Promise.all([
-    PROV === "AR-C" || UBIC ? loadSuc().then(() => fetch(DIR() + "meta.json")).then(r => (r.ok ? r.json() : null)).catch(() => null) :
-    fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null), fetch(PROV ? `data/p/${PCARP()}/promos.json` : "data/promos.json").then(r => (r.ok ? r.json() : Promise.reject())).catch(() => fetch("data/promos.json").then(r => r.json())),
+    metaP, fetch(PROV ? `data/p/${PCARP()}/promos.json` : "data/promos.json").then(r => (r.ok ? r.json() : Promise.reject())).catch(() => fetch("data/promos.json").then(r => r.json())),
     fetch("config.json").then(r => r.json()).catch(() => ({}))]);
   P = p; CFG = c || {};
   aporteListo();
@@ -966,7 +967,8 @@ async function vMapa() {
     <p class="sub" style="margin-top:8px">Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Ubicaciones de la base oficial de precios; algunas son aproximadas.</p>
   </section></div>`;
   let L;
-  try { [L] = await Promise.all([cargarLeaflet(), loadSuc(), loadProducts()]); } catch { $("#mapa").innerHTML = '<div class="empty">No se pudo cargar el mapa. Revisá tu conexión.</div>'; return; }
+  // el catálogo completo solo hace falta para saber cuánto sale tu carrito en cada sucursal: si no hay carrito, el mapa no lo espera
+  try { [L] = await Promise.all([cargarLeaflet(), loadSuc(), Object.keys(LISTA).length ? loadProducts() : null]); } catch { $("#mapa").innerHTML = '<div class="empty">No se pudo cargar el mapa. Revisá tu conexión.</div>'; return; }
   if (!$("#mapa")) return;   // te fuiste mientras cargaba
   // cuánto sale el carrito en cada cadena (en el local, hoy)
   const items = itemsOf(LISTA), tot = {};
@@ -975,7 +977,8 @@ async function vMapa() {
   const intro = () => { $("#mintro").innerHTML = (UBIC ? `Tu ubicación: <b>${esc(UBIC.label)}</b> (tocá el mapa o arrastrá el punto negro para cambiarla). ` : "<b>Tocá el mapa donde estás</b> para marcar tu ubicación, o usá el botón ➤. ")
     + "Tocá una sucursal para ver la dirección" + (items.length ? " y cuánto te sale tu carrito ahí." : "."); };
   intro();
-  const centro = UBIC ? [UBIC.lat, UBIC.lon] : (() => { const all = cadenas.flatMap(st => SUC[st.id].filter(sucValida)); if (!all.length) return OBELISCO; return [all.reduce((a, b) => a + b[0], 0) / all.length, all.reduce((a, b) => a + b[1], 0) / all.length]; })();
+  // en CABA, sin ubicación: el centro de la ciudad (el promedio de las sucursales caía en La Matanza)
+  const centro = UBIC ? [UBIC.lat, UBIC.lon] : PROV === "AR-C" ? OBELISCO : (() => { const all = cadenas.flatMap(st => SUC[st.id].filter(sucValida)); if (!all.length) return OBELISCO; return [all.reduce((a, b) => a + b[0], 0) / all.length, all.reduce((a, b) => a + b[1], 0) / all.length]; })();
   $("#mapa").innerHTML = "";
   // Con mouse (PC) la rueda acerca y aleja directo; en pantallas táctiles sigue pidiendo dos dedos para mover el mapa
   const conMouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -1169,7 +1172,7 @@ function buscarYa(q, esc, cb) {
   if (!window.Motor) { motorLocal().then(cb, () => {}); return null; }
   if (MOTOR_N !== D.products.length) { Motor.indexar(D.products); MOTOR_N = D.products.length; }
   const ws = Motor.partir(q), r = Motor.buscar(ws, esc), last = ws[ws.length - 1] || "";
-  return { ...r, comp: last ? Motor.completar(last).map(w => [...ws.slice(0, -1), w].join(" ")) : [], aprox: [], tam: null };
+  return { ...r, comp: last ? Motor.completar(last, ws.slice(0, -1)).map(w => [...ws.slice(0, -1), w].join(" ")) : [], aprox: [], tam: null };
 }
 const MARCA_PROPIA = /^(carrefour|cuisine ?& ?co|dia\b|great value|coto\b|check\b|best choice|jumbo\b|vea\b|disco\b)/;
 function results() {
@@ -1400,6 +1403,15 @@ function vOfertas() {
 }
 
 /* ---------- DESCUENTOS POR DÍA ---------- */
+/* para qué productos NO vale: rubros resumidos de las bases (scripts/exclusiones.py) y las frases tal cual, como prueba */
+function exclBloque(pr) {
+  const x = pr.excluye;
+  if (!x || !(x.no || []).length) return `<div class="excl nd"><b>🚫 ¿Para qué productos no vale?</b> Todavía no tenemos la lista de esta promo. Antes de pagar, mirá las bases: en muchas quedan afuera las carnes, los vinos o los electrodomésticos.</div>`;
+  return `<div class="excl"><b>🚫 No vale para:</b><div class="exchips">${x.no.map(n => `<span class="exc">${esc(n)}</span>`).join("")}</div>
+    ${x.nota ? `<div class="sub">${esc(x.nota)}</div>` : ""}
+    <details class="exfr"><summary>Qué dicen ${x.tipo === "prensa" ? "(según una nota periodística, no las bases oficiales)" : "las bases"}${x.fecha ? ` · leídas el ${fechaDM(x.fecha)}` : ""}</summary>
+      ${(x.frases || []).map(f => `<div class="acx">«${esc(f)}»</div>`).join("")}${x.fuente ? `<a href="${esc(x.fuente)}" target="_blank" rel="noopener">Ver la fuente ↗</a>` : ""}</details></div>`;
+}
 function promoCard(pr) {
   const m = medio(pr);
   return `<div class="promo">
@@ -1408,6 +1420,7 @@ function promoCard(pr) {
       <div class="pp">${pr.pct ? pr.pct + "%" : pr.cuotas + " cuotas"}</div></div>
     <div class="stores">${pr.stores.filter(s => ST[s]).map(s => storeChip(s)).join(" ")}</div>
     ${acumBadge(pr)}
+    ${exclBloque(pr)}
     ${bases(pr).length ? `<div class="basesrow">${basesBtns(pr)}</div>` : ""}${referidoLink(pr)}
     ${pr.stores.filter(s => ST[s] && ST[s].lista && ST[s].lista.length).map(s => `<div class="sub adher">Adheridos en ${esc(provCorto(PROV))}: ${ST[s].lista.map(esc).join(", ")}</div>`).join("")}
     ${(pr.bancos || []).length ? `<div class="bancos"><span class="sub">${pr.medio === "cuentadni" ? "Billetera de" : "Vale con tarjetas de"}:</span> ${pr.bancos.map(b => P.medioBy[b]).filter(Boolean).map(m => `<span class="bk" title="${esc(m.name)}">${medioBadge(m)}</span>`).join("")}</div>` : ""}
@@ -1637,6 +1650,24 @@ function ayudaVacia(modo) {
       <button class="btn sec sm" type="button" ${modo === "plan" ? `data-plan="${id}" data-replan` : `data-cmp="${id}"`}>${modo === "plan" ? "+ Sumar" : "⚖️ Sumar"}</button></div>`; }).join("")}`
       : `<p class="sub" style="margin:0">Los productos que abras van a aparecer acá para sumarlos de un toque.</p>`}</aside>`;
 }
+/* Cuando ningún comercio tiene todo: los productos que más faltan y, para cada uno, uno parecido (misma categoría,
+   mismo tipo de producto y tamaño parecido) que esté en más comercios. Es solo una sugerencia: la persona decide. */
+function reemplazos(items, rk) {
+  const top = rk.slice(0, Math.min(6, rk.length)); if (!top.length) return [];
+  const falta = new Map();
+  for (const b of top) for (const p of b.miss) falta.set(p.id, (falta.get(p.id) || 0) + 1);
+  const culpables = items.filter(({ p }) => (falta.get(p.id) || 0) >= Math.ceil(top.length / 2)).sort((a, b) => a.p.offers.length - b.p.offers.length).slice(0, 3);
+  const tipo = p => nrm(p.name).split(/[^a-z0-9ñ]+/).filter(Boolean)[0] || "";
+  const enPlan = new Set(items.map(x => x.p.id));
+  return culpables.map(({ p, qty }) => {
+    const t = tipo(p), opc = D.products.filter(q => !enPlan.has(q.id) && q.cat === p.cat && tipo(q) === t && q.offers.length >= p.offers.length + 3
+      && (!p.bq || !q.bq || (q.bu === p.bu && Math.abs(q.bq - p.bq) / p.bq <= 0.3)));
+    if (!opc.length) return { p, qty, alt: null };
+    const precio = q => { const v = q.offers.map(o => price1(o, "tienda")).filter(x => x > 0); return v.length ? Math.min(...v) : Infinity; };
+    opc.sort((a, b) => (b.offers.length - a.offers.length) || (precio(a) - precio(b)));
+    return { p, qty, alt: opc[0] };
+  });
+}
 function vConviene() {
   setTab("conviene");
   const items = itemsOf(PLAN);
@@ -1662,13 +1693,17 @@ function vConviene() {
   const splitGain = split && bst ? bst.total - split.total : 0;
   const pct = (a, b2) => b2 ? Math.round(a / b2 * 100) : 0;
 
+  const rmz = bst ? [] : reemplazos(items, rk);
+  const reempHtml = rmz.length ? `<div class="reemp"><b>💡 Lo que más falta:</b>${rmz.map(r => `<div class="rz"><span>${esc(r.p.name)} <span class="sub">(en ${r.p.offers.length} ${r.p.offers.length === 1 ? "comercio" : "comercios"})</span></span>${r.alt
+      ? `<button class="btn sec sm" type="button" data-reemp="${esc(r.p.id)}|${esc(r.alt.id)}">Cambiar por ${esc(r.alt.name)} · en ${r.alt.offers.length} comercios</button>`
+      : `<button class="btn sec sm" type="button" data-sacar="${esc(r.p.id)}">Sacarlo de la lista</button>`}</div>`).join("")}</div>` : "";
   const card1 = bst ? `<div class="sumc win"><div class="k">① Todo en un solo comercio</div><div class="t">${esc(optName(bst))}</div><div class="big">${money(bst.total)}</div>
       ${bst.pay.promo ? `<div class="sv">💳 Pagando con <b>${esc(medioName(bst.pay.promo))}</b> (−${money(bst.pay.disc)})<br>${pagoIcon(bst.pay.promo)} ${esc(pagoTxt(bst.pay.promo))} ${acumBadge(bst.pay.promo, true)}</div>`
         : bst.posible && bst.posible.promo ? `<div class="sv">Precio sin descuentos de pago. 💳 Si tenés <b>${esc(medioName(bst.posible.promo))}</b>, quedaría en <b>${money(bst.total - bst.posible.disc)}</b> (−${money(bst.posible.disc)}). <a href="#" data-medios>Elegí tus medios</a> para calcularlo con los tuyos.</div>`
         : `<div class="sv">Sin descuentos de medio de pago este día</div>`}
       ${bst.c === "online" ? `<div class="sv">🚚 ${bst.env ? `Incluye envío ${money(bst.env)}` : "Envío gratis con esta compra"}${envLinea(bst.sid)}</div>` : ""}
       ${cartBtn(bst) ? `<div style="margin-top:10px">${cartBtn(bst)}</div>` : ""}</div>`
-    : `<div class="sumc box"><div class="k">① Todo en un solo comercio</div><p>${misOn() ? "Ninguno de <b>tus comercios</b>" : "Ningún comercio"} tiene todos los productos. Mirá abajo cuáles faltan en cada uno, o probá mezclando dos.${misOn() ? ` <a href="#" data-solomios>Ver todos los comercios</a>` : ""}</p></div>`;
+    : `<div class="sumc box"><div class="k">① Todo en un solo comercio</div><p>${misOn() ? "Ninguno de <b>tus comercios</b>" : "Ningún comercio"} tiene todos los productos. Mirá abajo cuáles faltan en cada uno, o probá mezclando dos.${misOn() ? ` <a href="#" data-solomios>Ver todos los comercios</a>` : ""}</p>${reempHtml}</div>`;
   const card2 = split ? `<div class="sumc box ${splitGain > 0 ? "good" : ""}"><div class="k">② Mezclando dos comercios</div><div class="t">${split.parts.map(b => esc(optName(b))).join(" + ")}</div><div class="big">${money(split.total)}</div>
       <div class="sub">${bst ? (splitGain > 0 ? `<b class="okc">Ahorrás ${money(splitGain)} (${pct(splitGain, bst.total)}%)</b> frente a todo en ${esc(optName(bst))}, pero tenés que ir a dos lugares. ${pagoDe(split.parts)}` : `No conviene: sale ${money(-splitGain)} más que todo en ${esc(optName(bst))}.`) : "Es la única forma de conseguir todo."}</div></div>`
     : `<div class="sumc box"><div class="k">② Mezclando dos comercios</div><p class="sub">No hay una combinación de dos comercios que tenga todo.</p></div>`;
@@ -1731,6 +1766,8 @@ function bindPlanner() {
   const fc = $("#fromcart"); if (fc) fc.onclick = () => { for (const [id, q] of Object.entries(LISTA)) PLAN[id] = Math.max(PLAN[id] || 0, q); savePlan(); toast("Carrito traído"); vConviene(); };
   const tc = $("#tocart"); if (tc) tc.onclick = () => { for (const [id, q] of Object.entries(PLAN)) LISTA[id] = Math.max(LISTA[id] || 0, q); saveLista(); toast("Productos enviados a tu carrito 🛒"); };
   const pc = $("#pclear"); if (pc) pc.onclick = () => { PLAN = {}; savePlan(); vConviene(); };
+  $$("[data-reemp]").forEach(b => b.onclick = () => { const [a, n] = b.dataset.reemp.split("|"); PLAN[n] = PLAN[a] || 1; delete PLAN[a]; savePlan(); toast("Cambiado: ahora comparamos con el reemplazo"); vConviene(); });
+  $$("[data-sacar]").forEach(b => b.onclick = () => { delete PLAN[b.dataset.sacar]; savePlan(); vConviene(); });
   const q = $("#pq"), res = $("#pres");
   q.oninput = () => {
     if (!nrm(q.value).trim()) { res.hidden = true; return; }

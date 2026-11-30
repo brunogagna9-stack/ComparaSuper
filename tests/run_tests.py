@@ -207,6 +207,18 @@ import test_monitor as TM  # noqa: E402
 globals().update({k: v for k, v in vars(TM).items() if k.startswith("test_")})
 
 
+def test_exclusiones():
+    import exclusiones
+    fs = exclusiones.frases_de("Promo válida martes. Se excluyen de la promoción los vinos, las carnes y los electrodomésticos. "
+                               "No aplica a pagos con billeteras virtuales. Tope $10.000.")
+    assert exclusiones.rubros(fs) == ["Carnes", "Vinos y bebidas con alcohol", "Electrodomésticos"], exclusiones.rubros(fs)
+    assert len(exclusiones.de_productos(fs)) == 1        # la de billeteras habla de medios de pago, no de productos
+    promos = [{"id": "x1", "medio": "bna", "stores": ["makro"]}, {"id": "x2", "medio": "bna", "stores": ["makro", "coto"]}]
+    exclusiones.aplicar(promos)
+    assert promos[0].get("excluye") and promos[0]["excluye"]["no"][0] == "Carnes"
+    assert "excluye" not in promos[1]                    # promo de varios comercios: la regla de Makro no vale para Coto
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

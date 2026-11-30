@@ -1447,3 +1447,19 @@ h3.misg{font-size:14px;margin:14px 0 6px;color:var(--mut)}
 /* en el iPhone, un campo con letra menor a 16 px hace zoom al tocarlo: en el celular, 16 px */
 @media (max-width:900px) and (pointer:coarse){input,select,textarea{font-size:16px!important}}
 #view{min-height:100vh}
+/* para qué productos no vale un descuento */
+.excl{margin-top:8px;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px;border:1px solid #f3c2c2;background:#fff5f5;color:#7a1f1f}
+.excl.nd{border-color:var(--line);background:none;color:var(--mut)}
+.excl.nd b{color:var(--ink)}
+.exchips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.exc{display:inline-block;padding:3px 9px;border-radius:999px;background:#fde2e2;color:#7a1f1f;font-weight:600;font-size:12.5px}
+.excl .sub{margin-top:4px}
+.exfr{margin-top:4px}
+.exfr summary{cursor:pointer;font-weight:600;font-size:12.5px;padding:2px 0;color:inherit}
+.exfr .acx{margin:4px 0;font-style:italic}
+.exfr a{font-size:12.5px;font-weight:600}
+[data-theme=dark] .excl:not(.nd){background:#2a1515;border-color:#5c2a2a;color:#f3c2c2}
+[data-theme=dark] .exc{background:#4a2020;color:#ffd6d6}
+.reemp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px}
+.reemp .rz{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.reemp .rz .btn{align-self:flex-start;white-space:normal;text-align:left;height:auto;line-height:1.3;padding:7px 12px}

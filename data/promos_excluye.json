@@ -1,0 +1,94 @@
+{
+ "_leeme": "Para qué productos NO vale cada descuento, copiado de las bases y condiciones (scripts/exclusiones.py lo resume en rubros). Cada regla vale para descuentos por id (\"ids\"), por banco o billetera en ciertos comercios (\"medio\" + \"stores\") o para todos los de un comercio (\"stores\"). Copiá las frases tal cual y poné la fuente. tipo: \"oficial\" (bases del comercio o del banco) o \"prensa\" (nota periodística).",
+ "reglas": [
+  {
+   "medio": "cuentadni",
+   "stores": [
+    "carrefour"
+   ],
+   "fuente": "https://www.bancoprovincia.com.ar/cuentadni/Home/GetBeneficioByRubro?idRubro=27",
+   "tipo": "oficial",
+   "verificado": "2026-11-30",
+   "frases": [
+    "Válida únicamente para venta minorista, se excluyen de la promoción productos de los rubros carnicería, frutas, verduras, fiambrería, electrodomésticos, bazar, textil, productos de venta al bulto, como así tampoco a los packs familiares"
+   ]
+  },
+  {
+   "medio": "cuentadni",
+   "stores": [
+    "laanonima",
+    "nini"
+   ],
+   "fuente": "https://www.bancoprovincia.com.ar/cuentadni/Home/GetBeneficioByRubro?idRubro=27",
+   "tipo": "oficial",
+   "verificado": "2026-11-30",
+   "frases": [
+    "Válida únicamente para venta minorista, se excluyen de la promoción las bebidas con alcohol y electrodomésticos"
+   ]
+  },
+  {
+   "medio": "cuentadni",
+   "stores": [
+    "coope",
+    "supercoop"
+   ],
+   "fuente": "https://www.bancoprovincia.com.ar/cuentadni/Home/GetBeneficioByRubro?idRubro=27",
+   "tipo": "oficial",
+   "verificado": "2026-11-30",
+   "frases": [
+    "Se excluyen de la promoción los productos de los rubros hogar, carnes (bovina/porcina/ovina/aviar) y pescados"
+   ]
+  },
+  {
+   "stores": [
+    "nini"
+   ],
+   "fuente": "https://www.nini.com.ar/promociones",
+   "tipo": "oficial",
+   "verificado": "2026-11-30",
+   "frases": [
+    "Válida únicamente para venta minorista, se excluyen de la promoción las bebidas con alcohol y electrodomésticos"
+   ]
+  },
+  {
+   "stores": [
+    "makro"
+   ],
+   "fuente": "https://makro.com.ar/beneficios-bancarios/",
+   "tipo": "oficial",
+   "verificado": "2026-11-30",
+   "nota": "Así figura en las bases publicadas por Makro; puede variar según el banco.",
+   "frases": [
+    "Se excluyen de la promoción productos de las categorías achuras y embutidos, aves, carnes, cerdos, carne envasada al vacío, carne pre-empaquetada, carne vacuna fresca"
+   ]
+  },
+  {
+   "stores": [
+    "diarco",
+    "diarcobarrio"
+   ],
+   "fuente": "https://www.diarco.com.ar/promociones/",
+   "tipo": "oficial",
+   "verificado": "2026-11-30",
+   "nota": "Según el banco, algunas promos de Diarco excluyen solo los embutidos y otras también las carnes y el pollo: mirá las bases de la tuya.",
+   "frases": [
+    "No incluye embutidos, cortes vacunos, de cerdo y cordero (frescos y congelados), cortes o embutidos kosher (frescos y congelados), ni pollo entero o trozado (fresco y congelado)",
+    "No incluye precios de venta mayorista",
+    "No aplica para ventas a comerciantes, compras en oficina de ventas ni envíos"
+   ]
+  },
+  {
+   "ids": [
+    "n036"
+   ],
+   "fuente": "https://www.losandes.com.ar/economia/coto-ofrece-25-reintegro-tope-que-bancos-permiten-ahorrar-25000-compra-n6013527",
+   "tipo": "prensa",
+   "verificado": "2026-11-30",
+   "frases": [
+    "También se excluyen vinos en tetrabrik y generosos, además de determinadas etiquetas de champañas y espumantes",
+    "En alimentos, el beneficio no comprende cortes de carne de novillo, novillito y ternera, menudencias, productos porcinos, embutidos ni carnes elaboradas",
+    "Por último, no participan las compras online"
+   ]
+  }
+ ]
+}

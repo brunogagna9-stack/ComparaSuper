@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from provincias import codigo, NOMBRE
 from acumulable import frase_acum
+import exclusiones
 
 ROOT = Path(__file__).resolve().parent.parent
 import os
@@ -262,6 +263,7 @@ def convertir(b, tiendas, bank_names, hoy):
         else:
             return None   # comercio desconocido y sin sucursales: no se sabe dónde queda
     acum, acum_texto = frase_acum(b.get("terms_and_conditions"))      # ¿se suma a otras promociones? lo dicen los términos
+    excl = exclusiones.armar(exclusiones.frases_de(b.get("terms_and_conditions")), "https://www.modo.com.ar/promos/" + b.get("slug", ""), "oficial", hoy.isoformat())
     return {
         "id": "modo-" + b.get("slug", ""), "medio": medio, "stores": stores,
         "dias": sorted({DIAS[d] for d in s.get("days_of_week") or [] if d in DIAS}) or list(range(7)),
@@ -271,6 +273,7 @@ def convertir(b, tiendas, bank_names, hoy):
         "fuente": "https://www.modo.com.ar/promos/" + b.get("slug", ""), "fuente_tipo": "oficial",
         "verificado": hoy.isoformat(), "ejemplo": False, "bancos": bancos, "provincias": provincias,
         **({"acumulable": acum, "acum_texto": acum_texto} if acum is not None else {}),
+        **({"excluye": excl} if excl else {}),
         **({"comercio": comercio} if comercio else {}),
     }
 

@@ -34,7 +34,7 @@ function buscar(q, escribiendo) {
   const ws = (fix ? fix.split(" ") : words).filter(w => w.length >= 3 && !/\d/.test(w));
   const aprox = ws.filter(w => !ids.slice(0, 30).some(id => Motor.aparece(id, w)));   // palabras que no están literalmente (sinónimos, diminutivos)
   const last = words[words.length - 1] || "", head = words.slice(0, -1);
-  const comp = last ? Motor.completar(last).map(w => [...head, w].join(" ")) : [];
+  const comp = last ? Motor.completar(last, head).map(w => [...head, w].join(" ")) : [];
   return { ids, fix, comp, aprox, tam: tam && { ...tam, sin: sinTam } };
 }
 
