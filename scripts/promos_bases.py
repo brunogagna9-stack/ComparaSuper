@@ -27,6 +27,8 @@ PAUSA = 1.0                      # segundos entre páginas
 MAX_FRASES = 8
 CLAVE = re.compile(r"acumul|combin(a|able)|no se suma|se suma(n)? (a|con)|otras? (promo|oferta|descuento|beneficio)|otros (descuentos|beneficios|reintegros)", re.I)
 NO_ACUM = re.compile(r"no (es |son |se )?(acumulable|acumula|acumulan|combina|combinan|suma|aplica con)|sin acumular|ni acumul|no acumulando|excluyendo y no acumul|no podr[aá](n)? (acumular|combinar)", re.I)
+# frases que dicen para qué productos NO vale el descuento (se revisan a mano y se cargan en data/promos_excluye.json)
+EXCL = re.compile(r"no (participa|participan|aplica|aplican|incluye|incluyen|v[aá]lid[oa]s? para|alcanza|alcanzan|comprende)|quedan? exclu|exclu(id|y)[eoa]s?|se exceptúa|excepto|con excepci[oó]n|salvo (los|las|el|la)|no se encuentran? (incluid|alcanzad)|productos? exclu", re.I)
 SI_ACUM = re.compile(r"(es |son |se )?(acumulable|acumulables|acumula|acumulan|combinable|puede acumular|podr[aá](n)? acumular|se suma(n)? (a|con))", re.I)
 
 
@@ -40,6 +42,15 @@ def fuentes():
             u = pr.get("fuente") or ""
             if u.startswith("http") and "modo.com.ar" not in u:      # MODO se lee aparte (modo_fetch.py)
                 urls.setdefault(u, set()).add(pr.get("id"))
+    for f, clave in (("stores.json", "stores"), ("promos_pago.json", "medios")):     # páginas de bases de cadenas y bancos
+        p = DATA / f
+        if not p.exists():
+            continue
+        d = json.loads(p.read_text(encoding="utf-8")).get(clave, [])
+        for x in (d.values() if isinstance(d, dict) else d):
+            u = (x or {}).get("promos_url") or ""
+            if u.startswith("http"):
+                urls.setdefault(u, set()).add(x.get("id") or "bases")
     extra = DATA / "sitios_promos.json"
     if extra.exists():
         for s in json.loads(extra.read_text(encoding="utf-8")).get("paginas", []):
@@ -69,6 +80,19 @@ def frases_de(texto):
     return cortas[:MAX_FRASES]
 
 
+def exclusiones_de(texto):
+    """Las frases del texto que hablan de productos excluidos del descuento."""
+    salida, vistas = [], set()
+    for m in re.finditer(r"[^.;•\n]{0,200}(?:%s)[^.;•\n]{0,260}" % EXCL.pattern, texto, re.I):
+        f = re.sub(r"\s+", " ", m.group(0)).strip(" *-–·")
+        k = f.lower()[:90]
+        if len(f) < 25 or k in vistas:
+            continue
+        vistas.add(k)
+        salida.append(f[:460])
+    return salida[:MAX_FRASES * 2]
+
+
 def leer(url, fetcher):
     try:
         p = fetcher.get(url, stealthy_headers=True, timeout=30, follow_redirects=True)
@@ -77,9 +101,20 @@ def leer(url, fetcher):
     if p.status != 200:
         return {"estado": p.status}
     if "GetBeneficioByRubro" in url:                               # Cuenta DNI: API con las bases de cada beneficio
-        return {"estado": 200, "frases": frases_cuentadni(p.body)}
+        return {"estado": 200, "frases": frases_cuentadni(p.body), "excluye": excl_cuentadni(p.body)}
     texto = " ".join(p.get_all_text().split())
-    return {"estado": 200, "frases": frases_de(texto)}
+    return {"estado": 200, "frases": frases_de(texto), "excluye": exclusiones_de(texto)}
+
+
+def excl_cuentadni(cuerpo):
+    hoy = dt.date.today()
+    salida = []
+    for b in json.loads(cuerpo):
+        m = re.search(r"\d+", b.get("fecha_hasta") or "")
+        if not m or dt.datetime.fromtimestamp(int(m.group()) / 1000, dt.timezone.utc).date() < hoy:
+            continue
+        salida += [f"[{b.get('url') or b.get('titulo')}] " + f for f in exclusiones_de(b.get("legal") or "")]
+    return salida[:MAX_FRASES * 6]
 
 
 def frases_cuentadni(cuerpo):
