@@ -91,7 +91,7 @@ jobs:
           cp data/estado_sepa.json site/data/meta.json "$RUNNER_TEMP/mon/" 2>/dev/null || true
           printf '%s\n' "pruebas=${{ steps.pruebas.outcome }}" "online=${{ steps.online.outcome }}" "fotos=${{ steps.fotos.outcome }}" \
             "armar=${{ steps.armar.outcome }}" "control=${{ steps.control.outcome }}" "nutricion=${{ steps.nutricion.outcome }}" "guardar=${{ steps.guardar.outcome }}" > "$RUNNER_TEMP/mon/pasos.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: monitor, path: "${{ runner.temp }}/mon", retention-days: 7 }
   monitor:
@@ -103,7 +103,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { ref: main }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with: { name: monitor, path: "${{ runner.temp }}/mon" }
       - name: Monitoreo y avisos
