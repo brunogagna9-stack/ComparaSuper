@@ -3,16 +3,16 @@
   "CONSULTA_bloqueado": {
    "id": "CONSULTA_bloqueado-2026-11-16",
    "desde": "2026-11-16T17:55:30+00:00",
-   "corridas": 31,
+   "corridas": 32,
    "avisado": "2026-11-30T00:34:52+00:00",
    "nivel": "advertencia",
    "proceso": "precios",
    "detalle": "HTTP 403 Forbidden (firewall BunkerWeb del portal) (tras 2 intento(s); etapa: lista de archivos).",
-   "ultima": "2026-11-30T05:53:29+00:00"
+   "ultima": "2026-12-01T07:43:55+00:00"
   }
  },
  "ultima_corrida": {
-  "precios": "2026-11-30T05:53:29+00:00",
+  "precios": "2026-12-01T07:43:55+00:00",
   "provincias": "2026-11-30T00:34:52+00:00"
  },
  "ultima_importacion": {
@@ -518,6 +518,31 @@
   },
   {
    "cuando": "2026-11-30T05:53:29+00:00",
+   "proceso": "precios",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "BASE_ACTUALIZADA"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "HTTP 403 Forbidden (firewall BunkerWeb del portal)",
+   "precios": null,
+   "fecha_base": "2026-11-29",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "success",
+    "nutricion": "success",
+    "guardar": "success"
+   },
+   "correos": [],
+   "notas": [
+    "sin correo: CONSULTA_bloqueado ya avisado el 29/11/2026 21:34"
+   ]
+  },
+  {
+   "cuando": "2026-12-01T07:43:55+00:00",
    "proceso": "precios",
    "estados": [
     "ERROR_DE_CONSULTA",
