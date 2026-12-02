@@ -2,13 +2,18 @@
  "incidentes": {},
  "ultima_corrida": {
   "precios": "2026-12-02T14:51:48+00:00",
-  "provincias": "2026-12-01T08:38:43+00:00"
+  "provincias": "2026-12-02T15:30:13+00:00"
  },
  "ultima_importacion": {
   "precios": {
    "fecha": "2026-12-01",
    "cuando": "2026-12-02T14:51:48+00:00",
    "precios": 173267
+  },
+  "provincias": {
+   "fecha": "2026-12-01",
+   "cuando": "2026-12-02T15:30:13+00:00",
+   "precios": 1612454
   }
  },
  "historial": [
@@ -605,6 +610,29 @@
    "correos": [
     "SuperBarato — Actualización de precios recuperada (el portal oficial rechaza la conexión de nuestro servidor)"
    ],
+   "notas": []
+  },
+  {
+   "cuando": "2026-12-02T15:30:13+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "FUENTE_DISPONIBLE",
+    "CONSULTA_EXITOSA",
+    "FUENTE_ACTUALIZADA",
+    "PROCESAMIENTO_EXITOSO",
+    "IMPORTACION_EXITOSA"
+   ],
+   "resultado": "ok",
+   "consulta": "2026-12-01T16:19:30.355090",
+   "precios": 1612454,
+   "fecha_base": null,
+   "pasos": {
+    "armar_prov": "success",
+    "modo": "success",
+    "promos_prov": "success",
+    "guardar_prov": "success"
+   },
+   "correos": [],
    "notas": []
   }
  ],
