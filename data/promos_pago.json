@@ -1,6 +1,6 @@
 {
- "_comentario": "Descuentos por medio de pago. Se cargan A MANO desde la página oficial del banco, billetera o súper, con 'fuente' (enlace) y 'verificado' (fecha). check_data.py rechaza promos reales sin fuente. dias: 0=domingo ... 6=sábado. tope en pesos (null = sin tope). periodo_tope: dia|semana|mes|compra. canal: tienda|online|ambos. pago: claves de 'formas_pago' (cómo hay que pagar para que aplique). ejemplo=true: promo inventada del prototipo, reemplazar antes de publicar. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa.",
- "relevado": "2026-11-26",
+ "_comentario": "Descuentos por medio de pago. Se cargan A MANO desde la página oficial del banco, billetera o súper, con 'fuente' (enlace) y 'verificado' (fecha). check_data.py rechaza promos reales sin fuente. dias: 0=domingo ... 6=sábado. tope en pesos (null = sin tope). periodo_tope: dia|semana|mes|compra. canal: tienda|online|ambos. pago: claves de 'formas_pago' (cómo hay que pagar para que aplique). ejemplo=true: promo inventada del prototipo, reemplazar antes de publicar. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa.",
+ "relevado": "2026-12-03",
  "tipos": {
   "banco": "Bancos",
   "billetera": "Billeteras virtuales",
@@ -3311,9 +3311,9 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://www.modo.com.ar/promos/superdia-noviembre26",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-26",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
    "ejemplo": false,
    "bancos": [
     "bna",
@@ -3339,6 +3339,38 @@
    "dias": [
     1
    ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con dinero en cuenta, sin tope. Jubilados que cobran en Banco Provincia: 5% adicional (tope $5.000 por semana).",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d006",
+   "medio": "cuentadni",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    1,
+    6
+   ],
    "pct": 20,
    "tope": null,
    "periodo_tope": null,
@@ -3353,16 +3385,45 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
    "fuente_tipo": "prensa",
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-03",
    "ejemplo": false,
    "bancos": [
     "provincia"
    ]
   },
   {
-   "id": "d006",
+   "id": "d007",
+   "medio": "jubilados",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 10,
+   "tope": 2000,
+   "periodo_tope": "compra",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "debito_fisica"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Beneficiarios de ANSES con tarjeta de débito.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d008",
    "medio": "columbia",
    "stores": [
     "dia"
@@ -3375,25 +3436,54 @@
    "tope": 10000,
    "periodo_tope": "compra",
    "minimo": 0,
-   "canal": "ambos",
+   "canal": "tienda",
    "pago": [
-    "credito_fisica",
-    "online_tarjeta"
+    "credito_fisica"
    ],
    "reintegro": "reintegro",
-   "nota": "Con crédito Visa o Mastercard de Banco Columbia, en 1 pago. Vigente hasta el 31/03/2027.",
+   "nota": "Con tarjeta de crédito de Banco Columbia. Vigente hasta el 31/03/2027.",
    "cuotas": null,
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
    "fuente_tipo": "prensa",
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-03",
    "ejemplo": false,
    "bancos": []
   },
   {
-   "id": "d007",
+   "id": "d009",
+   "medio": "ciudad",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    1,
+    4
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "ver_condiciones"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Sin tope. Solo en sucursales de CABA.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d010",
    "medio": "naranjax",
    "stores": [
     "dia"
@@ -3405,26 +3495,1013 @@
    "tope": 3000,
    "periodo_tope": "semana",
    "minimo": 0,
-   "canal": "ambos",
+   "canal": "tienda",
    "pago": [
-    "credito_fisica",
-    "debito_fisica",
-    "online_tarjeta"
+    "ver_condiciones"
    ],
    "reintegro": "reintegro",
-   "nota": "Plan Inicial. Con Plan Turbo: 25% (tope $9.500); con Plan Épico: 30% (tope $12.000). Tarjeta Naranja X o débito Visa Naranja X.",
+   "nota": "Plan Inicial. Con Plan Turbo: 25% (tope $9.500); con Plan Épico: 30% (tope $12.000).",
    "cuotas": null,
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
    "fuente_tipo": "prensa",
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-03",
    "ejemplo": false,
    "bancos": []
   },
   {
-   "id": "d008",
+   "id": "d011",
+   "medio": "credicoop",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 25,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con tarjetas Cabal Credicoop, desde la app del banco o MODO.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d012",
+   "medio": "mp",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 20000,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con dinero en cuenta, sin tope, los miércoles indicados en las bases.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d013",
+   "medio": "personalpay",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 20000,
+   "canal": "tienda",
+   "pago": [
+    "nfc",
+    "qr_billetera_tarjeta"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con la Visa de Personal Pay. Sin tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d014",
+   "medio": "credito",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 0,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica"
+   ],
+   "reintegro": null,
+   "nota": "3 cuotas sin interés con Visa, Mastercard, American Express o Cabal.",
+   "cuotas": 3,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d015",
+   "medio": "naranja",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "pct": 0,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica"
+   ],
+   "reintegro": null,
+   "nota": "Plan Z: 3 cuotas sin interés.",
+   "cuotas": 3,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d016",
+   "medio": "bna",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 35000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con BNA+ MODO (QR), crédito Visa/Mastercard o Mastercard Débito del Nación.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16779/descuentos-supermercados-banco-nacion-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d017",
+   "medio": "clublanacion",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "presentar"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Sin tope. No incluye electro ni carnicería.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d018",
+   "medio": "micarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    1,
+    2,
+    3
+   ],
+   "pct": 10,
+   "tope": 10000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "presentar"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Jubilados, beneficiarios de ANSES y mayores de 60 con Mi Carrefour. No incluye carnicería, huevos ni electro. Período del tope no aclarado.",
+   "cuotas": null,
+   "requiere": [
+    "jubilados"
+   ],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d019",
+   "medio": "tcarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Sin tope. No incluye carnicería, huevos ni electro.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d020",
+   "medio": "patagonia",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 15,
+   "tope": 10000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica",
+    "debito_fisica"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Sueldo Plus: 20% (tope $15.000); Sueldo Singular: 30% (tope $20.000).",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d021",
+   "medio": "cuentadni",
+   "stores": [
+    "carrefour",
+    "carrefourmaxi"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 15000,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Con dinero en cuenta, sin tope. Jubilados que cobran en Banco Provincia: 5% adicional. En Maxi no se acumula con otras promos.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d022",
+   "medio": "cuentacarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "compra",
+   "minimo": 0,
+   "canal": "online",
+   "pago": [
+    "cuenta_digital"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Solo en carrefour.com.ar, en 1 pago. Muchas exclusiones (carnicería, frutas y verduras, electro, ofertones). Período del tope no aclarado.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d023",
+   "medio": "tcarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "compra",
+   "minimo": 0,
+   "canal": "online",
+   "pago": [
+    "online_tarjeta"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Solo en carrefour.com.ar, en 1 pago. Mismas exclusiones que la cuenta digital. Período del tope no aclarado.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d024",
+   "medio": "todos",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "online",
+   "pago": [
+    "online_tarjeta",
+    "online_billetera"
+   ],
+   "reintegro": "en la caja",
+   "nota": "«Especial Jueves» online.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d025",
+   "medio": "mp",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera",
+    "qr_billetera_tarjeta"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Sin tope, acumulable con las ofertas.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d026",
+   "medio": "cuentacarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "cuenta_digital"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Sin tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d027",
+   "medio": "mp",
+   "stores": [
+    "carrefourmaxi"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Con dinero en cuenta, sin tope. Solo Carrefour Maxi.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d028",
+   "medio": "cuentacarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    6,
+    0
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "cuenta_digital"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Sin tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d029",
+   "medio": "tcarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    6,
+    0
+   ],
+   "pct": 0,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica"
+   ],
+   "reintegro": null,
+   "nota": "3 cuotas sin interés.",
+   "cuotas": 3,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d030",
+   "medio": "mp",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "pct": 0,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 150000,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera_tarjeta"
+   ],
+   "reintegro": null,
+   "nota": "Hasta 3 cuotas sin interés con la tarjeta de crédito Mercado Pago por QR.",
+   "cuotas": 3,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d031",
+   "medio": "cuentadni",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Incluye MasGO. Con dinero en cuenta, sin tope. Jubilados de Banco Provincia: 5% adicional.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d032",
+   "medio": "cuentadni",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "nfc"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con crédito Visa cargada en la app, por NFC. Sin tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d033",
+   "medio": "cuentadni",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "nfc"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con débito Visa cargada en la app, por NFC. Sin tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d034",
+   "medio": "cuentadni",
+   "stores": [
+    "josimar"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 10,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con dinero en cuenta.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d035",
+   "medio": "cuentadni",
+   "stores": [
+    "nini"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 15,
+   "tope": 20000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_billetera"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Solo sucursales Nini Mayorista.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "provincia"
+   ]
+  },
+  {
+   "id": "d036",
+   "medio": "bna",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con Visa crédito o débito del Nación en BNA+ MODO. Sin tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.sitioandino.com.ar/economia/guia-los-descuentos-bancarios-diciembre-2026-supermercados-combustibles-y-farmacias-n5734792",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d037",
+   "medio": "bna",
+   "stores": [
+    "josimar"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con BNA+ MODO (QR).",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16779/descuentos-supermercados-banco-nacion-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d038",
+   "medio": "bna",
+   "stores": [
+    "carrefour",
+    "changomas",
+    "jumbo",
+    "vea",
+    "disco",
+    "coto",
+    "josimar",
+    "dia"
+   ],
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "pct": 5,
+   "tope": 5000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "5% adicional para jubilados y pensionados, sumado a las promos del día. Tope $5.000 por semana y $20.000 por mes. Con BNA+ MODO (QR).",
+   "cuotas": null,
+   "requiere": [
+    "jubilados"
+   ],
+   "desde": "2026-12-01",
+   "hasta": "2027-01-31",
+   "fuente": "https://calcularsueldo.com.ar/finanzas/16779/descuentos-supermercados-banco-nacion-diciembre-2026.html",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d039",
+   "medio": "modo",
+   "stores": [
+    "jumbo"
+   ],
+   "dias": [
+    2,
+    4
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 100000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con la app del banco o QR de MODO.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.sitioandino.com.ar/economia/guia-los-descuentos-bancarios-diciembre-2026-supermercados-combustibles-y-farmacias-n5734792",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "bna",
+    "santander",
+    "bbva",
+    "galicia",
+    "credicoop",
+    "supervielle",
+    "comafi",
+    "icbc",
+    "macro",
+    "ciudad",
+    "hipotecario",
+    "columbia"
+   ]
+  },
+  {
+   "id": "d040",
+   "medio": "modo",
+   "stores": [
+    "vea"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 100000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con la app del banco o QR de MODO.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.sitioandino.com.ar/economia/guia-los-descuentos-bancarios-diciembre-2026-supermercados-combustibles-y-farmacias-n5734792",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "bna",
+    "santander",
+    "bbva",
+    "galicia",
+    "credicoop",
+    "supervielle",
+    "comafi",
+    "icbc",
+    "macro",
+    "ciudad",
+    "hipotecario",
+    "columbia"
+   ]
+  },
+  {
+   "id": "d041",
+   "medio": "modo",
+   "stores": [
+    "makro"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con la app del banco o QR de MODO.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.sitioandino.com.ar/economia/guia-los-descuentos-bancarios-diciembre-2026-supermercados-combustibles-y-farmacias-n5734792",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-03",
+   "ejemplo": false,
+   "bancos": [
+    "bna",
+    "santander",
+    "bbva",
+    "galicia",
+    "credicoop",
+    "supervielle",
+    "comafi",
+    "icbc",
+    "macro",
+    "ciudad",
+    "hipotecario",
+    "columbia"
+   ]
+  },
+  {
+   "id": "d042",
    "medio": "modo",
    "stores": [
     "josimar"
@@ -3468,7 +4545,7 @@
    ]
   },
   {
-   "id": "d009",
+   "id": "d043",
    "medio": "credicoop",
    "stores": [
     "nini"

@@ -1,6 +1,6 @@
 """Carga en data/promos_pago.json los descuentos REALES de diciembre 2026 (CABA y GBA).
 
-Relevados el 26/11/2026 (carga parcial: la mayoría de las grillas de diciembre se publican el 1/12; completar en la primera semana). Cada promo lleva su fuente:
+Relevados el 26/11/2026 y completados el 03/12/2026. Cada promo lleva su fuente:
   - "oficial": página del banco, billetera o comercio.
   - "relevamiento": sitio que copia las condiciones de las páginas oficiales (convi.ar).
   - "prensa": nota periodística que resume la grilla del mes.
@@ -21,7 +21,11 @@ F = {  # fuentes: (url, tipo, fecha en que se verificó)
     "modo_masgo": ("https://www.modo.com.ar/promos/masgo-nov26", "oficial", "2026-11-26"),
     "modo_josimar": ("https://www.modo.com.ar/promos/josimar-noviembre-2611", "oficial", "2026-11-26"),
     "nini": ("https://www.nini.com.ar/promociones", "oficial", "2026-11-26"),
-    "cs_dia": ("https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html", "prensa", "2026-11-26"),
+    "cs_dia": ("https://calcularsueldo.com.ar/finanzas/16804/promociones-dia-diciembre-2026.html", "prensa", "2026-12-03"),
+    "cs_dni": ("https://calcularsueldo.com.ar/finanzas/16751/cuenta-dni-supermercados-diciembre-2026.html", "prensa", "2026-12-03"),
+    "cs_carrefour": ("https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html", "prensa", "2026-12-03"),
+    "cs_bna": ("https://calcularsueldo.com.ar/finanzas/16779/descuentos-supermercados-banco-nacion-diciembre-2026.html", "prensa", "2026-12-03"),
+    "sa": ("https://www.sitioandino.com.ar/economia/guia-los-descuentos-bancarios-diciembre-2026-supermercados-combustibles-y-farmacias-n5734792", "prensa", "2026-12-03"),
 }
 
 # Bancos que participan de las promos de MODO en supermercados (Los Andes, 09/11/2026, lista de la promo de Coto; Makro publica una lista igual).
@@ -91,13 +95,61 @@ add("modo", ["changomas"], [DOM], 20, "modo_masgo", tope=20000, per="mes", minim
     nota="Solo en MasGo, presencial (QR de MODO o MODO Contactless en Android). El tope es por banco.")
 
 # ---------- Día ----------
-add("modo", ["dia"], [VIE, SAB], 20, "modo_dia", tope=20000, per="mes", minimo=35000, canal="ambos", pago=(MO, OB), reintegro="reintegro",
+add("modo", ["dia"], [VIE, SAB], 20, "cs_dia", tope=20000, per="mes", minimo=35000, canal="ambos", pago=(MO, OB), reintegro="reintegro",
     nota="El tope es por banco.")
-add("cuentadni", ["dia"], [LUN], 20, "cs_dia", pago=(NFC,), reintegro="reintegro", nota="Con tarjeta de crédito Visa cargada en la app, pagando por NFC. Sin tope.")
-add("columbia", ["dia"], [LUN, VIE], 20, "cs_dia", tope=10000, per="compra", canal="ambos", pago=(CR, OT), reintegro="reintegro",
-    nota="Con crédito Visa o Mastercard de Banco Columbia, en 1 pago. Vigente hasta el 31/03/2027.")
-add("naranjax", ["dia"], [MAR], 20, "cs_dia", tope=3000, per="semana", canal="ambos", pago=(CR, DB, OT), reintegro="reintegro",
-    nota="Plan Inicial. Con Plan Turbo: 25% (tope $9.500); con Plan Épico: 30% (tope $12.000). Tarjeta Naranja X o débito Visa Naranja X.")
+add("cuentadni", ["dia"], [LUN], 10, "cs_dni", pago=(QR,), reintegro="reintegro", nota="Con dinero en cuenta, sin tope. Jubilados que cobran en Banco Provincia: 5% adicional (tope $5.000 por semana).")
+add("cuentadni", ["dia"], [LUN, SAB], 20, "cs_dia", pago=(NFC,), reintegro="reintegro", nota="Con tarjeta de crédito Visa cargada en la app, pagando por NFC. Sin tope.")
+add("jubilados", ["dia"], [LUN], 10, "cs_dia", tope=2000, per="compra", pago=(DB,), reintegro="reintegro", nota="Beneficiarios de ANSES con tarjeta de débito.")
+add("columbia", ["dia"], [LUN, VIE], 20, "cs_dia", tope=10000, per="compra", pago=(CR,), reintegro="reintegro",
+    nota="Con tarjeta de crédito de Banco Columbia. Vigente hasta el 31/03/2027.")
+add("ciudad", ["dia"], [LUN, JUE], 15, "cs_dia", pago=(VC,), reintegro="reintegro", nota="Sin tope. Solo en sucursales de CABA.")
+add("naranjax", ["dia"], [MAR], 20, "cs_dia", tope=3000, per="semana", pago=(VC,), reintegro="reintegro",
+    nota="Plan Inicial. Con Plan Turbo: 25% (tope $9.500); con Plan Épico: 30% (tope $12.000).")
+add("credicoop", ["dia"], [MIE], 25, "cs_dia", tope=15000, per="semana", pago=(MO,), reintegro="reintegro", nota="Con tarjetas Cabal Credicoop, desde la app del banco o MODO.")
+add("mp", ["dia"], [MIE], 10, "cs_dia", minimo=20000, pago=(QR,), reintegro="reintegro", nota="Con dinero en cuenta, sin tope, los miércoles indicados en las bases.")
+add("personalpay", ["dia"], [JUE], 15, "cs_dia", minimo=20000, pago=(NFC, QRT), reintegro="reintegro", nota="Con la Visa de Personal Pay. Sin tope.")
+add("credito", ["dia"], [VIE, SAB], 0, "cs_dia", pago=(CR,), cuotas=3, nota="3 cuotas sin interés con Visa, Mastercard, American Express o Cabal.")
+add("naranja", ["dia"], TODOS, 0, "cs_dia", pago=(CR,), cuotas=3, nota="Plan Z: 3 cuotas sin interés.")
+add("bna", ["dia"], [VIE, SAB], 20, "cs_bna", tope=20000, per="mes", minimo=35000, canal="ambos", pago=(MO,), reintegro="reintegro",
+    nota="Con BNA+ MODO (QR), crédito Visa/Mastercard o Mastercard Débito del Nación.")
+
+# ---------- Carrefour ----------
+add("clublanacion", ["carrefour"], [LUN], 15, "cs_carrefour", canal="ambos", pago=(PR,), reintegro="en la caja", nota="Sin tope. No incluye electro ni carnicería.")
+add("micarrefour", ["carrefour"], [LUN, MAR, MIE], 10, "cs_carrefour", tope=10000, per="mes", pago=(PR,), reintegro="en la caja", requiere=("jubilados",),
+    nota="Jubilados, beneficiarios de ANSES y mayores de 60 con Mi Carrefour. No incluye carnicería, huevos ni electro. Período del tope no aclarado.")
+add("tcarrefour", ["carrefour"], [MAR], 20, "cs_carrefour", pago=(CR,), reintegro="en la caja", nota="Sin tope. No incluye carnicería, huevos ni electro.")
+add("patagonia", ["carrefour"], [MIE], 15, "cs_carrefour", tope=10000, per="mes", pago=(CR, DB), reintegro="reintegro",
+    nota="Sueldo Plus: 20% (tope $15.000); Sueldo Singular: 30% (tope $20.000).")
+add("cuentadni", ["carrefour", "carrefourmaxi"], [MIE], 10, "cs_dni", minimo=15000, pago=(QR,), reintegro="en la caja",
+    nota="Con dinero en cuenta, sin tope. Jubilados que cobran en Banco Provincia: 5% adicional. En Maxi no se acumula con otras promos.")
+add("cuentacarrefour", ["carrefour"], [JUE], 20, "cs_carrefour", tope=10000, per="compra", canal="online", pago=(CD,), reintegro="reintegro",
+    nota="Solo en carrefour.com.ar, en 1 pago. Muchas exclusiones (carnicería, frutas y verduras, electro, ofertones). Período del tope no aclarado.")
+add("tcarrefour", ["carrefour"], [JUE], 20, "cs_carrefour", tope=10000, per="compra", canal="online", pago=(OT,), reintegro="reintegro",
+    nota="Solo en carrefour.com.ar, en 1 pago. Mismas exclusiones que la cuenta digital. Período del tope no aclarado.")
+add("todos", ["carrefour"], [JUE], 10, "cs_carrefour", canal="online", pago=(OT, OB), reintegro="en la caja", nota="«Especial Jueves» online.")
+add("mp", ["carrefour"], [JUE], 15, "cs_carrefour", pago=(QR, QRT), reintegro="en la caja", nota="Sin tope, acumulable con las ofertas.")
+add("cuentacarrefour", ["carrefour"], [VIE], 15, "cs_carrefour", canal="ambos", pago=(CD,), reintegro="en la caja", nota="Sin tope.")
+add("mp", ["carrefourmaxi"], [VIE], 10, "cs_carrefour", pago=(QR,), reintegro="en la caja", nota="Con dinero en cuenta, sin tope. Solo Carrefour Maxi.")
+add("cuentacarrefour", ["carrefour"], [SAB, DOM], 10, "cs_carrefour", pago=(CD,), reintegro="en la caja", nota="Sin tope.")
+add("tcarrefour", ["carrefour"], [SAB, DOM], 0, "cs_carrefour", pago=(CR,), cuotas=3, nota="3 cuotas sin interés.")
+add("mp", ["carrefour"], TODOS, 0, "cs_carrefour", minimo=150000, pago=(QRT,), cuotas=3, nota="Hasta 3 cuotas sin interés con la tarjeta de crédito Mercado Pago por QR.")
+
+# ---------- Cuenta DNI y Nación en otras cadenas ----------
+add("cuentadni", ["changomas"], [JUE], 20, "cs_dni", pago=(QR,), reintegro="en la caja", nota="Incluye MasGO. Con dinero en cuenta, sin tope. Jubilados de Banco Provincia: 5% adicional.")
+add("cuentadni", ["changomas"], [JUE], 20, "cs_dni", pago=(NFC,), reintegro="reintegro", nota="Con crédito Visa cargada en la app, por NFC. Sin tope.")
+add("cuentadni", ["coto"], [JUE], 20, "cs_dni", pago=(NFC,), reintegro="reintegro", nota="Con débito Visa cargada en la app, por NFC. Sin tope.")
+add("cuentadni", ["josimar"], [MIE], 10, "cs_dni", tope=6000, per="semana", pago=(QR,), reintegro="reintegro", nota="Con dinero en cuenta.")
+add("cuentadni", ["nini"], [MAR], 15, "cs_dni", tope=20000, per="semana", pago=(QR,), reintegro="reintegro", nota="Solo sucursales Nini Mayorista.")
+add("bna", ["coto"], [MAR], 25, "sa", pago=(MO,), reintegro="reintegro", nota="Con Visa crédito o débito del Nación en BNA+ MODO. Sin tope.")
+add("bna", ["josimar"], [VIE], 20, "cs_bna", tope=6000, per="semana", canal="ambos", pago=(MO,), reintegro="reintegro", nota="Con BNA+ MODO (QR).")
+add("bna", ["carrefour", "changomas", "jumbo", "vea", "disco", "coto", "josimar", "dia"], [LUN, MAR, MIE, JUE, VIE], 5, "cs_bna", tope=5000, per="semana",
+    pago=(MO,), reintegro="reintegro", requiere=("jubilados",), hasta="2027-01-31",
+    nota="5% adicional para jubilados y pensionados, sumado a las promos del día. Tope $5.000 por semana y $20.000 por mes. Con BNA+ MODO (QR).")
+
+# ---------- MODO en Jumbo, Vea y Makro ----------
+add("modo", ["jumbo"], [MAR, JUE], 20, "sa", tope=25000, per="mes", minimo=100000, pago=(MO,), reintegro="reintegro", nota="Con la app del banco o QR de MODO.")
+add("modo", ["vea"], [VIE], 20, "sa", tope=25000, per="mes", minimo=100000, pago=(MO,), reintegro="reintegro", nota="Con la app del banco o QR de MODO.")
+add("modo", ["makro"], [JUE], 20, "sa", tope=20000, per="mes", pago=(MO,), reintegro="reintegro", nota="Con la app del banco o QR de MODO.")
 
 # ---------- Josimar y mayoristas ----------
 add("modo", ["josimar"], [VIE], 20, "modo_josimar", tope=6000, per="semana", canal="ambos", pago=(MO, NFC, OB), reintegro="reintegro",
@@ -106,7 +158,7 @@ add("credicoop", ["nini"], [SAB], 30, "nini", tope=13500, per="dia", pago=(MO,),
     nota="Solo el sábado 26/12. Con tarjetas Cabal Credicoop por QR de MODO; si cobrás el sueldo en Credicoop: 40%, tope $18.000.")
 
 
-HOY = "2026-11-26"
+HOY = "2026-11-26"  # para conservar (vencidas al 30/11) las de noviembre que referencia data/promos_acumulable.json
 
 
 def main():
@@ -117,7 +169,7 @@ def main():
     P[:0] = [{**pr, "hasta": min(pr["hasta"], "2026-11-30")} for pr in old["promos"] if pr["id"].startswith("n") and pr["hasta"] >= HOY]
     used = {pr["medio"] for pr in P} | {r for pr in P for r in pr["requiere"]} | {b for pr in P for b in pr["bancos"]}
     out = {"_comentario": old["_comentario"] + " requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa.",
-           "relevado": "2026-11-26", "tipos": TIPOS, "formas_pago": PAGO,
+           "relevado": "2026-12-03", "tipos": TIPOS, "formas_pago": PAGO,
            "medios": [{"id": i, "name": n, "tipo": t} for i, n, t in MEDIOS if i in used | {r for pr in P for r in [pr["medio"], *pr["requiere"], *pr["bancos"]]}], "promos": P}
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK: {len(P)} promos ({sum(pr['id'].startswith('d') for pr in P)} de diciembre), {len(out['medios'])} medios de pago")
