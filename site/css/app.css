@@ -1373,7 +1373,7 @@ table.rk-t thead th{font-size:12px;text-transform:uppercase;letter-spacing:.03em
 .cvn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cvt{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
 .cvt span{display:block;height:100%;background:var(--mut);opacity:.45;border-radius:6px}.cvb.cv1 .cvt span{background:var(--g);opacity:1}
 .cvv{text-align:right;white-space:nowrap}.cvv small{display:block;color:var(--mut);font-size:12px}
-.pres{font-weight:500;color:var(--mut);white-space:nowrap}
+.ptam{font-weight:500;color:var(--mut);white-space:nowrap}
 /* listas que se actualizan (resultados, sugerencias): fundido corto, sin mover el diseño */
 @keyframes entra{from{opacity:0;transform:translateY(4px)}}
 .entra>*{animation:entra .16s ease-out both}
@@ -1466,3 +1466,40 @@ h3.misg{font-size:14px;margin:14px 0 6px;color:var(--mut)}
 .faltan{margin:6px 0 4px 18px;padding:0;font-size:13.5px;line-height:1.5}
 .nuevaver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;display:flex;gap:10px;align-items:center;background:var(--ink,#111);color:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px;white-space:nowrap}
 @media (min-width:901px){.nuevaver{bottom:24px}}
+/* ficha: la lista de comercios es lo principal (abierta, después del precio) */
+section.slist{margin-top:14px}
+.slh{margin:4px 0 2px;font-size:17px}
+section.slist > #slist{display:flex;flex-direction:column;gap:10px}
+section.slist > #slist[hidden]{display:none}
+section.slist .vermas{align-self:flex-start}
+/* celular: la portada abre en contenido (sin el cartel de marca) y los accesos van en una fila de 4 íconos;
+   la fila de provincia/ubicación del encabezado, más baja */
+@media (max-width:640px){
+  .hero2{display:none}
+  .atajos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+  .atajos a{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 2px;min-height:44px;min-width:0}
+  .atajos a span{min-width:0}
+  .atajos a small{display:none}
+  .atajos a b{font-size:11.5px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+  /* los 7 días en una sola fila que se desliza, en vez de dos filas */
+  .week{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding-bottom:4px;scrollbar-width:none}
+  .week::-webkit-scrollbar{display:none}
+  .week .day{flex:0 0 auto;min-width:64px;scroll-snap-align:start}
+  .hrow2 .uloc{min-height:32px;padding-top:4px;padding-bottom:4px;font-size:13.5px}
+  header.site{padding-top:env(safe-area-inset-top)}
+}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* áreas táctiles: botones del encabezado de 44 px y los "i" con un área de 24 px (sin agrandar el dibujo) */
+@media (pointer:coarse){
+  header.site .hbtn{min-width:40px;min-height:40px;justify-content:center;padding-left:9px;padding-right:9px}
+  .ibtn{position:relative}
+  .ibtn::after{content:"";position:absolute;inset:-5px}
+}
+/* ficha en el celular: cada comercio en una tarjeta baja (antes ocupaba media pantalla) */
+@media (max-width:640px){
+  .srow{padding:10px 12px;gap:6px}
+  .srow .sa{gap:6px}
+  .srow .sa .go{padding:5px 10px;font-size:12.5px;min-height:34px}
+  .srow .sa .btn{flex:0 1 auto;padding:7px 14px;min-height:38px;font-size:14px;margin-left:auto}
+  .srow .sline{font-size:14px}
+}

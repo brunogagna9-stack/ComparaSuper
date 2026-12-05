@@ -219,6 +219,15 @@ def test_exclusiones():
     assert "excluye" not in promos[1]                    # promo de varios comercios: la regla de Makro no vale para Coto
 
 
+def test_paginas_fijas_al_dia():
+    """site/privacidad.html se arma con scripts/legal_estatico.js: tiene que tener la misma fecha que la web."""
+    import re
+    leg = (ROOT / "site" / "js" / "legal.js").read_text(encoding="utf-8")
+    fij = (ROOT / "site" / "privacidad.html").read_text(encoding="utf-8")
+    f = re.search(r"Última actualización: ([^<.]+)", leg).group(1)
+    assert f in fij, "Volvé a correr: node scripts/legal_estatico.js"
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

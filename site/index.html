@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://script.google.com">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SuperBarato · Precios de supermercados</title>
 <meta name="google-site-verification" content="24iJAJs0mW4ACd0ENeoT0kQnPo67h7M31oHgKuBHy18">
 <meta name="description" content="Compará precios de supermercados, mayoristas y apps de todo el país: el mismo producto en cada comercio, en el local y online, ofertas vigentes y descuentos por medio de pago de cada día.">
 <meta name="theme-color" content="#0e7a55">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SuperBarato">
 <meta property="og:type" content="website">
@@ -40,7 +42,7 @@
       <button class="qscan" type="button" data-scan title="Escanear código de barras" aria-label="Escanear código de barras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button>
       <div class="qsug" id="qsug" role="listbox" hidden></div>
     </form>
-    <button class="hbtn theme" id="themebtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span class="hl">Modo Oscuro</span></button>
+    <button class="hbtn theme" id="themebtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span class="hl">Modo oscuro</span></button>
     <button class="hbtn" id="mbtn" type="button" aria-haspopup="dialog" title="Mis medios de pago" aria-label="Mis medios de pago"><svg class="ic" aria-hidden="true"><use href="#i-credit-card"/></svg><span class="hl">Mis medios</span><span class="dot" id="mdot" hidden></span></button>
     <button class="hbtn pcsolo" id="cbtn" type="button" data-miscom aria-haspopup="dialog" title="Mis comercios" aria-label="Mis comercios"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><span class="hl">Mis comercios</span><span class="dot" id="cdot" hidden></span></button>
     <button class="hbtn" id="abtn" type="button" aria-haspopup="dialog" title="Avisos de baja de precio" hidden><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="badge" id="acount">0</span></button>
