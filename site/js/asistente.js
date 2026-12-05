@@ -56,7 +56,7 @@ function botDeProducto(p, n) {
   if (!ofs.length) return `De <b>${esc(p.name)}</b> no tenemos precios ahora.`;
   const lo = ofs[0], hi = ofs[ofs.length - 1], nom = `<b>${esc(p.name)}</b>`;
   if (/descuent|promo|tarjeta|banco|billetera|pagando/.test(n)) {
-    let mj = null; for (const { o, c, v } of ofs) { const pay = payDiscount(o.s, HOY, c, v, true, base(o, c)); if (pay.promo && (!mj || v - pay.disc < mj.v)) mj = { o, c, v: v - pay.disc, pay }; }
+    let mj = null; for (const { o, c, v } of ofs) { const pay = payDiscount(o.s, HOY, c, v, true, base(o, c), [{ p, qty: 1, o, lc: { total: v } }]); if (pay.promo && (!mj || v - pay.disc < mj.v)) mj = { o, c, v: v - pay.disc, pay }; }
     if (!mj) return `Hoy no encontré descuentos de pago para ${nom}${MEDIOS ? " con tus medios" : ""}. Lo más barato es ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}.`;
     return `Pagando hoy, ${nom} te queda en <b>${money(mj.v)}</b> en ${esc(chanName(mj.o.s, mj.c))} con ${esc(medioName(mj.pay.promo))}.${MEDIOS ? "" : ` Ojo: todavía no elegiste tus medios de pago, así que puede que no tengas esa tarjeta. <button type="button" class="linkbtn" data-medios>Elegir mis medios</button>`}`;
   }

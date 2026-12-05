@@ -38,7 +38,32 @@ RUBROS = [
     (r"compras? (online|por internet|web)|\benv[ií]os\b|delivery|rappi|pedidos ?ya", "Compras online o con envío"),
 ]
 RUBROS = [(re.compile(rx, re.I), nombre) for rx, nombre in RUBROS]
-SOLO_PAGO = re.compile(r"billetera|tarjeta|qr\b|transferencia|mora|atraso|d[eé]bito|cr[eé]dito|pos m[oó]vil|efectivo|plataforma", re.I)
+SOLO_PAGO = re.compile(r"tecnolog[ií]a\W{0,3}nfc|billetera|tarjeta|qr\b|transferencia|mora|atraso|d[eé]bito|cr[eé]dito|pos m[oó]vil|efectivo|plataforma", re.I)
+
+# productos puntuales que suelen nombrar las bases (si una frase de exclusión los nombra, la web los saca del descuento)
+PUNTUALES = ["harina", "azucar", "aceite de girasol", "aceite mezcla", "aceite de oliva", "pollo", "leches infantiles", "leche infantil",
+             "yerba", "cafe", "gaseosas", "aguas", "panales", "cervezas", "vinos", "fernet", "carbon", "leña", "garrafas", "cigarrillos",
+             "tabaco", "pilas", "recargas", "cajas navideñas", "pan dulce", "sidras", "neumaticos", "rodados", "huevos", "carne picada"]
+
+
+def _sin_tildes(t):
+    return t.lower().translate(str.maketrans("áéíóúü", "aeiouu"))
+
+
+def puntuales_y_marcas(frases):
+    """Productos puntuales y marcas que nombran las frases de exclusión ("NO INCLUYE ... MARCAS: COCA COLA, FANTA ...")."""
+    pal, marcas = [], []
+    for f in frases:
+        n = _sin_tildes(SOLO_PAGO.sub(" ", f))
+        for kw in PUNTUALES:
+            if re.search(r"\b%s(s|es)?\b" % re.escape(kw), n) and kw not in pal:
+                pal.append(kw)
+        for m in re.finditer(r"marcas?\s*:?\s*([^.;]{3,900})", f, re.I):
+            for x in re.split(r",|\by\b|\be\b|/", m.group(1)):
+                x = re.sub(r"\s+", " ", x).strip(" .-–\"'“”()").strip()
+                if 2 < len(x) <= 30 and len(x.split()) <= 4 and not re.search(r"presentaci|todas|siguientes|sus |incluye", x, re.I) and x.upper() not in [y.upper() for y in marcas]:
+                    marcas.append(x)
+    return pal, marcas[:80]
 
 
 def limpiar(t):
@@ -49,13 +74,13 @@ def limpiar(t):
 def frases_de(texto, maximo=12):
     """Las frases del texto que dicen que algo no participa del descuento."""
     salida, vistas = [], set()
-    for m in re.finditer(r"[^.;•\n]{0,200}(?:%s)[^.;•\n]{0,300}" % CLAVE.pattern, limpiar(texto), re.I):
+    for m in re.finditer(r"[^.;•\n]{0,200}(?:%s)[^.;•\n]{0,1200}" % CLAVE.pattern, limpiar(texto), re.I):
         f = m.group(0).strip(" *-–·")
         k = f.lower()[:90]
         if len(f) < 25 or k in vistas:
             continue
         vistas.add(k)
-        salida.append(f[:500])
+        salida.append(f[:1400])
     return salida[:maximo]
 
 
@@ -72,17 +97,23 @@ def rubros(frases):
 
 def de_productos(frases):
     """Solo las frases que hablan de productos o rubros (las de medios de pago ya se muestran en otro lado)."""
-    return [f for f in frases if rubros([f])]
+    return [f for f in frases if rubros([f]) or any(puntuales_y_marcas([f]))]
 
 
 def armar(frases, fuente, tipo, fecha):
     fs = de_productos(frases)
     if not fs:
         return None
-    return {"no": rubros(fs), "frases": fs[:4], "fuente": fuente, "tipo": tipo, "fecha": fecha}
+    pal, marcas = puntuales_y_marcas(fs)
+    x = {"no": rubros(fs), "frases": fs[:6], "fuente": fuente, "tipo": tipo, "fecha": fecha}
+    if pal:
+        x["palabras"] = pal
+    if marcas:
+        x["marcas"] = marcas
+    return x
 
 
-def aplicar(promos):
+def aplicar(promos, modo=None):
     """Agrega "excluye" a cada descuento que tenga dato (lo cargado a mano gana sobre lo leído en MODO)."""
     p = DATA / "promos_excluye.json"
     reglas = json.loads(p.read_text(encoding="utf-8")).get("reglas", []) if p.exists() else []
@@ -107,4 +138,17 @@ def aplicar(promos):
                 if r.get("nota"):
                     x["nota"] = r["nota"]
                 pr["excluye"] = x
+    # lo que dicen los términos de la misma promo publicada en MODO (mismo comercio, días y porcentaje)
+    from acumulable import _clave
+    por = {}
+    for m in (modo or []):
+        if m.get("excluye"):
+            por.setdefault(_clave(m), []).append(m)
+    for pr in promos:
+        if pr.get("excluye"):
+            continue
+        cand = [m for m in por.get(_clave(pr), [])
+                if not pr.get("medio") or pr["medio"] == "modo" or pr["medio"] == m.get("medio") or pr["medio"] in (m.get("bancos") or [])]
+        if cand and len({json.dumps(m["excluye"].get("no"), ensure_ascii=False) for m in cand}) == 1:
+            pr["excluye"] = cand[0]["excluye"]
     return promos

@@ -266,7 +266,9 @@ def marcar_raros(offers):
             continue
         m = statistics.median(otros)
         if len(otros) >= 3:
-            if v < m * RARO_BAJO or v > m * RARO_ALTO:
+            # si muchos comercios coinciden entre sí, alcanza con estar a menos de la mitad (Cindor 1 L a $3.592 contra $8.400)
+            bajo = 0.5 if len(otros) >= 5 and max(otros) <= min(otros) * 1.5 else RARO_BAJO
+            if v < m * bajo or v > m * RARO_ALTO:
                 o["anom"] = True
         # con solo 2 comercios más: tienen que coincidir entre ellos y el precio estar a más de 4 veces
         elif max(otros) <= min(otros) * 1.6 and (v < m / 4 or v > m * 4):
@@ -492,7 +494,7 @@ def main():
     promos = json.loads((ROOT / "data" / "promos_pago.json").read_text(encoding="utf-8"))
     mp = ROOT / "data" / "promos_modo.json"        # ¿se acumula con otras promos? (data/promos_acumulable.json y términos de MODO)
     acumulable.aplicar(promos["promos"], json.loads(mp.read_text(encoding="utf-8")).get("promos") if mp.exists() else [])
-    exclusiones.aplicar(promos["promos"])            # para qué productos no vale (data/promos_excluye.json)
+    exclusiones.aplicar(promos["promos"], json.loads(mp.read_text(encoding="utf-8")).get("promos") if mp.exists() else [])   # para qué productos no vale
     hp = ROOT / "data" / "history.json"
     hist = hist_expandir(json.loads(hp.read_text(encoding="utf-8"))) if hp.exists() else {"dates": [], "series": {}}
     snaps = load_raw()

@@ -45,8 +45,8 @@ ABREV = {
 }
 TABLA = [  # (clave en Jumbo, nombre, unidad por defecto)
     ("energy", "Valor energético", "kcal"), ("carb", "Carbohidratos", "g"), ("sugars", "Azúcares", "g"),
-    ("added_sugars", "Azúcares añadidos", "g"), ("protein", "Proteínas", "g"), ("total_fat", "Grasas totales", "g"),
-    ("saturated_fat", "Grasas saturadas", "g"), ("trans_fat", "Grasas trans", "g"), ("fiber", "Fibra alimentaria", "g"),
+    ("added_sugars", "Azúcares añadidos", "g"), ("protein", "Proteínas", "g"), ("fat_total", "Grasas totales", "g"),
+    ("fat_sat", "Grasas saturadas", "g"), ("fat_trans", "Grasas trans", "g"), ("fiber", "Fibra alimentaria", "g"),
     ("sodium", "Sodio", "mg"),
 ]
 TABLA_OFF = [("energy-kcal", "Valor energético", "kcal", 1), ("carbohydrates", "Carbohidratos", "g", 1), ("sugars", "Azúcares", "g", 1),
@@ -122,6 +122,11 @@ def parse_jumbo(p):
         r["tab"] = {"base": tab.get("basic_unit_name") or "g", "porcion": tab.get("portion_value"),
                     "porcion_u": tab.get("portion_unit_name") or tab.get("basic_unit_name") or "g",
                     "porcion_txt": tab.get("portion_text") or "", "filas": filas}
+        # control de sentido común: una bebida o lácteo con más de 100 kcal cada 100 ml casi seguro trae los valores
+        # de la porción cargados como si fueran por 100 ml (la web lo avisa y muestra solo una columna)
+        kcal = next((f[1] for f in filas if f[0] == "Valor energético"), None)
+        if r["tab"]["base"] == "ml" and isinstance(kcal, (int, float)) and kcal > 100:
+            r["tab"]["dudoso"] = True
     cond = [c for c in lista(p.get("Condiciones Alimentarias")) if c]
     if cond:
         r["cond"] = cond
@@ -184,8 +189,14 @@ def vencido(reg, h):
     return not reg or (h - dt.date.fromisoformat(reg["t"])).days >= DIAS_VIGENCIA
 
 
+def sin_grasas(reg):
+    """Leído antes de corregir las claves de grasas (dic 2026): tiene tabla pero sin grasas, hay que volver a pedirlo."""
+    t = ((reg or {}).get("d") or {}).get("tab")
+    return bool(t) and reg.get("t", "") < "2026-12-06" and not any(f[0].startswith("Grasas") for f in t.get("filas", []))
+
+
 def actualizar_jumbo(eans, cache, h, maximo):
-    pend = [e for e in eans if vencido(cache.get(e), h)][:maximo]
+    pend = [e for e in eans if vencido(cache.get(e), h) or sin_grasas(cache.get(e))][:maximo]
     print(f"Jumbo: {len(pend)} productos para consultar ({len(eans) - len(pend)} al día)")
     ok = 0
     for i in range(0, len(pend), TANDA):

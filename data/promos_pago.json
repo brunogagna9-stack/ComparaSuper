@@ -3735,7 +3735,7 @@
     3
    ],
    "pct": 10,
-   "tope": 10000,
+   "tope": 35000,
    "periodo_tope": "mes",
    "minimo": 0,
    "canal": "tienda",
@@ -3750,9 +3750,9 @@
    ],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -3769,7 +3769,7 @@
    "tope": null,
    "periodo_tope": null,
    "minimo": 0,
-   "canal": "tienda",
+   "canal": "ambos",
    "pago": [
     "credito_fisica"
    ],
@@ -3779,9 +3779,9 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -3804,14 +3804,14 @@
     "debito_fisica"
    ],
    "reintegro": "reintegro",
-   "nota": "Sueldo Plus: 20% (tope $15.000); Sueldo Singular: 30% (tope $20.000).",
+   "nota": "Exclusivo para clientes con plan sueldo en Banco Patagonia.",
    "cuotas": null,
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -3858,7 +3858,7 @@
    ],
    "pct": 20,
    "tope": 10000,
-   "periodo_tope": "compra",
+   "periodo_tope": "semana",
    "minimo": 0,
    "canal": "online",
    "pago": [
@@ -3870,9 +3870,9 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -3887,7 +3887,7 @@
    ],
    "pct": 20,
    "tope": 10000,
-   "periodo_tope": "compra",
+   "periodo_tope": "semana",
    "minimo": 0,
    "canal": "online",
    "pago": [
@@ -3899,9 +3899,9 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -3915,8 +3915,8 @@
     4
    ],
    "pct": 10,
-   "tope": null,
-   "periodo_tope": null,
+   "tope": 8000,
+   "periodo_tope": "semana",
    "minimo": 0,
    "canal": "online",
    "pago": [
@@ -3929,9 +3929,9 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -3947,21 +3947,21 @@
    "pct": 15,
    "tope": null,
    "periodo_tope": null,
-   "minimo": 0,
+   "minimo": 20000,
    "canal": "tienda",
    "pago": [
     "qr_billetera",
     "qr_billetera_tarjeta"
    ],
    "reintegro": "en la caja",
-   "nota": "Sin tope, acumulable con las ofertas.",
+   "nota": "Pagando con dinero en cuenta de Mercado Pago.",
    "cuotas": null,
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   },
@@ -4037,7 +4037,7 @@
    "tope": null,
    "periodo_tope": null,
    "minimo": 0,
-   "canal": "tienda",
+   "canal": "ambos",
    "pago": [
     "cuenta_digital"
    ],
@@ -4047,11 +4047,14 @@
    "requiere": [],
    "desde": "2026-12-01",
    "hasta": "2026-12-31",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16800/carrefour-diciembre-2026-descuentos-promociones.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-12-03",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
-   "bancos": []
+   "bancos": [],
+   "acumulable": true,
+   "acum_texto": "Acumulable con todas las promociones",
+   "acum_fuente": "https://www.carrefour.com.ar/descuentos-bancarios"
   },
   {
    "id": "d029",
@@ -4570,6 +4573,39 @@
    "fuente": "https://www.nini.com.ar/promociones",
    "fuente_tipo": "oficial",
    "verificado": "2026-11-26",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d090",
+   "medio": "tcarrefour",
+   "stores": [
+    "carrefour"
+   ],
+   "dias": [
+    1,
+    3,
+    5,
+    6,
+    0
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "online",
+   "pago": [
+    "credito_fisica"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Compras en carrefour.com.ar. Tope y condiciones: mirá las bases oficiales.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.carrefour.com.ar/descuentos-bancarios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
   }

@@ -75,7 +75,7 @@ def main():
     todas = [pr for pr in manual if not any(set(pr["dias"]) & d for d in vistos.get(clave(pr), []))] + modo["promos"]
     todas = [pr for pr in todas if (pr.get("hasta") or "9999") >= hoy]
     acumulable.aplicar(todas, modo["promos"])      # ¿se acumula con otras promos?
-    exclusiones.aplicar(todas)                     # para qué productos no vale
+    exclusiones.aplicar(todas, modo["promos"])      # para qué productos no vale
     resumen = []
     for code, nombre in PROVS:
         hay = cadenas_de(code)

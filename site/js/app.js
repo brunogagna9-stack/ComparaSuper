@@ -276,7 +276,8 @@ function prodImg(p, cls) {
     : `<div class="${cls}" aria-hidden="true">${e}</div>`;
 }
 /* precio por kilo, litro o unidad; null si el tamaño no está o es dudoso (p. ej. "4 l" leído como 200 l) */
-const tamOK = p => p.bq > 0 && (p.bu === "un" ? p.bq <= 1000 : p.bq <= 50);
+// (en electrodomésticos, ropa o tecnología, los litros o kilos son capacidad: no hay "precio por litro" de un microondas)
+const tamOK = p => p.bq > 0 && (p.bu === "un" ? p.bq <= 1000 : p.bq <= 50 && !(p._noalim ??= ["Electrodomésticos", "Celulares y tecnología", "Textil"].some(k => RUBRO_RX[k].test(nrm(p.name)))));
 const perUnit = (p, price) => (tamOK(p) ? price / p.bq : null);
 const unitTxt = (p, price) => { const u = perUnit(p, price); return u ? `${money(u)} por ${UNIT[p.bu] || p.bu}` : ""; };
 /* cada oferta puede tener precio en el local (p) y/o online (po); c = "tienda" | "online" */
@@ -298,7 +299,8 @@ function best(p, filter = null) {
   for (const o of p.offers) {
     if (filter && !filter.has(o.s)) continue;
     if (o.anom && sanos) continue;
-    for (const c of chans(o)) { if (bultoDe(o, c) || (frescos && viejo(o, c))) continue; const v = price1(o, c); if (!b || v < b.v) b = { o, c, v }; }
+    // un precio online compite sumándole el envío (una yerba online a $3.967 + $3.999 de envío no es "la más barata")
+    for (const c of chans(o)) { if (bultoDe(o, c) || (frescos && viejo(o, c))) continue; const v = price1(o, c), e = v + (c === "online" ? ((ST[o.s] || {}).online || {}).envio || 0 : 0); if (!b || e < b.e) b = { o, c, v, e }; }
   }
   if (!b) for (const o of p.offers) for (const c of chans(o)) { if (filter && !filter.has(o.s)) continue; const v = price1(o, c); if (!b || v < b.v) b = { o, c, v }; }   // solo hay precios por bulto
   return b || { o: p.offers[0], c: allChans(p.offers[0])[0], v: price1(p.offers[0], allChans(p.offers[0])[0]) };
@@ -374,12 +376,36 @@ function acumBadge(pr, corto) {
   const [c, i, t, d] = ACUM[k];
   return `<div class="acum ${c}"><svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg><div><b>${t}</b> ${esc(d)}${ev}</div></div>`;
 }
+/* ¿un producto queda afuera de un descuento? Según los rubros, productos puntuales y marcas que nombran sus bases
+   (scripts/exclusiones.py). Si las bases no dicen nada, se asume que vale (y la promo avisa que hay que mirarlas). */
+const RUBRO_RX = {
+  "Carnes": /\b(carne|carnes|asado|nalga|vacio|bife|bifes|milanesa|milanesas|pollo|suprema|pata muslo|cerdo|bondiola|pechito|matambre|peceto|cuadril|lomo|hamburguesa|hamburguesas|achura|chorizo|morcilla|cordero|picada|osobuco|falda|roast beef|tapa de asado)\b/,
+  "Embutidos": /\b(chorizo|chorizos|salame|salamin|morcilla|salchicha|salchichas|longaniza|mortadela|leberwurst)\b/,
+  "Fiambrería": /\b(jamon|fiambre|mortadela|salame|salamin|paleta cocida|queso de maquina|bondiola)\b/,
+  "Pescados": /\b(pescado|merluza|salmon|filet de merluza|abadejo|langostino)\b/,
+  "Vinos y bebidas con alcohol": /\b(vino|vinos|champagne|champana|espumante|sidra|cerveza|cervezas|fernet|whisky|vodka|gin|ron|aperitivo|licor|vermouth|malbec|cabernet|tinto|blanco dulce|syrah|chardonnay|torrontes|campari|gancia)\b/,
+  "Leches infantiles": /\b(nutrilon|nutribaby|sancor bebe|enfamil|similac|nidina|leche infantil|formula infantil)\b/,
+  "Electrodomésticos": /\b(microondas|licuadora|batidora|heladera|lavarropas|televisor|smart tv|plancha|aspiradora|ventilador|cafetera|tostadora|pava electrica|freidora|horno electrico|secador|anafe|estufa|caloventor|procesadora|minipimer)\b/,
+  "Celulares y tecnología": /\b(celular|smartphone|notebook|tablet|auricular|auriculares|parlante|smartwatch)\b/,
+  "Textil": /\b(acolchado|sabana|sabanas|toallon|remera|bermuda|pantalon|ropa interior|frazada)\b/,
+};
+const PUNT_RX = w => new RegExp(w.split(" ").filter(x => x.length > 2).map(x => `(?=.*\\b${x.replace(/(es|s)$/, "")})`).join(""));
+function exclRx(pr) {
+  const x = pr.excluye; if (!x) return null;
+  if (!x._rx) x._rx = [...(x.no || []).map(n => RUBRO_RX[n]).filter(Boolean), ...(x.palabras || []).map(PUNT_RX),
+    ...(x.marcas || []).map(m => new RegExp(`\\b${nrm(m).replace(/[^a-z0-9ñ ]/g, "").trim().replace(/\s+/g, "\\s*")}\\b`))];
+  return x._rx;
+}
+const excluido = (p, pr) => { const rx = exclRx(pr); if (!rx || !rx.length) return false; const t = nrm(`${p.name} ${p.brand || ""}`).replace(/[-_.'´]/g, " "); return rx.some(r => r.test(t)); };
+
 /* reg = lo que costaría sin las ofertas del súper. Si la promo no se acumula, o usás la oferta del súper o el
    descuento sobre el precio de lista: se cuenta solo lo que el descuento ahorra por encima de las ofertas. */
-function payDiscount(sid, day, c, subtotal, mine = true, reg = subtotal) {
+function payDiscount(sid, day, c, subtotal0, mine = true, reg0 = subtotal0, lines = null) {
   let r = { disc: 0, promo: null };
   for (const pr of promosFor(sid, day, c, { mine })) {
-    let d;
+    let d, subtotal = subtotal0, reg = reg0;
+    if (lines && pr.excluye) for (const l of lines) if (excluido(l.p, pr)) { subtotal -= l.lc.total; reg -= l.qty * base(l.o, c); }   // lo excluido no suma para el descuento
+    if (subtotal <= 0) continue;
     if (acumDe(pr, sid) === "no" && reg > subtotal + 0.5) {
       if (reg < (pr.minimo || 0)) continue;
       d = Math.max(0, subtotal - (reg - Math.min(reg * pr.pct / 100, pr.tope ?? Infinity)));
@@ -492,7 +518,7 @@ function basketAt(sid, c, items, day) {
   }
   /* si la persona no eligió sus medios de pago, el total NO resta descuentos de pago (puede no tener esa tarjeta):
      el mejor descuento posible se muestra aparte, como "si pagás con…" */
-  const posible = payDiscount(sid, day, c, sub, true, reg), pay = MEDIOS ? posible : { disc: 0, promo: null }, env = lines.length ? shipping(sid, c, sub) : 0;
+  const posible = payDiscount(sid, day, c, sub, true, reg, lines), pay = MEDIOS ? posible : { disc: 0, promo: null }, env = lines.length ? shipping(sid, c, sub) : 0;
   return { sid, c, reg, sub, promoSave: reg - sub, pay, posible: MEDIOS ? null : posible, env, total: sub - pay.disc + env, miss, lines };
 }
 const rankAll = (items, day) => options().map(x => basketAt(x.sid, x.c, items, day)).filter(b => b.lines.length)
@@ -1376,13 +1402,18 @@ function emblaBanner(E) {
 function vOfertas() {
   setTab("ofertas");
   if (vOfertas.de !== D.products) {   // se arma una vez por cada carga de datos (tipo y orden calculados de antemano)
-    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1]).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) }))))
-      .sort((a, b) => a.k - b.k);
+    /* se descartan las ofertas que no cierran: más de 80% de descuento, o un porcentaje que no coincide con el del cartel
+       ("15%" que da −99%); una sola por producto y comercio; y primero lo de todos los días (comida, bebida, limpieza, higiene) */
+    const COMUN = new Set(["almacen", "bebidas", "lacteos", "limpieza", "perfumeria", "bebes_mascotas"]);
+    const cierra = (pr, b) => { const off = 1 - pr.pu / b; if (!(off > 0) || off > 0.8) return false; const m = /(\d{1,2})\s*%/.exec(pr.txt || ""); return !m || pr.n > 1 || Math.abs(off * 100 - +m[1]) <= 12; };
+    const vistos = new Set();
+    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 0.25 : 0) }))))
+      .sort((a, b) => a.k - b.k).filter(x => { const key = `${nrm(x.p.name)}|${x.o.s}`; if (vistos.has(key)) return false; vistos.add(key); return true; });
     vOfertas.tipos = [...new Set(vOfertas.all.map(x => x.t))].sort(); vOfertas.de = D.products;
   }
   const tipos = vOfertas.tipos, list = vOfertas.all.filter(x => (!S.otipo || x.t === S.otipo) && (S.ostore ? x.o.s === S.ostore : mio(x.o.s)));
   $("#view").innerHTML = `<div class="wrap">${banner()}${anuncio("ofertas")}<section class="blk">
-    <div class="toolbar"><div><h1>🏷️ Ofertas vigentes</h1><span class="sub">${list.length} ofertas · ordenadas por mayor descuento real por unidad</span></div>${storeSelect("ostore", S.ostore)}</div>
+    <div class="toolbar"><div><h1>🏷️ Ofertas vigentes</h1><span class="sub">${list.length} ofertas · primero las de todos los días, ordenadas por mayor descuento real</span></div>${storeSelect("ostore", S.ostore)}</div>
     <div class="chips" style="margin-bottom:8px">${misChip()}</div>
     <div class="chips" style="margin-bottom:18px"><button class="chip${S.otipo ? "" : " on"}" data-ot="">Todas</button>${tipos.map(t => `<button class="chip${S.otipo === t ? " on" : ""}" data-ot="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <div class="grid">${list.slice(((S.opage || 1) - 1) * PAGE, (S.opage || 1) * PAGE).map(({ p, o, c, pr }) => {
@@ -1406,8 +1437,11 @@ function vOfertas() {
 /* para qué productos NO vale: rubros resumidos de las bases (scripts/exclusiones.py) y las frases tal cual, como prueba */
 function exclBloque(pr) {
   const x = pr.excluye;
-  if (!x || !(x.no || []).length) return `<div class="excl nd"><b>🚫 ¿Para qué productos no vale?</b> Todavía no tenemos la lista de esta promo. Antes de pagar, mirá las bases: en muchas quedan afuera las carnes, los vinos o los electrodomésticos.</div>`;
-  return `<div class="excl"><b>🚫 No vale para:</b><div class="exchips">${x.no.map(n => `<span class="exc">${esc(n)}</span>`).join("")}</div>
+  if (!x || !((x.no || []).length || (x.palabras || []).length || (x.marcas || []).length)) return `<div class="excl nd"><b>🚫 ¿Para qué productos no vale?</b> Todavía no tenemos la lista de esta promo. Antes de pagar, mirá las bases: en muchas quedan afuera las carnes, los vinos o los electrodomésticos.</div>`;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const puntos = (x.palabras || []).map(w => cap(w.replace("azucar", "azúcar").replace("panales", "pañales").replace("cafe", "café").replace("carbon", "carbón")));
+  return `<div class="excl"><b>🚫 No vale para:</b><div class="exchips">${[...x.no, ...puntos.filter(w => !x.no.some(n => nrm(n).includes(nrm(w))))].map(n => `<span class="exc">${esc(n)}</span>`).join("")}</div>
+    ${(x.marcas || []).length ? `<div class="sub"><b>Ni estas marcas:</b> ${x.marcas.slice(0, 30).map(esc).join(", ")}${x.marcas.length > 30 ? ` y ${x.marcas.length - 30} más` : ""}</div>` : ""}
     ${x.nota ? `<div class="sub">${esc(x.nota)}</div>` : ""}
     <details class="exfr"><summary>Qué dicen ${x.tipo === "prensa" ? "(según una nota periodística, no las bases oficiales)" : "las bases"}${x.fecha ? ` · leídas el ${fechaDM(x.fecha)}` : ""}</summary>
       ${(x.frases || []).map(f => `<div class="acx">«${esc(f)}»</div>`).join("")}${x.fuente ? `<a href="${esc(x.fuente)}" target="_blank" rel="noopener">Ver la fuente ↗</a>` : ""}</details></div>`;
@@ -1650,6 +1684,24 @@ function ayudaVacia(modo) {
       <button class="btn sec sm" type="button" ${modo === "plan" ? `data-plan="${id}" data-replan` : `data-cmp="${id}"`}>${modo === "plan" ? "+ Sumar" : "⚖️ Sumar"}</button></div>`; }).join("")}`
       : `<p class="sub" style="margin:0">Los productos que abras van a aparecer acá para sumarlos de un toque.</p>`}</aside>`;
 }
+/* Cuando ningún comercio tiene todo: "casi todo en X y lo que le falta, en el lugar más barato que lo tenga".
+   Lo que falta se busca primero en locales (sin envío) y, si no hay, online. Así siempre hay una respuesta comparable. */
+function completar(items, rk) {
+  const mejor = new Map();
+  for (const b of rk) for (const l of b.lines) {
+    const m = mejor.get(l.p.id), local = b.c !== "online";
+    if (!m || (local && !m.local) || (local === m.local && l.lc.total < m.t)) mejor.set(l.p.id, { t: l.lc.total, b, local });
+  }
+  let r = null;
+  for (const b of rk.slice(0, 60)) {
+    if (!b.miss.length || b.miss.length > Math.max(3, Math.ceil(items.length / 3))) continue;
+    const resto = b.miss.map(p => ({ p, m: mejor.get(p.id) }));
+    if (resto.some(x => !x.m)) continue;
+    const extra = resto.reduce((a, x) => a + x.m.t, 0), tot = b.total + extra;
+    if (!r || tot < r.tot) r = { b, resto, extra, tot };
+  }
+  return r;
+}
 /* Cuando ningún comercio tiene todo: los productos que más faltan y, para cada uno, uno parecido (misma categoría,
    mismo tipo de producto y tamaño parecido) que esté en más comercios. Es solo una sugerencia: la persona decide. */
 function reemplazos(items, rk) {
@@ -1657,15 +1709,19 @@ function reemplazos(items, rk) {
   const falta = new Map();
   for (const b of top) for (const p of b.miss) falta.set(p.id, (falta.get(p.id) || 0) + 1);
   const culpables = items.filter(({ p }) => (falta.get(p.id) || 0) >= Math.ceil(top.length / 2)).sort((a, b) => a.p.offers.length - b.p.offers.length).slice(0, 3);
-  const tipo = p => nrm(p.name).split(/[^a-z0-9ñ]+/).filter(Boolean)[0] || "";
+  // "tipo" de producto: las dos primeras palabras del nombre que no son marca, tamaño ni relleno ("pure tomate" ≠ "pure papas")
+  const VACIAS = new Set("de del la el los las con sin en x y para tipo sabor marca".split(" "));
+  const tipo = p => { const marca = new Set(nrm(p.brand || "").split(/[^a-z0-9ñ]+/)); return nrm(p.name).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !/\d/.test(w) && !VACIAS.has(w) && !marca.has(w)).slice(0, 2).join(" "); };
   const enPlan = new Set(items.map(x => x.p.id));
   return culpables.map(({ p, qty }) => {
-    const t = tipo(p), opc = D.products.filter(q => !enPlan.has(q.id) && q.cat === p.cat && tipo(q) === t && q.offers.length >= p.offers.length + 3
+    const t = tipo(p), t1 = t.split(" ")[0];
+    const opc = D.products.filter(q => !enPlan.has(q.id) && q.cat === p.cat && q.offers.length >= p.offers.length + 3
+      && (tipo(q) === t || (t.split(" ").length === 1 && tipo(q).split(" ")[0] === t1))
       && (!p.bq || !q.bq || (q.bu === p.bu && Math.abs(q.bq - p.bq) / p.bq <= 0.3)));
-    if (!opc.length) return { p, qty, alt: null };
+    if (!opc.length) return { p, qty, alts: [] };
     const precio = q => { const v = q.offers.map(o => price1(o, "tienda")).filter(x => x > 0); return v.length ? Math.min(...v) : Infinity; };
     opc.sort((a, b) => (b.offers.length - a.offers.length) || (precio(a) - precio(b)));
-    return { p, qty, alt: opc[0] };
+    return { p, qty, alts: opc.slice(0, 2) };
   });
 }
 function vConviene() {
@@ -1694,15 +1750,18 @@ function vConviene() {
   const pct = (a, b2) => b2 ? Math.round(a / b2 * 100) : 0;
 
   const rmz = bst ? [] : reemplazos(items, rk);
-  const reempHtml = rmz.length ? `<div class="reemp"><b>💡 Lo que más falta:</b>${rmz.map(r => `<div class="rz"><span>${esc(r.p.name)} <span class="sub">(en ${r.p.offers.length} ${r.p.offers.length === 1 ? "comercio" : "comercios"})</span></span>${r.alt
-      ? `<button class="btn sec sm" type="button" data-reemp="${esc(r.p.id)}|${esc(r.alt.id)}">Cambiar por ${esc(r.alt.name)} · en ${r.alt.offers.length} comercios</button>`
-      : `<button class="btn sec sm" type="button" data-sacar="${esc(r.p.id)}">Sacarlo de la lista</button>`}</div>`).join("")}</div>` : "";
+  const reempHtml = rmz.length ? `<div class="reemp"><b>💡 Lo que más falta:</b>${rmz.map(r => `<div class="rz"><span>${esc(r.p.name)} <span class="sub">(en ${r.p.offers.length} ${r.p.offers.length === 1 ? "comercio" : "comercios"})</span></span>${r.alts.map(a => `<button class="btn sec sm" type="button" data-reemp="${esc(r.p.id)}|${esc(a.id)}">Cambiar por ${esc(a.name)} · en ${a.offers.length} comercios</button>`).join("")}<button class="btn sec sm" type="button" data-sacar="${esc(r.p.id)}">Sacarlo de la lista</button></div>`).join("")}</div>` : "";
+  const comp = bst ? null : completar(items, rk);
   const card1 = bst ? `<div class="sumc win"><div class="k">① Todo en un solo comercio</div><div class="t">${esc(optName(bst))}</div><div class="big">${money(bst.total)}</div>
       ${bst.pay.promo ? `<div class="sv">💳 Pagando con <b>${esc(medioName(bst.pay.promo))}</b> (−${money(bst.pay.disc)})<br>${pagoIcon(bst.pay.promo)} ${esc(pagoTxt(bst.pay.promo))} ${acumBadge(bst.pay.promo, true)}</div>`
         : bst.posible && bst.posible.promo ? `<div class="sv">Precio sin descuentos de pago. 💳 Si tenés <b>${esc(medioName(bst.posible.promo))}</b>, quedaría en <b>${money(bst.total - bst.posible.disc)}</b> (−${money(bst.posible.disc)}). <a href="#" data-medios>Elegí tus medios</a> para calcularlo con los tuyos.</div>`
         : `<div class="sv">Sin descuentos de medio de pago este día</div>`}
       ${bst.c === "online" ? `<div class="sv">🚚 ${bst.env ? `Incluye envío ${money(bst.env)}` : "Envío gratis con esta compra"}${envLinea(bst.sid)}</div>` : ""}
       ${cartBtn(bst) ? `<div style="margin-top:10px">${cartBtn(bst)}</div>` : ""}</div>`
+    : comp ? `<div class="sumc win"><div class="k">① Casi todo en un comercio</div><div class="t">${esc(optName(comp.b))}</div><div class="big">${money(comp.tot)}</div>
+      <div class="sv">${money(comp.b.total)} en ${esc(optName(comp.b))}${comp.b.pay.promo ? ` (con ${esc(medioName(comp.b.pay.promo))}, −${money(comp.b.pay.disc)})` : ""} + ${money(comp.extra)} de lo que no tiene:</div>
+      <ul class="faltan">${comp.resto.map(x => `<li>${esc(shortName(x.p))} → <b>${esc(optName(x.m.b))}</b> ${money(x.m.t)}</li>`).join("")}</ul>
+      <div class="sub">Ningún comercio tiene los ${items.length} productos: esta es la forma más barata yendo a ${new Set([comp.b.sid, ...comp.resto.map(x => x.m.b.sid)]).size} lugares.</div>${reempHtml}</div>`
     : `<div class="sumc box"><div class="k">① Todo en un solo comercio</div><p>${misOn() ? "Ninguno de <b>tus comercios</b>" : "Ningún comercio"} tiene todos los productos. Mirá abajo cuáles faltan en cada uno, o probá mezclando dos.${misOn() ? ` <a href="#" data-solomios>Ver todos los comercios</a>` : ""}</p>${reempHtml}</div>`;
   const card2 = split ? `<div class="sumc box ${splitGain > 0 ? "good" : ""}"><div class="k">② Mezclando dos comercios</div><div class="t">${split.parts.map(b => esc(optName(b))).join(" + ")}</div><div class="big">${money(split.total)}</div>
       <div class="sub">${bst ? (splitGain > 0 ? `<b class="okc">Ahorrás ${money(splitGain)} (${pct(splitGain, bst.total)}%)</b> frente a todo en ${esc(optName(bst))}, pero tenés que ir a dos lugares. ${pagoDe(split.parts)}` : `No conviene: sale ${money(-splitGain)} más que todo en ${esc(optName(bst))}.`) : "Es la única forma de conseguir todo."}</div></div>`
@@ -1909,10 +1968,10 @@ async function nutriFicha(id) {
   let h = "";
   if (tab) {
     const [t, f] = tab, por = t.porcion ? `${numAR(t.porcion)} ${esc(t.porcion_u)}${t.porcion_txt ? ` (${esc(t.porcion_txt)})` : ""}` : "";
-    const conPorcion = t.filas.some(r => r[2] != null);
+    const conPorcion = !t.dudoso && t.filas.some(r => r[2] != null);   // dudoso: la fuente parece haber cargado la porción como si fuera por 100 ml
     h += `<h3 class="nh">Información nutricional</h3><table class="ntab"><thead><tr><th></th><th>Cada 100 ${esc(t.base)}</th>${conPorcion ? `<th>Por porción${por ? `<br><small>${por}</small>` : ""}</th>` : ""}</tr></thead><tbody>
       ${t.filas.map(([n, v, vp, u]) => `<tr${/Azúcares|saturadas|Sodio|energético/.test(n) ? ' class="nclave"' : ""}><th>${esc(n)}</th><td>${numAR(v)} ${esc(u)}</td>${conPorcion ? `<td>${numAR(vp)} ${esc(u)}</td>` : ""}</tr>`).join("")}</tbody></table>
-      <p class="sub nsrc">Datos ${fuente(f)}.</p>`;
+      ${t.dudoso ? `<p class="nwarn">⚠️ Estos valores parecen ser de una porción y no de 100 ${esc(t.base)}: confirmalos en el envase.</p>` : ""}<p class="sub nsrc">Datos ${fuente(f)}.</p>`;
   }
   if (ing) h += `<h3 class="nh">Ingredientes</h3><p class="ning">${esc(ing[0])}</p><p class="sub nsrc">Ingredientes ${fuente(ing[1])}.</p>`;
   if (dj?.cond?.length) h += `<p class="nwarn">⚠️ Contiene: ${dj.cond.map(esc).join(", ")}</p>`;
@@ -1933,7 +1992,7 @@ async function openProduct(id) {
   const watching = id in AVISOS;
   // el más barato pagando hoy con un descuento de medio de pago
   let bp = null;
-  for (const o of p.offers) for (const c of chans(o)) { if (bultoDe(o, c)) continue; const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c)); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; }
+  for (const o of p.offers) for (const c of chans(o)) { if (bultoDe(o, c)) continue; const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; }
   const pq = promoQty(p), q = LISTA[id] || 0, hint = q ? qtyHint(p, q, PREF[id]) : "";
   const link = o => {
     const u0 = o.url || (o.lk && ST[o.s].online && ST[o.s].online.vtex ? `https://${ST[o.s].online.vtex}/${o.lk}/p` : null);
@@ -1943,7 +2002,7 @@ async function openProduct(id) {
   };
   const chanLine = (o, c) => {
     const v = base(o, c); if (!v) return "";
-    const pr = promoOf(o, c), pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c));
+    const pr = promoOf(o, c), pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]);
     return `<div class="sline"><span class="k">${c === "online" ? "🛒 Online " + tip("online") : "🏬 En el local " + tip("local")}</span> <b>${money(v)}</b>${viejo(o, c) ? ` <span class="tag sm warn" title="Esta cadena no informa precios a la base oficial desde el ${fechaDM(ST[o.s].fecha)}: no lo contamos como el más barato">⚠️ Desactualizado · del ${fechaDM(ST[o.s].fecha)}</span>` : ""}${bultoDe(o, c) ? ` <span class="tag sm">📦 c/u llevando el bulto de ${o.bulto}</span>` : ""}${c === "online" ? ` <span class="sub">+ envío${(ST[o.s].online || {}).envio ? " " + money(ST[o.s].online.envio) : ""}</span>` : ""}
       ${pr ? `<span class="tag sm">🏷️ ${esc(pr.txt)}: ${money(pr.pu)} c/u${pr.n > 1 ? ` llevando ${pr.n}` : ""}</span>` : ""}
       ${pay.promo ? `<span class="tag g sm">💳 Hoy ${money(price1(o, c) - pay.disc)} con ${esc(medioName(pay.promo))}</span> ${acumBadge(pay.promo, true)}` : ""}${c === "online" ? envLinea(o.s) : ""}</div>`;
@@ -2951,7 +3010,7 @@ function vComparar() {
   setTab("comparar");
   const ps = CMP.map(id => BY[id]).filter(Boolean);
   if (!ps.length) { $("#view").innerHTML = `<div class="wrap"><section class="blk first"><h1>⚖️ Comparar productos</h1><div class="cv"><div class="empty" style="padding:40px">Abrí un producto y tocá <b>«⚖️ Comparar»</b> (en «⋯ Más opciones») para sumarlo acá (hasta 4).<br><br><a class="btn" href="#buscar">Buscar productos</a></div>${ayudaVacia("cmp")}</div></section></div>`; cmpBar(); return; }
-  const rows = ps.map(p => { const b = best(p); let bp = null; for (const o of p.offers) for (const c of chans(o)) { const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c)); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; } return { p, b, bp, u: perUnit(p, b.v), of: p.offers.find(o => o.promo || o.promoo) }; });
+  const rows = ps.map(p => { const b = best(p); let bp = null; for (const o of p.offers) for (const c of chans(o)) { const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; } return { p, b, bp, u: perUnit(p, b.v), of: p.offers.find(o => o.promo || o.promoo) }; });
   // por kilo/litro/unidad: solo entre los que se miden igual; el más barato de cada medida es la referencia
   const minV = Math.min(...rows.map(r => r.b.v)), minU = {}, ref = {};
   for (const r of rows) if (r.u && (minU[r.p.bu] === undefined || r.u < minU[r.p.bu])) { minU[r.p.bu] = r.u; ref[r.p.bu] = r; }
