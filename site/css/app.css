@@ -1464,3 +1464,5 @@ h3.misg{font-size:14px;margin:14px 0 6px;color:var(--mut)}
 .reemp .rz{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .reemp .rz .btn{align-self:flex-start;white-space:normal;text-align:left;height:auto;line-height:1.3;padding:7px 12px}
 .faltan{margin:6px 0 4px 18px;padding:0;font-size:13.5px;line-height:1.5}
+.nuevaver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;display:flex;gap:10px;align-items:center;background:var(--ink,#111);color:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px;white-space:nowrap}
+@media (min-width:901px){.nuevaver{bottom:24px}}

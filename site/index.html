@@ -34,7 +34,7 @@
 <header class="site">
   <div class="hin">
     <a class="logo" href="#inicio" aria-label="SuperBarato, ir al inicio"><span class="lg-ic" aria-hidden="true">🛒</span><span class="lt">Super<span>Barato</span></span></a>
-    <form class="hsearch" id="hform" role="search">
+    <form class="hsearch" id="hform" role="search" onsubmit="event.preventDefault();window.__qpend=1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Buscá: leche, yerba, aceite…" aria-label="Buscar productos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qsug" aria-autocomplete="list">
       <button class="qscan" type="button" data-scan title="Escanear código de barras" aria-label="Escanear código de barras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button>

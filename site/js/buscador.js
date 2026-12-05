@@ -89,7 +89,8 @@ onmessage = async e => {
     try {
       let todos;
       if (desdeCache) todos = g.L;
-      else { todos = decodificar(await bajar(m.full)); if (m.clave) guardar(kP, { clave: m.clave, L: todos }); }
+      else { if (top) await top;   // primero el catálogo chico (se puede buscar enseguida) y recién después el completo: no se reparten la señal
+        todos = decodificar(await bajar(m.full)); if (m.clave) guardar(kP, { clave: m.clave, L: todos }); }
       const L = quitarFuera(todos, m.fuera);
       listo = true;
       postMessage({ t: "origen", cache: desdeCache });

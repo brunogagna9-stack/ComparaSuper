@@ -527,8 +527,18 @@ def main():
     (OUT / "products-top.json").write_text(json.dumps(columnas(meta, top), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "links.json").write_text(json.dumps(links, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     used = {p["id"] for p in products}
-    (OUT / "history.json").write_text(json.dumps(hist_comprimir({"dates": hist["dates"], "series": {k: v for k, v in hist["series"].items() if k in used}}),
-                                                 separators=(",", ":")), encoding="utf-8")
+    hc = hist_comprimir({"dates": hist["dates"], "series": {k: v for k, v in hist["series"].items() if k in used}})
+    (OUT / "history.json").write_text(json.dumps(hc, separators=(",", ":")), encoding="utf-8")   # entero (lo usan versiones viejas de la web)
+    # partido en 100 pedazos según los dos últimos dígitos del código: la ficha baja ~20 KB en vez de 12 MB
+    partes = {}
+    for k, v in hc["series"].items():
+        partes.setdefault(k.lstrip("0")[-2:].rjust(2, "0"), {})[k] = v
+    hd = OUT / "hist"
+    hd.mkdir(exist_ok=True)
+    for f in hd.glob("*.json"):
+        f.unlink()
+    for nn in (f"{i:02d}" for i in range(100)):
+        (hd / f"{nn}.json").write_text(json.dumps({"v": 2, "dates": hc["dates"], "series": partes.get(nn, {})}, separators=(",", ":")), encoding="utf-8")
     (OUT / "ranking.json").unlink(missing_ok=True)   # el ranking de cadenas se quitó de la web (26/11/2026)
     suc = ROOT / "data" / "sucursales.json"   # ubicación de las sucursales, para "comercios cerca de mí"
     if suc.exists():

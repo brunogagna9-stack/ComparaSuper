@@ -22,12 +22,13 @@ const LS = {
 };
 /* ---------- provincia elegida (mapa de entrada) ---------- */
 let PROV = LS.get("cs_prov", null);
+if (PROV !== null && !(typeof PROV === "string" && /^AR-[A-Z]$/.test(PROV))) { PROV = null; LS.set("cs_prov", null); }   // valor roto: se vuelve a elegir
 const AMBA_P = new Set(["AR-C", "AR-B"]);
 const enAMBA = () => !PROV || AMBA_P.has(PROV);
 const PCARP = () => (PROV || "AR-C").split("-")[1].toLowerCase();
 const DIR = () => (enAMBA() ? "data/" : `data/p/${PCARP()}/`);          // precios: AMBA usa los datos de siempre
 const PK = k => (enAMBA() ? k : `${k}_${PROV}`);                        // carrito y avisos: uno por provincia
-let LISTA = LS.get(PK("cs_lista"), {});          // {idProducto: cantidad}
+let LISTA = LS.get(PK("cs_lista"), {}); if (!LISTA || typeof LISTA !== "object" || Array.isArray(LISTA)) LISTA = {};          // {idProducto: cantidad}
 let MEDIOS = LS.get("cs_medios", null);      // null = no configurado (se muestran todos)
 let AVISOS = {};        // {idProducto: precio cuando se pidió el aviso} — se guardan en la cuenta (js/cuenta.js)
 
@@ -220,9 +221,9 @@ async function load() {
   const metaP = PROV === "AR-C" || UBIC ? Promise.all([loadSuc(), fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null)]).then(([, m]) => m) :   // a la vez, no uno detrás del otro
     fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
   const [m, p, c] = await Promise.all([
-    metaP, fetch(PROV ? `data/p/${PCARP()}/promos.json` : "data/promos.json").then(r => (r.ok ? r.json() : Promise.reject())).catch(() => fetch("data/promos.json").then(r => r.json())),
+    metaP, fetch(PROV ? `data/p/${PCARP()}/promos.json` : "data/promos.json").then(r => (r.ok ? r.json() : Promise.reject())).catch(() => fetch("data/promos.json").then(r => r.json())).catch(() => null),   // sin descuentos se sigue igual
     fetch("config.json").then(r => r.json()).catch(() => ({}))]);
-  P = p; CFG = c || {};
+  P = p && Array.isArray(p.promos) ? p : { promos: [], medios: [], formas_pago: {}, sinDatos: true }; CFG = c || {};
   aporteListo();
   if (m) { calcFuera(m.stores); m.stores = m.stores.filter(s => !FUERA.has(s.id)); D = { ...m, products: [] }; loadProducts().catch(() => {}); loadTop(); }
   else { const full = await fetch(DIR() + "products.json").then(r => r.json()); D = { ...full, products: [] }; PROD_P = Promise.resolve(prepProducts(full)); }
@@ -253,8 +254,17 @@ function histSer(h, id) {
   }
   return (h._x[id] = o);
 }
-async function hist() {
-  if (!HIST) HIST = await fetch(DIR() + "history.json").then(r => r.json()).catch(() => ({ dates: [], series: {} }));
+/* el historial está partido en 100 archivos (data/hist/NN.json, por los dos últimos dígitos del código): para una
+   ficha se baja ~20 KB en vez de los 12 MB enteros. Si no están (datos viejos), se usa history.json completo. */
+const HSH = {};
+const nnDe = id => String(id).replace(/^0+/, "").slice(-2).padStart(2, "0");
+async function hist(ids) {
+  if (HIST) return HIST;
+  if (ids && ids.length) {
+    const partes = await Promise.all([...new Set(ids.map(nnDe))].map(nn => (HSH[nn] ||= fetch(`${DIR()}hist/${nn}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null))));
+    if (partes.every(Boolean)) { const h = { v: 2, dates: [], series: {} }; for (const x of partes) { if (x.dates.length > h.dates.length) h.dates = x.dates; Object.assign(h.series, x.series); } return h; }
+  }
+  HIST = await fetch(DIR() + "history.json").then(r => r.json()).catch(() => ({ dates: [], series: {} }));
   return HIST;
 }
 
@@ -647,7 +657,7 @@ const storeSelect = (id, val, label = "Todos los comercios") => `<select class="
 const canalChips = () => `<div class="chips" role="group" aria-label="Dónde comprar">${[["ambos", "🏬🛒 Local y online"], ["tienda", "🏬 Solo en el local"], ["online", "🛒 Solo online / apps"]].map(([v, t]) => `<button class="chip${S.canal === v ? " on" : ""}" data-canal="${v}">${t}</button>`).join("")}</div>`;
 
 /* ---------- UBICACIÓN: comercios cerca ---------- */
-let UBIC = LS.get(PK("cs_ubic"), null);   // { lat, lon, label, km }
+let UBIC = LS.get(PK("cs_ubic"), null); if (UBIC && !(isFinite(UBIC.lat) && isFinite(UBIC.lon))) UBIC = null;   // ubicación mal guardada: se ignora   // { lat, lon, label, km }
 let SUC = null;                        // sucursales con ubicación { comercio: [[lat, lon, dirección, barrio], …] }
 async function loadSuc() {
   if (!SUC) {
@@ -1008,7 +1018,8 @@ async function vMapa() {
   $("#mapa").innerHTML = "";
   // Con mouse (PC) la rueda acerca y aleja directo; en pantallas táctiles sigue pidiendo dos dedos para mover el mapa
   const conMouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const m = L.map("mapa", { zoomControl: true, tap: true, maxZoom: 19, minZoom: 4, gestureHandling: !!window.leafletGestureHandling && !conMouse, scrollWheelZoom: true,
+  if (vMapa.m) { try { vMapa.m.remove(); } catch {} }   // el mapa anterior se borra (antes quedaba en memoria cada vez que se abría)
+  const m = vMapa.m = L.map("mapa", { zoomControl: true, tap: true, maxZoom: 19, minZoom: 4, gestureHandling: !!window.leafletGestureHandling && !conMouse, scrollWheelZoom: true,
     gestureHandlingOptions: { duration: 1400, text: { touch: "Usá dos dedos para mover el mapa", scroll: "Usá Ctrl + rueda del mouse para acercar o alejar", scrollMac: "Usá ⌘ + rueda del mouse para acercar o alejar" } } }).setView(centro, UBIC ? 15 : PROV === "AR-C" ? 12 : 9);
   fondoMapa(L, m);
 
@@ -1607,7 +1618,7 @@ function inflCalc(h, items, dias) {
 async function tuInflacion(items, dias) {
   const box = $("#inflres"), btn = $("#inflbtn"); if (!box) return;
   btn.disabled = true; box.innerHTML = '<p class="sub">Cargando el historial de precios…</p>';
-  const h = await hist(); btn.disabled = false;
+  const h = await hist(items.map(x => x.p.id)); btn.disabled = false;
   if ((h.dates || []).length < 2) { box.innerHTML = '<p class="sub">Todavía no hay historial suficiente para calcularlo.</p>'; return; }
   const span = Math.round((Date.parse(h.dates.at(-1)) - Date.parse(h.dates[0])) / 864e5);
   const opciones = [7, 30, 90].filter(d => d <= span || d === 7);
@@ -2091,7 +2102,7 @@ function closeDrawer() {
 
 /* una línea con lo que pasó con el precio más bajo desde que lo seguimos (sin gráficos) */
 async function buenPrecio(p, ahora) {
-  const h = await hist(), el = $("#pbueno"); if (!el || openProduct.id !== p.id) return;
+  const h = await hist([p.id]), el = $("#pbueno"); if (!el || openProduct.id !== p.id) return;
   const ser = histSer(h, p.id), n = h.dates.length; if (!ser || n < 3) return;
   const minDia = i => { let m = null; for (const [s, l] of Object.entries(ser)) if (ST[s] && !FUERA.has(s) && l[i]) m = m == null ? l[i] : Math.min(m, l[i]); return m; };
   const serie = h.dates.map((_, i) => minDia(i)).filter(v => v), desde = h.dates[0].split("-").reverse().slice(0, 2).join("/");
@@ -2116,7 +2127,7 @@ let GRAF_OFF = LS.get("cs_graf_off", null);
 async function chartU(p, dias) {
   const el = $("#chart"); if (!el) return;
   let h, U;
-  try { [h, U] = await Promise.all([hist(), loadUP()]); } catch { return chart(p); }   // sin la librería: el gráfico simple
+  try { [h, U] = await Promise.all([hist([p.id]), loadUP()]); } catch { return chart(p); }   // sin la librería: el gráfico simple
   if (!$("#chart") || openProduct.id !== p.id) return;
   const ser = histSer(h, p.id) || {}, n = h.dates.length, desde = dias ? Math.max(0, n - dias) : 0;
   const ultimo = s => { const v = ser[s].slice(desde); for (let i = v.length - 1; i >= 0; i--) if (v[i]) return v[i]; return Infinity; };
@@ -2166,7 +2177,7 @@ function resumenHist(dates, ser, vis) {
   return `Del ${f(0)} al ${f(fin)}. ${hoy.length ? `Hoy el más barato es ${ST[hoy[0]].name}, ${money(ser[hoy[0]][fin])}. ` : ""}Precio más bajo del período: ${money(mn.v)} en ${ST[mn.s].name} el ${f(mn.i)}. Más alto: ${money(mx.v)} en ${ST[mx.s].name} el ${f(mx.i)}.`;
 }
 async function chart(p) {
-  const h = await hist(), el = $("#chart"); if (!el) return;
+  const h = await hist([p.id]), el = $("#chart"); if (!el) return;
   const ser = histSer(h, p.id) || {}, dates = h.dates, sids = D.stores.map(s => s.id).filter(s => ser[s]);
   if (dates.length < 2 || !sids.length) { el.innerHTML = '<div class="sub">Todavía no hay historial suficiente.</div>'; return; }
   const off = new Set();
@@ -2459,6 +2470,8 @@ $("#scrim").onclick = () => { if (!$("#modal").hidden) closeModal(); else closeD
 $("#mbtn").onclick = modalMedios;
 $("#abtn").onclick = modalAvisos;
 $("#themebtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; LS.set("cs_tema", t); applyTheme(t); if (!$("#drawer").hidden && location.hash.startsWith("#p-")) openProduct.hist && chartU(BY[location.hash.slice(3)], openProduct.dias ?? 30); };
+// si alguien buscó antes de que cargara el programa (el formulario ya no recarga la página), se hace la búsqueda ahora
+if (window.__qpend && $("#q").value.trim()) setTimeout(() => $("#hform").requestSubmit(), 0);
 $("#hform").onsubmit = e => { e.preventDefault(); clearTimeout(qsugDraw.t); qsugShow(false); guardarBusq($("#q").value); $("#q").blur(); S.q = $("#q").value.trim(); S.cat = ""; location.hash === "#buscar" ? vBuscar() : (location.hash = "buscar"); };
 $("#q").addEventListener("input", () => { clearTimeout(route.t); if (location.hash !== "#buscar") return;   // fuera de Productos: solo se abre la lista; se pasa con Enter o al elegir
   route.t = setTimeout(() => { S.bpage = 1; S.q = $("#q").value.trim(); S.cat = ""; vBuscar(); }, 250); });
@@ -3094,7 +3107,15 @@ async function instalar() {
 }
 document.addEventListener("click", e => { const mp = e.target.closest("a[data-mapa]"); if (mp) { mp.href = mapaUrl(mp.dataset.mapa); evento("mapa-" + mp.dataset.mapa, "Cómo llegar a " + mp.dataset.mapa); } }, true);
 document.addEventListener("click", e => { if (e.target.closest("[data-instalar]")) { e.preventDefault(); instalar(); } });
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // versión nueva publicada mientras la app estaba abierta: se avisa (con un botón) en vez de quedar con la vieja
+  const habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!habia || $("#nuevaver")) return;
+    document.body.insertAdjacentHTML("beforeend", `<div id="nuevaver" class="nuevaver" role="status">Hay una versión nueva de SuperBarato <button type="button" class="btn sm" onclick="location.reload()">Actualizar</button></div>`);
+  });
+}
 
 /* ---------- ASISTENTE VIRTUAL ----------
    Funciona dentro de la página, sin servicios externos. Lo que entiende y responde está en js/asistente.js,

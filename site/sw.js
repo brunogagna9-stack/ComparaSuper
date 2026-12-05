@@ -7,7 +7,7 @@
 importScripts("js/vendor/workbox/workbox-sw.js");
 workbox.setConfig({ modulePathPrefix: "js/vendor/workbox/", debug: false });
 
-const VERSION = "cs-v13";
+const VERSION = "cs-v14";
 const { registerRoute, setCatchHandler } = workbox.routing;
 const { NetworkFirst, CacheFirst, StaleWhileRevalidate } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
@@ -30,10 +30,10 @@ registerRoute(({ url }) => (mismo(url) && /\/js\/vendor\//.test(url.pathname)) |
   new CacheFirst({ cacheName: "cs-libs", plugins: [new CacheableResponsePlugin({ statuses: [0, 200] }), new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: 60 * 24 * 3600 })] }));
 // precios, descuentos, sucursales: lo más nuevo; sin señal, lo último guardado
 registerRoute(({ url }) => mismo(url) && /\/data\/.*\.json$/.test(url.pathname),
-  new NetworkFirst({ cacheName: DATOS, networkTimeoutSeconds: 6, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
+  new NetworkFirst({ cacheName: DATOS, networkTimeoutSeconds: 3.5, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
 // página y código propio
 registerRoute(({ url, request }) => mismo(url) && (request.mode === "navigate" || /\.(js|css|json|webmanifest|png|svg)$/.test(url.pathname)),
-  new NetworkFirst({ cacheName: APP, networkTimeoutSeconds: 4, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
+  new NetworkFirst({ cacheName: APP, networkTimeoutSeconds: 2.5, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }));
 // fotos de productos (de las tiendas)
 registerRoute(({ request, url }) => request.destination === "image" && !/tile\.openstreetmap/.test(url.host),
   new StaleWhileRevalidate({ cacheName: "cs-fotos", plugins: [new CacheableResponsePlugin({ statuses: [0, 200] }), new ExpirationPlugin({ maxEntries: 600, maxAgeSeconds: 30 * 24 * 3600, purgeOnQuotaError: true })] }));
