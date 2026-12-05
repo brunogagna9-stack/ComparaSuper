@@ -1,0 +1,5779 @@
+{
+ "leido": "2026-12-05",
+ "promos": [
+  {
+   "id": "modo-coto-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/coto-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-C",
+    "AR-M",
+    "AR-Q",
+    "AR-S"
+   ],
+   "acumulable": false,
+   "acum_texto": "ESTA PUBLICACIÓN NO ACUMULA CON OTROS DESCUENTOS, REINTEGROS, OFERTAS Y/O PROMOCIONES BANCARIAS",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Embutidos",
+     "Vinos y bebidas con alcohol",
+     "Electrodomésticos",
+     "Celulares y tecnología",
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online",
+     "EXCLUSIONES: PROMOCIÓN NO VÁLIDA PARA COMPRAS ONLINE ( COTO",
+     "PROMOCIÓN NO VÁLIDA PARA COMPRAS EN CUOTAS CON TARJETAS DE CRÉDITO EMITIDAS EN EL EXTERIOR, PAGOS EFECTUADOS CON TECNOLOGÍA “NFC”, TARJETAS DE COMPRA Y/U ORDEN DE COMPRA Y/O SIMILARES EMITIDAS POR COTO, COMPRAS ABONADAS EN EUROS DOLARES NI TICKETS NI TARJETAS DE PROGRAMAS DE AYUDA SOCIAL",
+     "NO INCLUYE ELECTRODOMÉSTICOS, NEUMÁTICOS NI RODADOS"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/coto-noviembre26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-mayoristanini-nov26",
+   "medio": "modo",
+   "stores": [
+    "nini"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo",
+    "nfc"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-05",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/mayoristanini-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": null,
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/mayoristanini-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-diarcopueblo-pdv-nov26",
+   "medio": "modo",
+   "stores": [
+    "diarcobarrio"
+   ],
+   "dias": [
+    0,
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 35000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-07",
+   "hasta": "2026-12-27",
+   "fuente": "https://www.modo.com.ar/promos/diarcopueblo-pdv-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS OFERTAS, PROMOCIONES, BENEFICIOS BANCARIOS NI DESCUENTOS DE OTRAS BILLETERAS VIRTUALES",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Embutidos",
+     "Compras por bulto o mayoristas"
+    ],
+    "frases": [
+     "NO INCLUYE PRECIOS DE VENTA MAYORISTA",
+     "NO INCLUYE EMBUTIDOS, CORTES VACUNOS, DE CERDO Y CORDERO (FRESCOS Y CONGELADOS), CORTES O EMBUTIDOS KOSHER (FRESCOS Y CONGELADOS), NI POLLO ENTERO O TROZADO (FRESCO Y CONGELADO)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/diarcopueblo-pdv-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-30-corrientes-supermercados-ene26",
+   "medio": "bcorrientes",
+   "stores": [
+    "m-supermercadosadheridos"
+   ],
+   "dias": [
+    3,
+    4
+   ],
+   "pct": 30,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "nfc",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-01-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/30-corrientes-supermercados-ene26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-W"
+   ],
+   "acumulable": false,
+   "acum_texto": "EL 30% RESTANTE SE REINTEGRA DENTRO DE LOS 30 DIAS DE REALIZADA LA COMPRA EN LA CUENTA DEL BCSA ELEGIDA COMO FAVORITA PROMOCIÓN NO ACUMULABLE CON OTRAS PROMOCIONES VIGENTES",
+   "comercio": {
+    "id": "m-supermercadosadheridos",
+    "name": "Supermercados adheridos"
+   }
+  },
+  {
+   "id": "modo-almacor-nov26",
+   "medio": "modo",
+   "stores": [
+    "almacor"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 10,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 25000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/almacor-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-G",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/almacor-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "almacor",
+    "name": "Almacor"
+   }
+  },
+  {
+   "id": "modo-masgo-nov26",
+   "medio": "modo",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    0
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 30000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo",
+    "nfc"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/masgo-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-C"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/masgo-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-cooperativaobrera-villamaria-dic26",
+   "medio": "modo",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    0,
+    5,
+    6
+   ],
+   "pct": 25,
+   "tope": 30000,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-04",
+   "hasta": "2026-12-06",
+   "fuente": "https://www.modo.com.ar/promos/cooperativaobrera-villamaria-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": null,
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Pescados",
+     "Bazar y hogar",
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online",
+     "No aplica para carnes rojas, pollos, pescados, artículos para el hogar, tienda, regalería y bazar"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/cooperativaobrera-villamaria-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-josimar-noviembre-2611",
+   "medio": "modo",
+   "stores": [
+    "josimar"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "nfc",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/josimar-noviembre-2611",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-C"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación será acumulable con otros descuentos vigentes que apliquen pagando con MODO"
+  },
+  {
+   "id": "modo-supers-de-cordoba-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-supermercadosdecordoba"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-06",
+   "hasta": "2026-12-25",
+   "fuente": "https://www.modo.com.ar/promos/supers-de-cordoba-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supers-de-cordoba-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-supermercadosdecordoba",
+    "name": "Supermercados de Córdoba",
+    "lista": {
+     "AR-X": [
+      "Carnave",
+      "Cotagro",
+      "Don Emilio",
+      "Dos",
+      "Premier",
+      "Unico",
+      "Cooperativa Agricola Lavencedora Limitada",
+      "Isis Express",
+      "Al Campo",
+      "La Agricola Ganadera",
+      "Mgb",
+      "Tosolini Veronica Lili"
+     ]
+    }
+   }
+  },
+  {
+   "id": "modo-coopdetrabajo-distribuidora-popular-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-distribuidorapopular"
+   ],
+   "dias": [
+    4,
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-05",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/coopdetrabajo-distribuidora-popular-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/coopdetrabajo-distribuidora-popular-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-distribuidorapopular",
+    "name": "Coop de Trabajo Distribuidora Popular"
+   }
+  },
+  {
+   "id": "modo-laanonima-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "laanonima"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 50000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/laanonima-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": null,
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/laanonima-noviembre26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-supermercados-atomo-nov26",
+   "medio": "modo",
+   "stores": [
+    "atomo"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2026-12-30",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-atomo-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-D",
+    "AR-J",
+    "AR-M",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-atomo-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "atomo",
+    "name": "Átomo"
+   }
+  },
+  {
+   "id": "modo-diarcomayorista-pdv-nov26",
+   "medio": "modo",
+   "stores": [
+    "diarco"
+   ],
+   "dias": [
+    0,
+    5,
+    6
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-07",
+   "hasta": "2026-12-27",
+   "fuente": "https://www.modo.com.ar/promos/diarcomayorista-pdv-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS OFERTAS, PROMOCIONES, BENEFICIOS BANCARIOS NI DESCUENTOS DE OTRAS BILLETERAS VIRTUALES",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Embutidos",
+     "Compras por bulto o mayoristas"
+    ],
+    "frases": [
+     "NO INCLUYE PRECIOS DE VENTA MAYORISTA",
+     "NO INCLUYE EMBUTIDOS, CORTES VACUNOS, DE CERDO Y CORDERO (FRESCOS Y CONGELADOS), CORTES O EMBUTIDOS KOSHER (FRESCOS Y CONGELADOS), NI POLLO ENTERO O TROZADO (FRESCO Y CONGELADO)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/diarcomayorista-pdv-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-supermercados-isis-nov26",
+   "medio": "modo",
+   "stores": [
+    "isis"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 5000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2026-12-30",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-isis-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-isis-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "isis",
+    "name": "ISIS"
+   }
+  },
+  {
+   "id": "modo-eltunel-nov26",
+   "medio": "modo",
+   "stores": [
+    "eltunel"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-05",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/eltunel-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/eltunel-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "eltunel",
+    "name": "El Túnel"
+   }
+  },
+  {
+   "id": "modo-changomas-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 75000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "nfc",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/changomas-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-A",
+    "AR-B",
+    "AR-C",
+    "AR-D",
+    "AR-E",
+    "AR-F",
+    "AR-G",
+    "AR-H",
+    "AR-J",
+    "AR-K",
+    "AR-L",
+    "AR-M",
+    "AR-N",
+    "AR-P",
+    "AR-Q",
+    "AR-R",
+    "AR-S",
+    "AR-T",
+    "AR-U",
+    "AR-W",
+    "AR-X",
+    "AR-Y"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación será acumulable con otros descuentos vigentes que apliquen pagando con MODO"
+  },
+  {
+   "id": "modo-supermercadostodo-oct26",
+   "medio": "modo",
+   "stores": [
+    "todo"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 40000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-10-23",
+   "hasta": "2026-12-25",
+   "fuente": "https://www.modo.com.ar/promos/supermercadostodo-oct26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-Q",
+    "AR-R",
+    "AR-U"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercadostodo-oct26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "todo",
+    "name": "Supermercados TODO"
+   }
+  },
+  {
+   "id": "modo-cooperativaobrera-sanantoniooeste-nov26",
+   "medio": "modo",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "pct": 25,
+   "tope": 25000,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-06",
+   "fuente": "https://www.modo.com.ar/promos/cooperativaobrera-sanantoniooeste-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-U"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Pescados",
+     "Bazar y hogar",
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online",
+     "No aplica para carnes rojas, pollos, pescados, artículos para el hogar, tienda, regalería y bazar"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/cooperativaobrera-sanantoniooeste-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-hipertehuelche-1-nov26",
+   "medio": "modo",
+   "stores": [
+    "hipertehuelche"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-06",
+   "hasta": "2026-12-25",
+   "fuente": "https://www.modo.com.ar/promos/hipertehuelche-1-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-L",
+    "AR-Q",
+    "AR-R",
+    "AR-U",
+    "AR-V",
+    "AR-Z"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/hipertehuelche-1-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "hipertehuelche",
+    "name": "Hipertehuelche"
+   }
+  },
+  {
+   "id": "modo-superdia-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 35000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "nfc",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/superdia-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-A",
+    "AR-B",
+    "AR-C",
+    "AR-E",
+    "AR-S",
+    "AR-W",
+    "AR-X",
+    "AR-Y"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación será acumulable con otros descuentos vigentes que apliquen pagando con MODO"
+  },
+  {
+   "id": "modo-diarcobarrio-pdv-nov26",
+   "medio": "modo",
+   "stores": [
+    "diarcobarrio"
+   ],
+   "dias": [
+    0,
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 35000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-07",
+   "hasta": "2026-12-27",
+   "fuente": "https://www.modo.com.ar/promos/diarcobarrio-pdv-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS OFERTAS, PROMOCIONES, BENEFICIOS BANCARIOS NI DESCUENTOS DE OTRAS BILLETERAS VIRTUALES",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Embutidos",
+     "Compras por bulto o mayoristas"
+    ],
+    "frases": [
+     "NO INCLUYE PRECIOS DE VENTA MAYORISTA",
+     "NO INCLUYE EMBUTIDOS, CORTES VACUNOS, DE CERDO Y CORDERO (FRESCOS Y CONGELADOS), CORTES O EMBUTIDOS KOSHER (FRESCOS Y CONGELADOS), NI POLLO ENTERO O TROZADO (FRESCO Y CONGELADO)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/diarcobarrio-pdv-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-supermercados-petrelli-dic26",
+   "medio": "modo",
+   "stores": [
+    "petrelli"
+   ],
+   "dias": [
+    1,
+    6
+   ],
+   "pct": 10,
+   "tope": 8000,
+   "periodo_tope": "dia",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-petrelli-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-petrelli-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "petrelli",
+    "name": "Petrelli"
+   }
+  },
+  {
+   "id": "modo-supers-federal-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-supermercadosfederal"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-06",
+   "hasta": "2026-12-25",
+   "fuente": "https://www.modo.com.ar/promos/supers-federal-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-A",
+    "AR-B",
+    "AR-C",
+    "AR-E",
+    "AR-F",
+    "AR-G",
+    "AR-H",
+    "AR-J",
+    "AR-L",
+    "AR-N",
+    "AR-P",
+    "AR-R",
+    "AR-S",
+    "AR-T",
+    "AR-W",
+    "AR-Y"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supers-federal-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-supermercadosfederal",
+    "name": "Supermercados Federal",
+    "lista": {
+     "AR-B": [
+      "La Banderita",
+      "Cafe Cabrales",
+      "La Ilusion",
+      "Actual",
+      "La Economica",
+      "Menor Coste",
+      "La Planta De Cafe",
+      "Impacto",
+      "Buroni Comercial",
+      "Codeana",
+      "Gea",
+      "La Alianza A G L",
+      "Aut Don Luis",
+      "Bastari Buroni",
+      "Bastari Don Luis",
+      "Carnave",
+      "Coop A G Espartillar",
+      "Agric Gand De Espartil",
+      "Coop Agric Gdra E",
+      "Cooperativa Agr G L Espartilla",
+      "Distri Don Luis",
+      "Familia Cabrales",
+      "Gestcom",
+      "Hergo",
+      "La Econom De Canuelas",
+      "Salamino",
+      "Seven Food",
+      "Lec"
+     ],
+     "AR-C": [
+      "Cafe Cabrales",
+      "La Planta De Cafe"
+     ],
+     "AR-E": [
+      "Ceape",
+      "La Agricola Regional",
+      "Cadena Dar",
+      "Garcia Ricardo Daniel",
+      "Malambo",
+      "Center",
+      "Superguay",
+      "El Pampit",
+      "Maycon",
+      "Previsora Del Parana Cocheria"
+     ],
+     "AR-S": [
+      "Cadena Dar",
+      "Arco Iris",
+      "Previsora"
+     ],
+     "AR-T": [
+      "Carnave",
+      "Comodin"
+     ],
+     "AR-L": [
+      "Codeana"
+     ],
+     "AR-Y": [
+      "Comodin",
+      "Lago"
+     ],
+     "AR-N": [
+      "El Arco",
+      "El Condor",
+      "Los Hermanos",
+      "Dini Y Cia",
+      "Eos",
+      "Par Bras",
+      "Dinco",
+      "Dini Cia",
+      "Ota",
+      "Previsora"
+     ],
+     "AR-R": [
+      "Multipack",
+      "Don Tomas",
+      "Multi Pack",
+      "Multipak"
+     ],
+     "AR-W": [
+      "Previsora",
+      "Fax"
+     ],
+     "AR-A": [
+      "Lacoste",
+      "Maxi Comodin"
+     ],
+     "AR-J": [
+      "La Estrella",
+      "Un Rincon De Napoli"
+     ],
+     "AR-P": [
+      "Previsora Del Parana Cocheria"
+     ],
+     "AR-F": [
+      "Mayor"
+     ],
+     "AR-H": [
+      "Previsora"
+     ],
+     "AR-G": [
+      "Tamberos Unidos"
+     ]
+    }
+   }
+  },
+  {
+   "id": "modo-supers-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-supersalveareltunelkilbe"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 8000,
+   "periodo_tope": "semana",
+   "minimo": 40000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-06",
+   "hasta": "2027-01-01",
+   "fuente": "https://www.modo.com.ar/promos/supers-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supers-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-supersalveareltunelkilbe",
+    "name": "Supers Alvear, El tunel, Kilbel, y Kigel",
+    "lista": {
+     "AR-S": [
+      "Kilbel",
+      "El Tunel",
+      "Alvear",
+      "Jk Kilgelmann",
+      "Kilgelmann Supermercad"
+     ]
+    }
+   }
+  },
+  {
+   "id": "modo-supers-de-santa-fe-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-supermercadosdesantafe"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-06",
+   "hasta": "2026-12-25",
+   "fuente": "https://www.modo.com.ar/promos/supers-de-santa-fe-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-E",
+    "AR-S",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supers-de-santa-fe-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-supermercadosdesantafe",
+    "name": "Supermercados de Santa Fe",
+    "lista": {
+     "AR-S": [
+      "Carnave",
+      "Arco Iris",
+      "Premiun",
+      "Pinguino Gpo Af",
+      "Cadena Dar",
+      "Deposito La Esperanza",
+      "Cristian",
+      "Comercial Galetti Hnos",
+      "Petrelli",
+      "La Reina",
+      "Oronio",
+      "Frutas Nosotras",
+      "Mr Atilra",
+      "Reconquis",
+      "Arcoiris Avenida",
+      "Delca",
+      "Despensa Marcelo",
+      "Don Amelio",
+      "Rogani Hermanos",
+      "Orono",
+      "Oro O",
+      "Toledo Servi Compras",
+      "Alejandro M A Y A Callegari S",
+      "Arcoiris Arroyo",
+      "Arcoiris Casilda",
+      "Arcoiris Fisherton",
+      "Arcoiris Melo",
+      "Arcoiris Perez",
+      "Arcoiris Totoras",
+      "Guadalupe"
+     ],
+     "AR-B": [
+      "Asoc Trabajadores Ind Lechera",
+      "A T I L R A"
+     ],
+     "AR-X": [
+      "Atilra",
+      "Pinguino Gpo Af"
+     ],
+     "AR-E": [
+      "Cadena Dar"
+     ]
+    }
+   }
+  },
+  {
+   "id": "modo-super-cristian-nov26",
+   "medio": "modo",
+   "stores": [
+    "supercristian"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 8000,
+   "periodo_tope": "semana",
+   "minimo": 40000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-27",
+   "fuente": "https://www.modo.com.ar/promos/super-cristian-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/super-cristian-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "supercristian",
+    "name": "Super Cristian"
+   }
+  },
+  {
+   "id": "modo-disco-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "disco"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 100000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/disco-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-C",
+    "AR-S",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación será acumulable con otros descuentos vigentes que apliquen pagando con MODO"
+  },
+  {
+   "id": "modo-supermercadodonluis-nov26",
+   "medio": "modo",
+   "stores": [
+    "donluis"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/supermercadodonluis-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercadodonluis-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "donluis",
+    "name": "Don Luis"
+   }
+  },
+  {
+   "id": "modo-vea-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "vea"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 100000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/vea-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-A",
+    "AR-B",
+    "AR-C",
+    "AR-D",
+    "AR-E",
+    "AR-F",
+    "AR-J",
+    "AR-K",
+    "AR-M",
+    "AR-R",
+    "AR-T",
+    "AR-U",
+    "AR-X",
+    "AR-Y"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación será acumulable con otros descuentos vigentes que apliquen pagando con MODO"
+  },
+  {
+   "id": "modo-makro-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "makro"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/makro-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-A",
+    "AR-B",
+    "AR-E",
+    "AR-J",
+    "AR-M",
+    "AR-N",
+    "AR-Q",
+    "AR-S",
+    "AR-T",
+    "AR-W",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/makro-noviembre26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-la-banderita-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-labanderita"
+   ],
+   "dias": [
+    1,
+    4
+   ],
+   "pct": 15,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-26",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/la-banderita-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/la-banderita-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-labanderita",
+    "name": "La Banderita"
+   }
+  },
+  {
+   "id": "modo-maricre-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-maricre"
+   ],
+   "dias": [
+    0,
+    4
+   ],
+   "pct": 10,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-05",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/maricre-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/maricre-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-maricre",
+    "name": "Maricre"
+   }
+  },
+  {
+   "id": "modo-grupogiro-nov26",
+   "medio": "modo",
+   "stores": [
+    "grupogiro"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/grupogiro-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-S",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/grupogiro-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "grupogiro",
+    "name": "Grupo Giro"
+   }
+  },
+  {
+   "id": "modo-jumbo-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "jumbo"
+   ],
+   "dias": [
+    2,
+    4
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 100000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/jumbo-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-A",
+    "AR-B",
+    "AR-C",
+    "AR-M",
+    "AR-S",
+    "AR-T"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación será acumulable con otros descuentos vigentes que apliquen pagando con MODO"
+  },
+  {
+   "id": "modo-supermercado-dar-dic26",
+   "medio": "modo",
+   "stores": [
+    "m-cadenadar"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2027-02-23",
+   "fuente": "https://www.modo.com.ar/promos/supermercado-dar-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-E",
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercado-dar-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-cadenadar",
+    "name": "Supermercado DAR"
+   }
+  },
+  {
+   "id": "modo-supers-de-mendoza-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-supermercadosdemendoza"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-06",
+   "hasta": "2026-12-25",
+   "fuente": "https://www.modo.com.ar/promos/supers-de-mendoza-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-M"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supers-de-mendoza-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-supermercadosdemendoza",
+    "name": "Supermercados de Mendoza",
+    "lista": {
+     "AR-M": [
+      "Frat Almacen",
+      "Bosco",
+      "Blow Max",
+      "Nipoti",
+      "Ramon Buj E Hijos",
+      "La Gauchesca"
+     ]
+    }
+   }
+  },
+  {
+   "id": "modo-supermercados-jk-dic26",
+   "medio": "modo",
+   "stores": [
+    "m-jkkilgelmann"
+   ],
+   "dias": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "pct": 20,
+   "tope": 5000,
+   "periodo_tope": "semana",
+   "minimo": 25000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-jk-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-jk-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-jkkilgelmann",
+    "name": "Supermercados JK"
+   }
+  },
+  {
+   "id": "modo-30-supermercados-arcoiris-credicoop-dic25",
+   "medio": "credicoop",
+   "stores": [
+    "arcoiris"
+   ],
+   "dias": [
+    3,
+    4
+   ],
+   "pct": 30,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-12-08",
+   "hasta": "2027-06-30",
+   "fuente": "https://www.modo.com.ar/promos/30-supermercados-arcoiris-credicoop-dic25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "comercio": {
+    "id": "arcoiris",
+    "name": "Arco Iris"
+   }
+  },
+  {
+   "id": "modo-20-changomas-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-changomas-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-basualdo-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "basualdo"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/basualdo-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-J",
+    "AR-M",
+    "AR-T",
+    "AR-X"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/basualdo-noviembre26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "basualdo",
+    "name": "Basualdo"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-supermercadoisis-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "isis"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-supermercadoisis-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-X"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-supermercadoisis-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "isis",
+    "name": "ISIS"
+   }
+  },
+  {
+   "id": "modo-20off-icbc-changomas-dic26",
+   "medio": "icbc",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "nfc",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-03",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20off-icbc-changomas-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "excluye": {
+    "no": [
+     "Electrodomésticos",
+     "Celulares y tecnología",
+     "Precios Cuidados"
+    ],
+    "frases": [
+     "PARA COMPRAS EN TODOS LOS PRODUCTOS INCLUIDOS EN LA PROMOCION (EXCEPTO EL RUBRO ELECTRODOMESTICOS)",
+     "QUEDAN EXCLUIDAS LAS SIGUIENTES CATEGORIAS DE LA PROMOCION: ELECTRONICOS, ELECTRODOMESTICOS, CELULARES, TABLETS, CONSOLAS, Y TODOS LOS PRODUCTOS INCLUIDOS EN EL PROGRAMA PRECIOS CUIDADOS"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/20off-icbc-changomas-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-bembo-ene26",
+   "medio": "hipotecario",
+   "stores": [
+    "m-bembo"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-bembo-ene26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-bembo-ene26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-bembo",
+    "name": "Bembo"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-cooperativaobrera-dic26",
+   "medio": "hipotecario",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 10000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-cooperativaobrera-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-cooperativaobrera-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-laamistad-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "laamistad"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-laamistad-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-laamistad-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "laamistad",
+    "name": "La Amistad"
+   }
+  },
+  {
+   "id": "modo-20off-makro-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "makro"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20off-makro-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-20-disco-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "disco"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-disco-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-20-disco-unico-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "disco"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 30000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-disco-unico-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-25-hipotecario-supermax-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "supermax"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-supermax-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-H",
+    "AR-W"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-supermax-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "supermax",
+    "name": "Supermax"
+   }
+  },
+  {
+   "id": "modo-supermercado-elnene-nov26",
+   "medio": "modo",
+   "stores": [
+    "elnene"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 60000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-02",
+   "hasta": "2026-12-28",
+   "fuente": "https://www.modo.com.ar/promos/supermercado-elnene-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercado-elnene-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "elnene",
+    "name": "El Nene"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-alvearsupermercados-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "alvear"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-alvearsupermercados-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-alvearsupermercados-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "alvear",
+    "name": "Alvear"
+   }
+  },
+  {
+   "id": "modo-20-vea-unico-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "vea"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 30000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-vea-unico-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-25-hipotecario-3msupermercados-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "m-3msupermercados"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-3msupermercados-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-3msupermercados-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-3msupermercados",
+    "name": "3M Supermercados"
+   }
+  },
+  {
+   "id": "modo-20-jumbo-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "jumbo"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-jumbo-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-uaa-nov26",
+   "medio": "modo",
+   "stores": [
+    "uaa"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 8000,
+   "periodo_tope": "semana",
+   "minimo": 40000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2026-12-30",
+   "fuente": "https://www.modo.com.ar/promos/uaa-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/uaa-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "uaa",
+    "name": "UAA"
+   }
+  },
+  {
+   "id": "modo-25-cooperativaobrera-hipotecario-dic26",
+   "medio": "hipotecario",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 30000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/25-cooperativaobrera-hipotecario-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-cooperativaobrera-hipotecario-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-supercoop-noviembre26",
+   "medio": "modo",
+   "stores": [
+    "supercoop"
+   ],
+   "dias": [
+    0,
+    5,
+    6
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 40000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/supercoop-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-C"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supercoop-noviembre26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "supercoop",
+    "name": "Supercoop"
+   }
+  },
+  {
+   "id": "modo-cordial-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-cordial"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 10,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 30000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/cordial-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-C"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/cordial-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-cordial",
+    "name": "Cordial"
+   }
+  },
+  {
+   "id": "modo-30off-icbc-changomas-dic26",
+   "medio": "icbc",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 30,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "nfc",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-03",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/30off-icbc-changomas-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "excluye": {
+    "no": [
+     "Electrodomésticos",
+     "Celulares y tecnología",
+     "Precios Cuidados"
+    ],
+    "frases": [
+     "PARA COMPRAS EN TODOS LOS PRODUCTOS INCLUIDOS EN LA PROMOCION (EXCEPTO EL RUBRO ELECTRODOMESTICOS)",
+     "QUEDAN EXCLUIDAS LAS SIGUIENTES CATEGORIAS DE LA PROMOCION: ELECTRONICOS, ELECTRODOMESTICOS, CELULARES, TABLETS, CONSOLAS, Y TODOS LOS PRODUCTOS INCLUIDOS EN EL PROGRAMA PRECIOS CUIDADOS"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/30off-icbc-changomas-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-20off-comafi-makro-nov26",
+   "medio": "comafi",
+   "stores": [
+    "makro"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 30000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20off-comafi-makro-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-20-elpuente-credicoop-oct25",
+   "medio": "credicoop",
+   "stores": [
+    "m-usinalacteaelpuente"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-10-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20-elpuente-credicoop-oct25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-B",
+    "AR-C",
+    "AR-X"
+   ],
+   "comercio": {
+    "id": "m-usinalacteaelpuente",
+    "name": "El Puente"
+   }
+  },
+  {
+   "id": "modo-20-jumbo-unico-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "jumbo"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 30000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-jumbo-unico-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-20-vea-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "vea"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-vea-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-10off-supervielle-supermercado-dia-dic26",
+   "medio": "supervielle",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 10,
+   "tope": 10000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-04",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/10off-supervielle-supermercado-dia-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null
+  },
+  {
+   "id": "modo-supermercadosdelca-nov26",
+   "medio": "modo",
+   "stores": [
+    "delca"
+   ],
+   "dias": [
+    3,
+    4
+   ],
+   "pct": 20,
+   "tope": 8000,
+   "periodo_tope": "semana",
+   "minimo": 40000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/supermercadosdelca-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercadosdelca-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "delca",
+    "name": "Delca"
+   }
+  },
+  {
+   "id": "modo-25off-coto-ciudad-buepp-sep26",
+   "medio": "modo",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 25,
+   "tope": 30000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-09-07",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/25off-coto-ciudad-buepp-sep26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "buepp",
+    "ciudad"
+   ],
+   "provincias": null,
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Embutidos",
+     "Vinos y bebidas con alcohol",
+     "Leches infantiles",
+     "Electrodomésticos",
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "PRODUCTOS EXCLUIDOS: DESCUENTOS NO VÁLIDOS PARA COMPRAS EN CUOTAS CON TARJETAS DE CRÉDITO EMITIDAS EN EL EXTERIOR, PAGOS EFECTUADOS CON TECNOLOGÍA “NFC”, TARJETAS DE COMPRA Y/U ORDEN DE COMPRA Y/O SIMILARES EMITIDAS POR COTO, COMPRAS ABONADAS EN EUROS DOLARES NI TICKETS NI TARJETAS DE PROGRAMAS DE AYUDA SOCIAL",
+     "NO INCLUYE ELECTRODOMÉSTICOS, NEUMÁTICOS NI RODADOS",
+     "NO INCLUYE PRODUCTOS DE BODEGAS CATENA ZAPATA, NICOLA CATENA, BODEGA ERNESTO CATENA (ALMA NEGRA, PADRILLOS, ANIMAL, ENEMIGO Y GRAN ENEMIGO), MALBEC DV CATENA BOT X 1,5LT, MALBEC LA RIOJA DV CATENA, MALBEC SALTA DV CATENA, SAINT FELICIEN, NICASIA, TILIA, BODEGA LA RURAL (RUTINI, TRUMPETER, SAN FELIPE Y CEPA TR",
+     "EL DESCUENTO EN CHAMPAÑAS Y ESPUMANTES NO INCLUYE PRODUCTOS DE BODEGAS CHANDON, MERCIER, CATENA ZAPATA, BARÓN B, DOM PERIGNON, POMMERY, MÖET CHANDON, LA GRANDE DAME NI KRUG"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25off-coto-ciudad-buepp-sep26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-diarco-mayorista-nov26",
+   "medio": "comafi",
+   "stores": [
+    "diarco"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/diarco-mayorista-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-20-changomas-yoy-oct26",
+   "medio": "yoy",
+   "stores": [
+    "changomas"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-10-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20-changomas-yoy-oct26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "excluye": {
+    "no": [
+     "Electrodomésticos",
+     "Celulares y tecnología",
+     "Precios Cuidados"
+    ],
+    "frases": [
+     "PAGANDO POR MODO O SU INTEGRACION EN LA APP YOY PARA COMPRAS EN TODOS LOS PRODUCTO INCLUIDOS EN LA PROMOCION (EXCEPTO EL RUBRO ELECTRODOMESTICOS) VALIDO EN SUCURSALES DE CHANGO MAS , HIPER CHANGO MAS Y PUNTO MAYORISTAS Y&nbsp",
+     "QUEDAN EXCLUIDAS LAS SIGUIENTES CATEGORIAS DE LA PROMOCION: ELECTRONICOS, ELECTRODOMESTICOS, CELULARES, TABLETS, CONSOLAS, Y TODOS LOS PRODUCTOS INCLUIDOS EN EL PROGRAMA PRECIOS CUIDADOS"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/20-changomas-yoy-oct26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-20-ciudad-buepp-cordiez-jul25",
+   "medio": "modo",
+   "stores": [
+    "cordiez"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-07-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20-ciudad-buepp-cordiez-jul25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "buepp",
+    "ciudad"
+   ],
+   "provincias": [
+    "AR-X"
+   ],
+   "acumulable": false,
+   "acum_texto": "Los descuentos publicados no son acumulables con otras promociones",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Electrodomésticos"
+    ],
+    "frases": [
+     "No incluye productos de convenio de precios justos, electrodomésticos y carne vacuna"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/20-ciudad-buepp-cordiez-jul25",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "cordiez",
+    "name": "Cordiez"
+   }
+  },
+  {
+   "id": "modo-30-lacoopeencasa-credicoop-oct25",
+   "medio": "credicoop",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 30,
+   "tope": 15000,
+   "periodo_tope": "dia",
+   "minimo": 0,
+   "canal": "online",
+   "pago": [
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-10-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/30-lacoopeencasa-credicoop-oct25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "El beneficio no será acumulable con otros descuentos y/o promociones del comercio",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Pescados",
+     "Celulares y tecnología",
+     "Bazar y hogar"
+    ],
+    "frases": [
+     "Productos excluidos de las promociones: todos los productos pertenecientes a rubros Hogar, Tecnología, Telefonía, Carnes (cortes de carnes: vacuna, porcina, ovina y pollo) y Pescado"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/30-lacoopeencasa-credicoop-oct25",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-mamisuper-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "mami"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-mamisuper-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-mamisuper-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "mami",
+    "name": "Mami"
+   }
+  },
+  {
+   "id": "modo-20-cordiez-comafi-nov26",
+   "medio": "comafi",
+   "stores": [
+    "cordiez"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/20-cordiez-comafi-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-X"
+   ],
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí",
+   "comercio": {
+    "id": "cordiez",
+    "name": "Cordiez"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-unicoop-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "unicoop"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-unicoop-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-unicoop-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-lareina-nov26",
+   "medio": "modo",
+   "stores": [
+    "lareina"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 25,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-02",
+   "hasta": "2026-12-28",
+   "fuente": "https://www.modo.com.ar/promos/lareina-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/lareina-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "lareina",
+    "name": "La Reina"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-supercristian-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "supercristian"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-supercristian-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-supercristian-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "supercristian",
+    "name": "Super Cristian"
+   }
+  },
+  {
+   "id": "modo-30-supermercados-gp-nov26",
+   "medio": "modo",
+   "stores": [
+    "m-supermercadosadheridos"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 30,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/30-supermercados-gp-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bentrerios",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe"
+   ],
+   "provincias": [
+    "AR-E",
+    "AR-J",
+    "AR-S",
+    "AR-Z"
+   ],
+   "comercio": {
+    "id": "m-supermercadosadheridos",
+    "name": "Supermercados adheridos"
+   }
+  },
+  {
+   "id": "modo-5-coto-columbia-oct26",
+   "medio": "columbia",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 5,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-10-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/5-coto-columbia-oct26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null
+  },
+  {
+   "id": "modo-cooperativa-obrera-nov26",
+   "medio": "comafi",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/cooperativa-obrera-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí"
+  },
+  {
+   "id": "modo-25-hipotecario-delimart-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "m-delimart"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-delimart-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-W"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-delimart-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-delimart",
+    "name": "Delimart"
+   }
+  },
+  {
+   "id": "modo-10-supermercados-gp-agos26",
+   "medio": "modo",
+   "stores": [
+    "m-supermercadosadheridos"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 10,
+   "tope": 3000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-08-07",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/10-supermercados-gp-agos26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bentrerios",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe"
+   ],
+   "provincias": [
+    "AR-E",
+    "AR-J",
+    "AR-S",
+    "AR-Z"
+   ],
+   "comercio": {
+    "id": "m-supermercadosadheridos",
+    "name": "Supermercados adheridos"
+   }
+  },
+  {
+   "id": "modo-20-superuaa-credicoop-dic25",
+   "medio": "credicoop",
+   "stores": [
+    "uaa"
+   ],
+   "dias": [
+    5
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-12-01",
+   "hasta": "2027-06-30",
+   "fuente": "https://www.modo.com.ar/promos/20-superuaa-credicoop-dic25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "comercio": {
+    "id": "uaa",
+    "name": "UAA"
+   }
+  },
+  {
+   "id": "modo-20-ciudad-buepp-elpuente-jul25",
+   "medio": "modo",
+   "stores": [
+    "m-usinalacteaelpuente"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-07-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20-ciudad-buepp-elpuente-jul25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "buepp",
+    "ciudad"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-C",
+    "AR-X"
+   ],
+   "acumulable": false,
+   "acum_texto": "Los descuentos publicados no son acumulables con otras promociones",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Electrodomésticos"
+    ],
+    "frases": [
+     "No incluye productos de convenio de precios justos, electrodomésticos y carne vacuna"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/20-ciudad-buepp-elpuente-jul25",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-usinalacteaelpuente",
+    "name": "El Puente"
+   }
+  },
+  {
+   "id": "modo-25-hipotecario-super-rio-feb26",
+   "medio": "hipotecario",
+   "stores": [
+    "m-laintegradora"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-02-01",
+   "hasta": "2027-02-28",
+   "fuente": "https://www.modo.com.ar/promos/25-hipotecario-super-rio-feb26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-X"
+   ],
+   "acumulable": false,
+   "acum_texto": "NO ACUMULABLE CON OTRAS PROMOCIONES, NI CARTERA DE CLIENTES QUE ACREDITEN PLANES SOCIALES",
+   "excluye": {
+    "no": [
+     "Celulares y tecnología"
+    ],
+    "frases": [
+     "NO APLICA A LOS PAGOS REALIZADOS POR LA PLATAFORMA DE PAGOS MÓVILES (POS MÓVIL, BOTÓN DE PAGO Y BILLETERA ELECTRÓNICA)"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/25-hipotecario-super-rio-feb26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-laintegradora",
+    "name": "Super Río"
+   }
+  },
+  {
+   "id": "modo-eltunel-sucursal-esperanza-1-nov26",
+   "medio": "modo",
+   "stores": [
+    "eltunel"
+   ],
+   "dias": [
+    6
+   ],
+   "pct": 25,
+   "tope": 5000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-07",
+   "hasta": "2026-12-26",
+   "fuente": "https://www.modo.com.ar/promos/eltunel-sucursal-esperanza-1-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bchubut",
+    "bcorrientes",
+    "bentrerios",
+    "bna",
+    "bpn",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "bsantiago",
+    "buepp",
+    "ciudad",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "patagonia",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/eltunel-sucursal-esperanza-1-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "eltunel",
+    "name": "El Túnel"
+   }
+  },
+  {
+   "id": "modo-supermercados-blowmax-nov26",
+   "medio": "modo",
+   "stores": [
+    "blowmax"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 15,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 60000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-blowmax-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-M"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-blowmax-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "blowmax",
+    "name": "Blow Max"
+   }
+  },
+  {
+   "id": "modo-lagallega-nov26",
+   "medio": "modo",
+   "stores": [
+    "lagallega"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 25,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo",
+    "nfc"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-02",
+   "hasta": "2026-12-28",
+   "fuente": "https://www.modo.com.ar/promos/lagallega-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/lagallega-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "lagallega",
+    "name": "La Gallega"
+   }
+  },
+  {
+   "id": "modo-supermercados-alvear-nov26",
+   "medio": "modo",
+   "stores": [
+    "alvear"
+   ],
+   "dias": [
+    1
+   ],
+   "pct": 25,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 24000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-02",
+   "hasta": "2026-12-28",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-alvear-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-alvear-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "alvear",
+    "name": "Alvear"
+   }
+  },
+  {
+   "id": "modo-10-bsf-bsc-laanonima-may26",
+   "medio": "modo",
+   "stores": [
+    "laanonima"
+   ],
+   "dias": [
+    5,
+    6
+   ],
+   "pct": 10,
+   "tope": 3000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-05-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/10-bsf-bsc-laanonima-may26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bsantacruz",
+    "bsantafe"
+   ],
+   "provincias": null
+  },
+  {
+   "id": "modo-supermercados-kilbel-nov26",
+   "medio": "modo",
+   "stores": [
+    "kilbel"
+   ],
+   "dias": [
+    1,
+    3
+   ],
+   "pct": 20,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 30000,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-02",
+   "hasta": "2026-12-30",
+   "fuente": "https://www.modo.com.ar/promos/supermercados-kilbel-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-S"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercados-kilbel-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "kilbel",
+    "name": "Kilbel"
+   }
+  },
+  {
+   "id": "modo-cooperativaobrera-nov26",
+   "medio": "modo",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": "Tope por banco: si tenés tarjetas de varios bancos, cada uno tiene su tope.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-04",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/cooperativaobrera-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B",
+    "AR-R",
+    "AR-S",
+    "AR-U"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/cooperativaobrera-nov26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-supermercado-bonomax-dic26",
+   "medio": "modo",
+   "stores": [
+    "m-gestcom"
+   ],
+   "dias": [
+    2,
+    4
+   ],
+   "pct": 20,
+   "tope": 6000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/supermercado-bonomax-dic26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [
+    "bancor",
+    "bbva",
+    "bentrerios",
+    "bna",
+    "bsanjuan",
+    "bsantacruz",
+    "bsantafe",
+    "buepp",
+    "ciudad",
+    "columbia",
+    "comafi",
+    "credicoop",
+    "galicia",
+    "hipotecario",
+    "icbc",
+    "macro",
+    "santander",
+    "supervielle",
+    "yoy"
+   ],
+   "provincias": [
+    "AR-B"
+   ],
+   "acumulable": "banco",
+   "acum_texto": "La Bonificación podrá ser acumulable con otros descuentos bancarios vigentes",
+   "excluye": {
+    "no": [
+     "Compras online o con envío"
+    ],
+    "frases": [
+     "La promoción no aplica para compras online"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/supermercado-bonomax-dic26",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   },
+   "comercio": {
+    "id": "m-gestcom",
+    "name": "Supermercado Bono Max"
+   }
+  },
+  {
+   "id": "modo-2612-supervielle-atomo-20off",
+   "medio": "supervielle",
+   "stores": [
+    "atomo"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2027-03-31",
+   "fuente": "https://www.modo.com.ar/promos/2612-supervielle-atomo-20off",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-M",
+    "AR-J",
+    "AR-D",
+    "AR-X"
+   ],
+   "comercio": {
+    "id": "atomo",
+    "name": "Átomo"
+   }
+  },
+  {
+   "id": "modo-2611-comafi-alvear-20off",
+   "medio": "comafi",
+   "stores": [
+    "alvear"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 20000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/2611-comafi-alvear-20off",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S",
+    "AR-E"
+   ],
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí",
+   "comercio": {
+    "id": "alvear",
+    "name": "Alvear"
+   }
+  },
+  {
+   "id": "modo-2611-comafi-alvear-unico-20off",
+   "medio": "comafi",
+   "stores": [
+    "alvear"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 30000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-11-03",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/2611-comafi-alvear-unico-20off",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S",
+    "AR-E"
+   ],
+   "acumulable": false,
+   "acum_texto": "No acumulable con otras promociones ni entre sí",
+   "comercio": {
+    "id": "alvear",
+    "name": "Alvear"
+   }
+  },
+  {
+   "id": "modo-20-supermercadospetrelli-icbc-ene26",
+   "medio": "icbc",
+   "stores": [
+    "petrelli"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-01-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20-supermercadospetrelli-icbc-ene26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-S"
+   ],
+   "comercio": {
+    "id": "petrelli",
+    "name": "Petrelli"
+   }
+  },
+  {
+   "id": "modo-20-la-anonima-icbc-abr26",
+   "medio": "icbc",
+   "stores": [
+    "laanonima"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 20,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-04-02",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/20-la-anonima-icbc-abr26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null
+  },
+  {
+   "id": "modo-25off-icbc-presencial-online-instore-nfc-34688a5f-nov26",
+   "medio": "icbc",
+   "stores": [
+    "toledo"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo",
+    "nfc"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/25off-icbc-presencial-online-instore-nfc-34688a5f-nov26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null
+  },
+  {
+   "id": "modo-20off-icbc-presencial-online-instore-nfc-f9114c1d",
+   "medio": "icbc",
+   "stores": [
+    "toledo"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo",
+    "nfc"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-29",
+   "fuente": "https://www.modo.com.ar/promos/20off-icbc-presencial-online-instore-nfc-f9114c1d",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null
+  },
+  {
+   "id": "modo-30-credicoop-cooperativaobrera-oct25",
+   "medio": "credicoop",
+   "stores": [
+    "coope"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 30,
+   "tope": 15000,
+   "periodo_tope": "dia",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-10-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/30-credicoop-cooperativaobrera-oct25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-B",
+    "AR-C",
+    "AR-L",
+    "AR-Q",
+    "AR-R",
+    "AR-S",
+    "AR-U"
+   ],
+   "acumulable": false,
+   "acum_texto": "El beneficio no será acumulable con otros descuentos y/o promociones del comercio",
+   "excluye": {
+    "no": [
+     "Carnes",
+     "Pescados",
+     "Celulares y tecnología",
+     "Bazar y hogar"
+    ],
+    "frases": [
+     "Productos excluidos de las promociones: todos los productos pertenecientes a rubros Hogar, Tecnología, Telefonía, Carnes (cortes de carnes: vacuna, porcina, ovina y pollo) y Pescado"
+    ],
+    "fuente": "https://www.modo.com.ar/promos/30-credicoop-cooperativaobrera-oct25",
+    "tipo": "oficial",
+    "fecha": "2026-12-05"
+   }
+  },
+  {
+   "id": "modo-25-supermercadosdia-credicoop-jun26",
+   "medio": "credicoop",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 25,
+   "tope": 15000,
+   "periodo_tope": "semana",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo",
+    "online_tarjeta"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-06-03",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.modo.com.ar/promos/25-supermercadosdia-credicoop-jun26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": null,
+   "acumulable": false,
+   "acum_texto": "Dicha promoción no es acumulable con otras promociones vigentes"
+  },
+  {
+   "id": "modo-10-credicoop-donemilio-oct25",
+   "medio": "credicoop",
+   "stores": [
+    "m-donemilio"
+   ],
+   "dias": [
+    3
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "en tu cuenta",
+   "nota": null,
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2025-08-05",
+   "hasta": "2027-06-30",
+   "fuente": "https://www.modo.com.ar/promos/10-credicoop-donemilio-oct25",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-05",
+   "ejemplo": false,
+   "bancos": [],
+   "provincias": [
+    "AR-X"
+   ],
+   "comercio": {
+    "id": "m-donemilio",
+    "name": "Don Emilio"
+   }
+  }
+ ]
+}
