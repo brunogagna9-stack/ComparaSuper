@@ -72,7 +72,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mon"; cp data/estado_sepa_prov.json "$RUNNER_TEMP/mon/" 2>/dev/null || true
           printf '%s\n' "armar_prov=${{ steps.armar_prov.outcome }}" "modo=${{ steps.modo.outcome }}" "promos_prov=${{ steps.promos_prov.outcome }}" \
             "guardar_prov=${{ steps.guardar_prov.outcome }}" > "$RUNNER_TEMP/mon/pasos.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: monitor, path: "${{ runner.temp }}/mon", retention-days: 7 }
   monitor:
@@ -83,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { ref: main }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with: { name: monitor, path: "${{ runner.temp }}/mon" }
       - name: Monitoreo y avisos
