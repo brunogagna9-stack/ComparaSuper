@@ -32,6 +32,10 @@ jobs:
             cp -r ../datos/data/. data/ 2>/dev/null || true
             cp -r ../datos/site/data/. site/data/ 2>/dev/null || true
             echo "Datos del día anterior: $(ls data/raw | tr '\n' ' ')"
+            # las promos de MODO (con sus términos: si se acumulan y para qué productos no valen) las lee el proceso de provincias
+            if git fetch --depth=1 origin beta-datos 2>/dev/null && git show FETCH_HEAD:promos_modo.json > /tmp/modo.json 2>/dev/null; then
+              cp /tmp/modo.json data/promos_modo.json && echo "Promos de MODO: copia del proceso de provincias"
+            fi
           else
             echo "Todavía no hay rama de datos: se arranca con lo que hay en main"
           fi
