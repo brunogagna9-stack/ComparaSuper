@@ -70,6 +70,16 @@ CADENAS = [("coto", r"\bcoto\b"), ("changomas", r"chango ?m[aá]s|\bmas ?go\b"),
 
 
 # cadenas regionales sin precios en la web: dónde están, para las promos que MODO publica sin lista de sucursales
+LOCALIDAD_PROV = [(r"villa ?maria|rio cuarto|san francisco cba|villa carlos paz", "AR-X"), (r"rafaela|reconquista|venado tuerto", "AR-S"),
+                  (r"bahia blanca|mar del plata|tandil", "AR-B"), (r"parana\b|concordia|gualeguaychu", "AR-E"),
+                  (r"neuquen", "AR-Q"), (r"bariloche|viedma|cipolletti|general roca", "AR-R")]
+BARRIOS_CABA = {"san telmo", "palermo", "belgrano", "recoleta", "caballito", "flores", "almagro", "balvanera", "boedo",
+                "villa crespo", "villa urquiza", "nunez", "colegiales", "chacarita", "barracas", "la boca", "constitucion",
+                "monserrat", "san nicolas", "retiro", "puerto madero", "villa devoto", "villa del parque", "mataderos",
+                "liniers", "floresta", "parque patricios", "pompeya", "saavedra", "coghlan", "villa pueyrredon",
+                "agronomia", "paternal", "villa ortuzar", "villa luro", "versalles", "parque chacabuco", "villa lugano",
+                "villa soldati", "villa riachuelo", "parque avellaneda", "velez sarsfield", "monte castro", "villa real",
+                "villa santa rita", "villa general mitre", "parque chas", "capital federal", "caba"}
 CADENA_PROV = [(r"alvear", ["AR-S", "AR-E"]), (r"petrelli", ["AR-S"]), (r"\buaa\b", ["AR-S"]), (r"arco ?iris", ["AR-S"]),
                (r"el tunel", ["AR-S"]), (r"cordiez", ["AR-X"]), (r"don emilio", ["AR-X"]), (r"[aá]tomo", ["AR-M", "AR-J", "AR-D", "AR-X"]),
                (r"gallega", ["AR-S"]), (r"la reina", ["AR-S"]), (r"delca", ["AR-S"]), (r"cristian", ["AR-S"]), (r"kilbel", ["AR-S"]),
@@ -232,6 +242,8 @@ def convertir(b, tiendas, bank_names, hoy):
     por_prov = defaultdict(Counter)        # provincia -> comercios adheridos en esa provincia
     for t in tiendas:
         c = codigo(t.get("province") or "")
+        if c == "AR-B" and norm(t.get("city") or "") in BARRIOS_CABA:
+            c = "AR-C"          # MODO a veces carga barrios porteños como "Buenos Aires"
         if c:
             provs[c] += 1
         nm = limpiar_nombre(t.get("name") or "")
@@ -254,13 +266,21 @@ def convertir(b, tiendas, bank_names, hoy):
             comercio["lista"] = {c: unicos([n for n, _ in cnt.most_common(60)])[:30] for c, cnt in por_prov.items()}
         stores = [comercio["id"]]
     provincias = sorted(provs) if provs else None
+    # "Supermercados de Santa Fe": vale en esa provincia aunque figuren 2 o 3 locales sueltos en otra
+    m_prov = re.search(r"\bsuper\w*\s+(?:de|del)\s+(.+)$", norm(lugar))
+    c_prov = codigo(m_prov.group(1)) if m_prov else None
+    if c_prov and provincias and c_prov in provincias:
+        provincias = [c_prov]
     if not provincias and not sid:
         provincias = next((pv for rx, pv in CADENA_PROV if re.search(rx, norm(lugar))), None)
-    if not provincias and not sid:
+    if not provincias:      # "...-villamaria-...": promo de una sola localidad
+        donde = norm(lugar + " " + (b.get("slug") or "").replace("-", " "))
+        provincias = next(([pv] for rx, pv in LOCALIDAD_PROV if re.search(rx, donde)), None)
+    if not provincias:      # solo bancos de provincia (aunque sea de una cadena grande)
         bp = sorted({BANCO_PROV[m] for m in ([medio] + bancos) if m in BANCO_PROV})
         if bp and all(m in BANCO_PROV for m in ([medio] if medio != "modo" else bancos)):
             provincias = bp
-        else:
+        elif not sid:
             return None   # comercio desconocido y sin sucursales: no se sabe dónde queda
     acum, acum_texto = frase_acum(b.get("terms_and_conditions"))      # ¿se suma a otras promociones? lo dicen los términos
     excl = exclusiones.armar(exclusiones.frases_de(b.get("terms_and_conditions")), "https://www.modo.com.ar/promos/" + b.get("slug", ""), "oficial", hoy.isoformat())
