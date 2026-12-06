@@ -59,7 +59,7 @@ def puntuales_y_marcas(frases):
             if re.search(r"\b%s(s|es)?\b" % re.escape(kw), n) and kw not in pal:
                 pal.append(kw)
         for m in re.finditer(r"marcas?\s*:?\s*([^.;]{3,900})", f, re.I):
-            for x in re.split(r",|\by\b|\be\b|/", m.group(1)):
+            for x in re.split(r",|\by\b|\be\b|\bni\b|/", m.group(1), flags=re.I):
                 x = re.sub(r"\s+", " ", x).strip(" .-–\"'“”()").strip()
                 if 2 < len(x) <= 30 and len(x.split()) <= 4 and not re.search(r"presentaci|todas|siguientes|sus |incluye", x, re.I) and x.upper() not in [y.upper() for y in marcas]:
                     marcas.append(x)
@@ -71,7 +71,7 @@ def limpiar(t):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def frases_de(texto, maximo=12):
+def frases_de(texto, maximo=40):
     """Las frases del texto que dicen que algo no participa del descuento."""
     salida, vistas = [], set()
     for m in re.finditer(r"[^.;•\n]{0,200}(?:%s)[^.;•\n]{0,1200}" % CLAVE.pattern, limpiar(texto), re.I):
