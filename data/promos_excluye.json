@@ -89,6 +89,29 @@
     "En alimentos, el beneficio no comprende cortes de carne de novillo, novillito y ternera, menudencias, productos porcinos, embutidos ni carnes elaboradas",
     "Por último, no participan las compras online"
    ]
+  },
+  {
+   "ids": [
+    "d044"
+   ],
+   "fuente": "https://www.a24.com/previsional/jubilados-anses-como-aprovechar-descuentos-35-supermercados-aguinaldo-y-bono-n1622012",
+   "tipo": "prensa",
+   "verificado": "2026-12-06",
+   "frases": [
+    "Coto: 10% de lunes a jueves, sin tope; no incluye carnes, electrodomésticos ni marcas seleccionadas",
+    "No vale para compras online (Coto Digital)"
+   ]
+  },
+  {
+   "ids": [
+    "d046"
+   ],
+   "fuente": "https://www.a24.com/previsional/jubilados-anses-como-aprovechar-descuentos-35-supermercados-aguinaldo-y-bono-n1622012",
+   "tipo": "prensa",
+   "verificado": "2026-12-06",
+   "frases": [
+    "Jumbo, Disco y Vea: 10% de lunes a jueves en todos los rubros, excepto electrodomésticos"
+   ]
   }
  ]
 }
