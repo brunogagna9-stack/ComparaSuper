@@ -4608,6 +4608,137 @@
    "verificado": "2026-12-05",
    "ejemplo": false,
    "bancos": []
+  },
+  {
+   "id": "d044",
+   "medio": "jubilados",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica",
+    "debito_fisica"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Beneficios ANSES, con tarjeta de crédito o débito. No incluye carnes, electrodomésticos ni algunas marcas. No vale en Coto Digital.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.a24.com/previsional/jubilados-anses-como-aprovechar-descuentos-35-supermercados-aguinaldo-y-bono-n1622012",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-06",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d045",
+   "medio": "jubilados",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    4
+   ],
+   "pct": 15,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "presentar"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Presentando el DNI, en artículos seleccionados de las sucursales.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.iprofesional.com/actualidad/470789-jubilados-los-supermercados-con-descuentos-de-hasta-35-en-diciembre",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-06",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d046",
+   "medio": "jubilados",
+   "stores": [
+    "jumbo",
+    "disco",
+    "vea"
+   ],
+   "dias": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "pct": 10,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica",
+    "debito_fisica"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Beneficios ANSES. 20% en perfumería y limpieza. No incluye electrodomésticos.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.a24.com/previsional/jubilados-anses-como-aprovechar-descuentos-35-supermercados-aguinaldo-y-bono-n1622012",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-06",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "d047",
+   "medio": "supervielle",
+   "stores": [
+    "jumbo",
+    "disco",
+    "vea",
+    "changomas"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "debito_fisica"
+   ],
+   "reintegro": "en la caja",
+   "nota": "Solo jubilados que cobran en Supervielle. Con QR también 20%, tope $15.000.",
+   "cuotas": null,
+   "requiere": [
+    "jubilados"
+   ],
+   "desde": "2026-12-01",
+   "hasta": "2026-12-31",
+   "fuente": "https://www.iprofesional.com/actualidad/470789-jubilados-los-supermercados-con-descuentos-de-hasta-35-en-diciembre",
+   "fuente_tipo": "prensa",
+   "verificado": "2026-12-06",
+   "ejemplo": false,
+   "bancos": []
   }
  ]
 }
