@@ -1,14 +1,14 @@
 {
  "incidentes": {},
  "ultima_corrida": {
-  "precios": "2026-12-09T02:41:02+00:00",
+  "precios": "2026-12-10T06:53:27+00:00",
   "provincias": "2026-12-09T04:05:18+00:00"
  },
  "ultima_importacion": {
   "precios": {
-   "fecha": "2026-12-08",
-   "cuando": "2026-12-09T02:41:02+00:00",
-   "precios": 175315
+   "fecha": "2026-12-09",
+   "cuando": "2026-12-10T06:53:27+00:00",
+   "precios": 175886
   },
   "provincias": {
    "fecha": "2026-12-08",
@@ -1063,6 +1063,33 @@
     "modo": "success",
     "promos_prov": "success",
     "guardar_prov": "success"
+   },
+   "correos": [],
+   "notas": []
+  },
+  {
+   "cuando": "2026-12-10T06:53:27+00:00",
+   "proceso": "precios",
+   "estados": [
+    "FUENTE_DISPONIBLE",
+    "CONSULTA_EXITOSA",
+    "FUENTE_ACTUALIZADA",
+    "PROCESAMIENTO_EXITOSO",
+    "IMPORTACION_EXITOSA",
+    "BASE_ACTUALIZADA"
+   ],
+   "resultado": "ok",
+   "consulta": "2026-12-09T16:20:02.369146",
+   "precios": 175886,
+   "fecha_base": "2026-12-09",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "success",
+    "nutricion": "success",
+    "guardar": "success"
    },
    "correos": [],
    "notas": []
