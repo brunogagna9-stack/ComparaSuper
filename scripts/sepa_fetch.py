@@ -329,7 +329,8 @@ def main():
         for st_id in {i["store"] for i in items}:
             fechas[st_id] = date
         tengo = {i["store"] for i in items}
-        mayor = {st["id"] for st in stores if st.get("sepa_base") == "mayoristas"}
+        # cadenas de la base de mayoristas (Diarco informa ahí aunque no tenga sepa_base: se reconoce por su tipo)
+        mayor = {st["id"] for st in stores if st.get("sepa_base") == "mayoristas" or st.get("tipo") == "mayorista"}
         todas = sorted((ROOT / "data" / "raw").glob("sepa-*.json"))
         if tengo and tengo <= mayor and todas:
             # archivo de la base de MAYORISTAS: se suma a la última lectura (que sigue siendo la de los supermercados,
