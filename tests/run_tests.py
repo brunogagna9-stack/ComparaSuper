@@ -228,6 +228,44 @@ def test_paginas_fijas_al_dia():
     assert f in fij, "Volvé a correr: node scripts/legal_estatico.js"
 
 
+def test_paginas_de_producto_no_desaparecen():
+    """Aviso de Search Console (26/11/2026, 404 en el sitemap): las páginas ya publicadas se recuerdan."""
+    import os, make_pages as mp
+    viejo = os.environ.pop("PREV_INDICE", None)
+    try:
+        sm = ('<urlset><url><loc>https://x.ar/</loc></url><url><loc>https://x.ar/p/7790000000011.html</loc></url>'
+              '<url><loc>https://x.ar/p/../malo.html</loc></url></urlset>')
+        def falsa(u, timeout=30):
+            if u.endswith("indice.json"):
+                raise OSError("todavía no existe")
+            assert u == "https://x.ar/sitemap.xml", u
+            return sm
+        orig, mp.leer_web = mp.leer_web, falsa
+        try:
+            prev = mp.indice_anterior("https://x.ar/", "2026-12-12")      # primera vez: toma el sitemap publicado
+        finally:
+            mp.leer_web = orig
+        assert prev == {"7790000000011": ["2026-12-12", ""]}, prev
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "i.json"
+            f.write_text(json.dumps({"ids": {"1": ["2026-12-01", "Leche"], "<x>": ["2026-12-01", ""], "2": ["ayer", ""]}}), encoding="utf-8")
+            os.environ["PREV_INDICE"] = str(f)
+            assert mp.indice_anterior("https://x.ar/", "2026-12-12") == {"1": ["2026-12-01", "Leche"]}
+        os.environ["PREV_INDICE"] = "-"
+        assert mp.indice_anterior("https://x.ar/", "2026-12-12") == {}
+        h = mp.pagina_retirada("https://x.ar/", "1", "Leche <b>")
+        assert 'name="robots" content="noindex, follow"' in h and "Leche &lt;b&gt;" in h and "canonical" not in h
+    finally:
+        os.environ.pop("PREV_INDICE", None)
+        if viejo is not None:
+            os.environ["PREV_INDICE"] = viejo
+
+
+def test_inicio_con_canonica():
+    s = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    assert '<link rel="canonical" href="https://superbarato.com.ar/">' in s
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
