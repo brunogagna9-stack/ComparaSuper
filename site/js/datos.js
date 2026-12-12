@@ -3,6 +3,17 @@
    scripts/build_data.py: pesa menos y se lee más rápido. */
 (function (g) {
   const K = ["p", "po", "pon", "pmax", "bulto", "promo", "chg", "anom", "low"];
+  /* "70% en la 2da": algunas cadenas (Nini) informan como precio unitario el de la 2.ª unidad sola
+     (precio × 0,30), no el promedio de las dos. Así la web mostraba "$9.977 c/u · −70%" cuando llevando 2
+     cada una sale $21.618 (−35%), y el carrito cobraba de menos. Si el número coincide con ese error, se pasa
+     al promedio real: precio × (1 − X/200), llevando 2. Si la cadena ya informa bien el promedio, no se toca. */
+  g.arreglarSegunda = function (pr, p) {
+    const m = /(\d{1,2})\s*%[^\d]{0,25}?\b2\s*(?:da|do|°|º|a)\b/i.exec(pr.txt || "") || /\b2\s*(?:da|do|°|º)\b[^\d]{0,20}?(\d{1,2})\s*%/i.exec(pr.txt || "");
+    if (!m) return pr;
+    const x = +m[1] / 100;
+    if (x > 0 && x <= 1 && Math.abs(pr.pu - p * (1 - x)) <= p * 0.02) { pr.pu = Math.round(p * (1 - x / 2)); pr.n = Math.max(pr.n || 0, 2); }
+    return pr;
+  };
   g.decodificar = function (d, fuera) {
     let L;
     if (d.products) L = d.products;
@@ -27,7 +38,10 @@
     if (fuera && fuera.length) { const F = new Set(fuera); L = L.filter(x => (x.offers = x.offers.filter(o => !F.has(o.s))).length); }
     for (const x of L) {
       if (x.img && !/^https?:/.test(x.img) && d.imghosts) { const [h, id, f] = x.img.split("/"); x.img = `https://${d.imghosts[+h]}/arquivos/ids/${id}-300-300/${f}`; }
-      for (const o of x.offers) if (o.pon && o.po) o.promoo = { txt: `${Math.round((1 - o.pon / o.po) * 100)}% menos comprando online`, pu: o.pon, n: 1 };
+      for (const o of x.offers) {
+        if (o.pon && o.po) o.promoo = { txt: `${Math.round((1 - o.pon / o.po) * 100)}% menos comprando online`, pu: o.pon, n: 1 };
+        if (o.promo && o.p) g.arreglarSegunda(o.promo, o.p);
+      }
     }
     return L;
   };

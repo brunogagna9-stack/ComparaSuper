@@ -136,6 +136,7 @@ function prepProducts(d) {
   BY = Object.fromEntries(d.products.map(x => [x.id, x]));
   for (const id of Object.keys(LISTA)) if (!BY[id]) delete LISTA[id];
     READY = true;
+  setTimeout(trasCatalogo, 0);
   if (TOPR && /^#(buscar|c-)/.test(location.hash) && $("#drawer").hidden && !S.fopen) { const y = scrollY; vBuscar(); scrollTo(0, y); }   // ya están todos: se vuelve a dibujar
 }
 /* Para que el buscador ande enseguida (sobre todo con datos móviles), primero se bajan los ~5.000 productos
@@ -182,6 +183,7 @@ function buscarFondo(q, esc, cb) {
   return null;
 }
 function loadProducts() {
+  cargarCatalogo.hecho = true;
   if (!PROD_P && BUSC.w === null) iniciarFondo();
   if (!PROD_P) PROD_P = fetch(DIR() + "products.json").then(r => { if (!r.ok) throw new Error("products " + r.status); return r.json(); }).then(prepProducts)
     .catch(e => { PROD_P = null; fallaCarga(); throw e; });
@@ -219,6 +221,21 @@ function avisoArmar(av, partes, corto) {
 new MutationObserver(() => { for (const w of $$("#view .week")) { const on = w.querySelector(".on"); if (on && w.scrollWidth > w.clientWidth && !w.__c) { w.__c = 1; w.scrollLeft = on.offsetLeft - w.offsetLeft - 8; } } }).observe(document.getElementById("view"), { childList: true, subtree: true });
 function avisoPoner() { const v = $("#view"); if (AVISO && v && !v.querySelector(":scope > .avisodatos")) v.insertAdjacentHTML("afterbegin", AVISO); }
 document.addEventListener("click", e => { const x = e.target.closest("[data-avx]"); if (!x) return; const a = x.closest(".avisodatos"); LS.set("cs_aviso_cerrado", a.dataset.clave); AVISO = ""; a.remove(); });
+/* El catálogo completo pesa ~2 MB comprimido. Antes se bajaba apenas entrabas, aunque estuvieras en Inicio o en
+   Descuentos (que no lo usan). Ahora: si la pantalla lo necesita o tenés algo en el carrito, se baja ya; si no, cuando
+   tocás el buscador, cuando vas a una sección que lo usa (route) o, con buena conexión, unos segundos después de que
+   la página terminó de dibujarse. Con "Ahorro de datos" o conexión lenta, solo cuando hace falta. */
+function cargarCatalogo(ya) {
+  if (cargarCatalogo.hecho) return;
+  const dale = () => { if (cargarCatalogo.hecho) return; cargarCatalogo.hecho = true; loadProducts().catch(() => {}); loadTop(); };
+  const h = location.hash.slice(1), cn = navigator.connection || {};
+  if (ya || !/^(inicio|pagos|como|legal|sugerencias|cuenta|nosotros.*|legal.*)?$/.test(h) || Object.keys(LISTA).length) return dale();
+  for (const ev of ["focus", "pointerdown", "keydown"]) $("#q").addEventListener(ev, dale, { once: true });
+  if (cn.saveData || /2g|3g/.test(cn.effectiveType || "")) return;
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(dale, { timeout: 3000 }) : dale()), 2500);
+}
+/* lo que necesita los productos y antes corría al terminar la carga inicial */
+function trasCatalogo() { if (trasCatalogo.hecho) return; trasCatalogo.hecho = true; saveLista(); refreshAvisos(); setTimeout(avisoBajas, 1500); }
 async function load() {
   const metaP = PROV === "AR-C" || UBIC ? Promise.all([loadSuc(), fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null)]).then(([, m]) => m) :   // a la vez, no uno detrás del otro
     fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -227,7 +244,7 @@ async function load() {
     fetch("config.json").then(r => r.json()).catch(() => ({}))]);
   P = p && Array.isArray(p.promos) ? p : { promos: [], medios: [], formas_pago: {}, sinDatos: true }; CFG = c || {};
   aporteListo();
-  if (m) { calcFuera(m.stores); m.stores = m.stores.filter(s => !FUERA.has(s.id)); D = { ...m, products: [] }; loadProducts().catch(() => {}); loadTop(); }
+  if (m) { calcFuera(m.stores); m.stores = m.stores.filter(s => !FUERA.has(s.id)); D = { ...m, products: [] }; cargarCatalogo(); }
   else { const full = await fetch(DIR() + "products.json").then(r => r.json()); D = { ...full, products: [] }; PROD_P = Promise.resolve(prepProducts(full)); }
   D.stores.sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));   // siempre en orden alfabético
   ST = Object.fromEntries(D.stores.map(s => [s.id, s]));
@@ -452,7 +469,11 @@ const pagoIcon = pr => (P.formas_pago[(pr.pago || [])[0]] || {}).i || "💳";
 function badge(kind, id, name, color, sigla) {
   const src = ((CFG[kind === "s" ? "logos" : "logos_medios"]) || {})[id];
   if (src) return `<img class="logo-img${kind === "m" ? " m" : ""}" src="${esc(src)}" alt="" loading="lazy" onload="if(this.naturalWidth>3.5*this.naturalHeight)this.classList.add('wide')">`;
-  const sg = sigla || name.replace(/^(Banco|Tarjeta)\s+/i, "").split(/\s+/).filter(w => /^[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  /* iniciales cuando no hay logo: sin "de/del/la" ni lo que va entre paréntesis, así "Banco de Corrientes" (Co) y
+     "Banco del Chubut" (Ch) no salen las dos "DC"; con una sola palabra, sus dos primeras letras */
+  const pal = name.replace(/\(.*?\)/g, " ").replace(/^(Banco|Tarjeta)\s+/i, "").split(/\s+/).filter(w => /^[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(w) && !/^(de|del|la|las|los|el|y)$/i.test(w));
+  const una = pal.length === 1 ? pal[0] : "";
+  const sg = sigla || (una && una === una.toUpperCase() && una.length <= 3 ? una : una.length > 2 ? una[0].toUpperCase() + una[1].toLowerCase() : pal.slice(0, 2).map(w => w[0]).join("").toUpperCase());
   return `<span class="bdg${kind === "m" ? " m" : ""}" style="--c:${color || "var(--ink2)"}" aria-hidden="true">${esc(sg)}</span>`;
 }
 const TIPO_COLOR = { banco: "#1d4ed8", billetera: "#0f766e", tarjeta: "#7c3aed", programa: "#b45309", general: "#475569" };
@@ -586,7 +607,7 @@ function bestMulti(items, day, bst, split) {
 }
 
 /* ---------- interfaz general ---------- */
-function toast(t, ms = 2400) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), ms); }
+function toast(t, ms = 4000) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), ms); }
 function saveLista() {
   LS.set(PK("cs_lista"), LISTA); const n = Object.values(LISTA).reduce((a, b) => a + b, 0), el = $("#lcount");
   if (+el.dataset.n < n) { el.classList.remove("late"); requestAnimationFrame(() => el.classList.add("late")); }   // sumaste algo: el número late una vez
@@ -637,9 +658,12 @@ const where = b => `${storeChip(b.o.s, b.c)}`;
 const conTam = p => esc(p.name) + (!/\d/.test(p.name) && tamOK(p) ? ` <span class="ptam">· ${esc(tamTxt({ q: p.bq, u: p.bu }))}</span>` : "");
 function card(p) {
   const b = best(p, stFilter()), n = p.offers.length;
-  const promo = p.offers.find(x => x.promo || x.promoo), pt = promo && (promo.promo || promo.promoo);
+  /* la insignia de oferta es la del comercio cuyo precio se muestra; si la oferta es de otro, se dice de cuál
+     (antes "20% de descuento" aparecía sobre "Más barato en Carrefour Maxi" cuando el 20% era de Día) */
+  const ptb = promoOf(b.o, b.c), otra = !ptb && p.offers.find(x => !x.anom && (x.promo || x.promoo));
   const tags = [];
-  if (pt) tags.push(`<span class="tag">🏷️ ${esc(pt.txt)}</span>`);
+  if (ptb) tags.push(`<span class="tag">🏷️ ${esc(ptb.txt)}</span>`);
+  else if (otra && ST[otra.s]) tags.push(`<span class="tag">🏷️ Oferta en ${esc(ST[otra.s].name)}</span>`);
   else if (b.c === "online" && b.o.p && b.v < b.o.p) tags.push(`<span class="tag b">Más barato online</span>`);   // una sola insignia: no tapan la foto
   else if (b.o.low) tags.push(`<span class="tag g">Precio más bajo en 60 días</span>`);
   const dn = p.offers.find(x => x.chg && x.chg.pct < 0 && !x.anom);
@@ -825,7 +849,7 @@ function vInicio() {
       <a href="#pagos">${ic("credit-card")}<span><b>Descuentos</b><small>Bancos y billeteras de cada día</small></span></a>
       <a href="#comparar">${ic("scale")}<span><b>Comparar</b><small>Productos lado a lado</small></span></a>
     </nav>
-    <section class="blk"><div class="blk-h"><h2>🔥 Ofertas del día · ${day === HOY ? `hoy ${DIAS[day].toLowerCase()}` : DIAS[day].toLowerCase()}</h2><a href="#pagos" data-semana>Ver todos los beneficios →</a></div>
+    <section class="blk"><div class="blk-h"><h2>💳 Descuentos con tu banco o billetera · ${day === HOY ? `hoy ${DIAS[day].toLowerCase()}` : DIAS[day].toLowerCase()}</h2><a href="#pagos" data-semana>Ver todos los beneficios →</a></div>
       <div class="week">${DIAS.map((d, i) => `<button class="day${i === day ? " on" : ""}" data-iday="${i}" aria-pressed="${i === day}">${DCORTO[i]}${i === HOY ? '<span class="hoy">HOY</span>' : ""}<small>${delDia(i).length} desc.</small></button>`).join("")}</div>
       <p class="sub" style="margin:2px 0 6px">Acá van los descuentos en % que podés usar sin requisitos extra. En <a href="#pagos" data-semana>Descuentos por día</a> están todos: ${P.promos.filter(pr => pr.dias.includes(day) && promoCerca(pr)).length} el ${DIAS[day].toLowerCase()}, contando cuotas sin interés y promos con requisitos.</p>
       ${P.promos.length < 10 ? `<div class="note warn">🔄 Estamos actualizando los descuentos de este mes. En los próximos días vas a ver todos los nuevos.</div>` : ""}
@@ -1406,7 +1430,7 @@ function emblaBanner(E) {
   const bn = $(".banner"); if (!E || !bn || BAN.emb) return;
   clearInterval(BAN.t); bn.ontouchstart = bn.ontouchend = null; bn.classList.add("embla");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, A = window.EmblaCarouselAutoplay;
-  const auto = A && !reduce ? A({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true, playOnInit: !BAN.pausa }) : null;
+  const auto = A && !reduce ? A({ delay: 7000, stopOnInteraction: true, stopOnMouseEnter: true, playOnInit: !BAN.pausa }) : null;
   const emb = BAN.emb = E(bn, { loop: true, container: ".btrack", startIndex: BAN.i % $$(".bslide").length }, auto ? [auto] : []);
   const dots = $$("[data-bdot]"), sel = () => { BAN.i = emb.selectedScrollSnap(); dots.forEach((x, k) => x.classList.toggle("on", k === BAN.i)); $$(".bslide").forEach((x, k) => x.setAttribute("aria-hidden", k !== BAN.i)); };
   emb.on("select", sel); sel();
@@ -1422,13 +1446,13 @@ function vOfertas() {
     const COMUN = new Set(["almacen", "bebidas", "lacteos", "limpieza", "perfumeria", "bebes_mascotas"]);
     const cierra = (pr, b) => { const off = 1 - pr.pu / b; if (!(off > 0) || off > 0.8) return false; const m = /(\d{1,2})\s*%/.exec(pr.txt || ""); return !m || pr.n > 1 || Math.abs(off * 100 - +m[1]) <= 12; };
     const vistos = new Set();
-    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 0.25 : 0) }))))
+    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 0.25 : 0) + (bultoDe(o, c) ? 0.2 : 0) }))))
       .sort((a, b) => a.k - b.k).filter(x => { const key = `${nrm(x.p.name)}|${x.o.s}`; if (vistos.has(key)) return false; vistos.add(key); return true; });
     vOfertas.tipos = [...new Set(vOfertas.all.map(x => x.t))].sort(); vOfertas.de = D.products;
   }
   const tipos = vOfertas.tipos, list = vOfertas.all.filter(x => (!S.otipo || x.t === S.otipo) && (S.ostore ? x.o.s === S.ostore : mio(x.o.s)));
   $("#view").innerHTML = `<div class="wrap">${banner()}${anuncio("ofertas")}<section class="blk">
-    <div class="toolbar"><div><h1>🏷️ Ofertas vigentes</h1><span class="sub">${list.length.toLocaleString("es-AR")} ofertas · primero las de todos los días, ordenadas por mayor descuento real</span></div>${storeSelect("ostore", S.ostore)}</div>
+    <div class="toolbar"><div><h1>🏷️ Ofertas vigentes</h1><span class="sub">${list.length.toLocaleString("es-AR")} ofertas · primero las de todos los días, ordenadas por mayor descuento real (las de mayorista por bulto, después)</span></div>${storeSelect("ostore", S.ostore)}</div>
     <div class="chips" style="margin-bottom:8px">${misChip()}</div>
     <div class="chips" style="margin-bottom:18px"><button class="chip${S.otipo ? "" : " on"}" data-ot="">Todas</button>${tipos.map(t => `<button class="chip${S.otipo === t ? " on" : ""}" data-ot="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <div class="grid">${list.slice(((S.opage || 1) - 1) * PAGE, (S.opage || 1) * PAGE).map(({ p, o, c, pr }) => {
@@ -1437,7 +1461,7 @@ function vOfertas() {
         <div class="tags"><span class="tag">🏷️ ${esc(pr.txt)}</span></div>
         <h3>${esc(p.name)}</h3>
         <div>${storeChip(o.s, c)}<div class="price">${money(pr.pu)} <span class="sub" style="font-size:12px;font-weight:600">c/u</span></div>
-        <div class="unit">${pr.n > 1 ? `llevando ${pr.n} · ` : ""}<s>${money(base(o, c))}</s> · <b class="okc">−${off}%</b></div>
+        <div class="unit">${bultoDe(o, c) ? `llevando el bulto de ${bultoDe(o, c)} · ` : pr.n > 1 ? `llevando ${pr.n} · ` : ""}<s>${money(base(o, c))}</s> · <b class="okc">−${off}%</b></div>
         ${b.o.s !== o.s && b.v < pr.pu ? `<div class="note">Ojo: sin oferta está más barato en ${esc(chanName(b.o.s, b.c))} (${money(b.v)})</div>` : ""}</div>
         <div class="meta"><span class="sub">${unitTxt(p, pr.pu)}</span>${addCtl(p.id)}</div></article>`;
     }).join("") || `<div class="empty" style="grid-column:1/-1">No hay ofertas con ese filtro.</div>`}
@@ -1812,7 +1836,7 @@ function vConviene() {
       <td class="r"><b>${money(b.total)}</b>${b.miss.length ? '<div class="sub">sin lo que falta</div>' : ""}</td>
       <td class="r" data-l="Diferencia">${b.miss.length || !bst ? "" : b === bst ? '<span class="tag g sm">la mejor</span>' : `+${money(b.total - bst.total)}<div class="sub">+${pct(b.total - bst.total, bst.total)}%</div>`}</td>
       <td>${cartBtn(b, true)}</td></tr>`).join("")}</tbody></table></div>
-    ${rk.length > shown.length ? `<p class="sub">Y ${rk.length - shown.length} opciones más caras.</p>` : ""}
+    ${rk.length > shown.length ? `<p class="sub">${rk.length - shown.length === 1 ? "Hay 1 opción más cara." : `Hay ${rk.length - shown.length} opciones más caras.`}</p>` : ""}
     <p class="sub">El botón «Armar el carrito» abre la tienda online con los productos ya cargados; ahí elegís envío o retiro y pagás. Solo aparece en las tiendas online que lo permiten (Carrefour, ChangoMás, Día, Disco, Jumbo y Vea) y cuando tienen todos los productos.</p>
     <p class="sub">🚚 Envío a domicilio en CABA: «verificado» = lo comprobamos simulando una compra en la tienda (la fecha indica cuándo); «estimado» = la cadena no lo publica y puede cambiar según la zona. El costo final siempre lo ves en el carrito de la tienda.</p></section>`;
 
@@ -2003,7 +2027,13 @@ async function openProduct(id) {
   if (openProduct.id !== id) { openProduct.mas = false; openProduct.menu = false; }
   openProduct.id = id;
   const b = best(p);
-  const rows = [...p.offers].sort((x, y) => Math.min(...allChans(x).map(c => price1(x, c))) - Math.min(...allChans(y).map(c => price1(y, c))));
+  /* mismo criterio que "Más barato" (best): lo online compite sumando el envío, y al final van los precios que no son
+     de una unidad suelta (mayoristas que piden el bulto), los desactualizados y los inusuales. Antes se ordenaba por el
+     menor precio de cualquier canal y la lista podía arrancar con un precio por bulto, más bajo que el "Más barato". */
+  const envioDe = o => ((ST[o.s] || {}).online || {}).envio || 0;
+  const clave = o => { const cs = chans(o).length ? chans(o) : allChans(o); return Math.min(...cs.map(c => price1(o, c) + (c === "online" ? envioDe(o) : 0))); };
+  const aparte = o => (o.anom || allChans(o).every(c => bultoDe(o, c) || viejo(o, c)) ? 1 : 0);
+  const rows = [...p.offers].sort((x, y) => aparte(x) - aparte(y) || clave(x) - clave(y));
   const watching = id in AVISOS;
   // el más barato pagando hoy con un descuento de medio de pago
   let bp = null;
@@ -2034,7 +2064,7 @@ async function openProduct(id) {
     <div class="db">
       <div class="box best">
         <div><div class="sub">Más barato sin descuentos ${tip("sindto")}</div><div class="big">${money(b.v)}</div><div class="sub">${where(b)}${b.c === "online" ? ` · ${((ST[b.o.s] || {}).online || {}).envio ? `más envío ${money(ST[b.o.s].online.envio)} (${money(b.v + ST[b.o.s].online.envio)} en total)` : "envío según la tienda"}` : ` · <a data-mapa="${b.o.s}" href="${esc(mapaUrl(b.o.s))}" target="_blank" rel="noopener" title="Sucursal más cercana en Google Maps">${ic("navigation")} Cómo llegar</a>`}</div><div class="sub">${unitTxt(p, b.v)} ${unitTxt(p, b.v) ? tip("kg") : ""}</div></div>
-        ${(() => { const mb = p.offers.filter(o => bultoDe(o, "tienda") && !o.anom && o.p < b.v).sort((x, y) => x.p - y.p)[0]; return mb ? `<div class="sub bultonote">📦 En ${esc(ST[mb.s].name)}: ${money(mb.p)} c/u, pero llevando el bulto de ${mb.bulto}.</div>` : ""; })()}
+        ${(() => { const mb = p.offers.filter(o => bultoDe(o, "tienda") && !o.anom && price1(o, "tienda") < b.v).sort((x, y) => price1(x, "tienda") - price1(y, "tienda"))[0]; return mb ? `<div class="sub bultonote">📦 En ${esc(ST[mb.s].name)}: ${money(price1(mb, "tienda"))} c/u, pero llevando el bulto de ${mb.bulto}.</div>` : ""; })()}
         ${bp && bp.v < b.v ? `<div class="bestpay"><div class="sub">Pagando hoy con descuento ${tip("condto")}</div><div class="big">${money(bp.v)}</div><div class="sub">${storeChip(bp.o.s, bp.c)} con <b>${esc(medioName(bp.pay.promo))}</b></div><div class="sub">${pagoIcon(bp.pay.promo)} ${esc(pagoTxt(bp.pay.promo))}</div></div>` : ""}
         ${pq.length ? `<div class="qnote">🏷️ ${esc(hint || qtyHint(p, 1))}</div>` : ""}
         <div class="bbtn">
@@ -2048,7 +2078,7 @@ async function openProduct(id) {
         <div class="pbueno" id="pbueno"></div>
       </div>
       <section class="slist" aria-labelledby="slh"><h3 class="slh" id="slh">Precios en ${p.offers.length} ${p.offers.length === 1 ? "comercio" : "comercios"}</h3>
-        <p class="sub" style="margin:0 0 8px">Precio de cada comercio, de menor a mayor. Podés agregar el producto al carrito desde el súper que prefieras. 🏷️ = oferta del comercio ${tip("oferta")} · 💳 = descuento con medio de pago ${tip("bancaria")}</p>
+        <p class="sub" style="margin:0 0 8px">Precio de cada comercio, de menor a mayor (lo online, sumando el envío; los mayoristas que piden llevar el bulto, al final). Podés agregar el producto al carrito desde el súper que prefieras. 🏷️ = oferta del comercio ${tip("oferta")} · 💳 = descuento con medio de pago ${tip("bancaria")}</p>
         ${rows.slice(0, 4).map(storeRow).join("")}
         ${rows.length > 4 ? `<div id="slist" ${openProduct.mas ? "" : "hidden"}>${rows.slice(4).map(storeRow).join("")}</div>
         <button class="btn sec vermas" id="vermas" type="button" aria-expanded="${!!openProduct.mas}" aria-controls="slist">${openProduct.mas ? "Ver menos ▲" : `Ver los otros ${rows.length - 4} ▼`}</button>` : ""}
@@ -2436,7 +2466,11 @@ function route() {
   const [v0, sec] = v.split("-");
   if (v0 === "nosotros" || v0 === "legal") { (v0 === "nosotros" ? vNosotros : vLegal)(); if (sec) setTimeout(() => { const el = document.getElementById("s-" + sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30); else scrollTo(0, 0); return; }
   if (!READY && TOPR && v === "buscar") setTimeout(() => { const h1 = $("#view h1"); if (h1 && !READY && !$("#cargando")) h1.insertAdjacentHTML("afterend", '<div class="sub" id="cargando">⏳ Mostrando los más comparados mientras cargamos el resto…</div>'); });
+  const antes = $("#view").dataset.v;   // la pantalla que se veía antes de esta
   ({ mapa: vMapa, inicio: vInicio, buscar: vBuscar, ofertas: vOfertas, pagos: vPagos, carrito: vCarrito, cuenta: vCuenta, conviene: vConviene, como: vComo, legal: vLegal, sugerencias: vSugerencias, super: vSuper, comparar: vComparar }[v] || vInicio)();
+  /* al pasar a otra sección, arrancar arriba (antes quedaba a mitad de página, en la altura de la sección anterior).
+     No se toca al redibujar la misma (búsqueda, filtros) ni al abrir o cerrar una ficha, para no perder el lugar. */
+  if (antes && antes !== v && v0 !== "nosotros" && v0 !== "legal") scrollTo({ top: 0, left: 0, behavior: "instant" });
   $("#view").dataset.v = v; closeDrawer.under = h;
   contar(v); cmpBar();
 }
@@ -2803,7 +2837,7 @@ function modalBienvenida() {
   openModal(`<div class="wel"><div class="wic">👋</div><h2>¡Bienvenido a SuperBarato!</h2>
     <p>Compará el mismo producto en ${D.stores.length} supermercados y mayoristas, con sus ofertas y los descuentos de tu banco o billetera según el día.</p>
     <p class="sub">Si contestás 3 preguntas (menos de un minuto), te mostramos los precios y descuentos que te sirven a vos.</p>
-    <div class="wbtns"><button class="btn" id="wconf">⚙️ Configurar en 3 preguntas</button><button class="btn sec" id="wtour">🧭 Ver la guía rápida</button><button class="linkbtn" data-close>Ahora no</button></div></div>`);
+    <div class="wbtns"><button class="btn" id="wconf">⚙️ Configurar en 3 preguntas</button><button class="btn sec" id="wtour">🧭 Ver la guía rápida</button><button class="btn sec" type="button" data-letra>🔍 Agrandar la letra</button><button class="linkbtn" data-close>Ahora no</button></div></div>`);
   $("#wconf").onclick = () => wizard(1);
   $("#wtour").onclick = () => { closeModal(); startTour(); };
 }
@@ -2917,13 +2951,16 @@ document.addEventListener("keydown", e => { if ($("#tour") && e.key === "Escape"
 /* ---------- tamaño de letra ---------- */
 const ZOOMS = [1, 1.12, 1.25];
 function applyZoom(i) {
-  const max = innerWidth <= 640 ? 1 : 2; i = Math.min(i, max);
-  document.documentElement.style.zoom = ZOOMS[i] === 1 ? "" : ZOOMS[i];
+  /* en la compu se agranda todo (zoom). En el celular el zoom desarma la pantalla, así que ahí se suben las letras
+     chicas con las clases letra1 / letra2 (css/app.css), con dos niveles igual que en la compu */
+  const cel = innerWidth <= 640, h = document.documentElement;
+  h.style.zoom = cel || ZOOMS[i] === 1 ? "" : ZOOMS[i];
+  h.classList.toggle("letra1", cel && i === 1); h.classList.toggle("letra2", cel && i === 2);
   const b = $("#hsize"); if (b) { b.textContent = ["Aa", "Aa+", "Aa++"][i]; b.setAttribute("aria-label", `Tamaño de letra: ${["normal", "grande", "muy grande"][i]}. Tocá para cambiar`); b.classList.toggle("on", i > 0); }
   const bl = $("#bletra"); if (bl) bl.textContent = ["normal", "grande", "muy grande"][i];
 }
 let ZI = LS.get("cs_zoom", 0); applyZoom(ZI);
-$("#hsize").onclick = () => { const max = innerWidth <= 640 ? 1 : 2; ZI = ZI >= max ? 0 : ZI + 1; LS.set("cs_zoom", ZI); applyZoom(ZI); toast(["Letra normal", "Letra grande", "Letra muy grande"][ZI]); };
+$("#hsize").onclick = () => { ZI = ZI >= 2 ? 0 : ZI + 1; LS.set("cs_zoom", ZI); applyZoom(ZI); toast(["Letra normal", "Letra grande", "Letra muy grande"][ZI]); };
 /* en el celular, modo oscuro y tamaño de letra viven en el menú "Más" (el encabezado queda más bajo) */
 document.addEventListener("click", e => { const t = e.target.closest("[data-tema], [data-letra]"); if (!t) return; e.preventDefault(); $(t.matches("[data-tema]") ? "#themebtn" : "#hsize").click(); });
 
@@ -3178,7 +3215,8 @@ listaCompartida();
 })().then(() => {
   const pocas = !enAMBA() && D.stores.length <= 3;
   if (pocas) { $("#pocos").hidden = false; $("#pocos").innerHTML = `📍 En <b>${esc(provNombre(PROV))}</b> todavía tenemos precios de pocas cadenas (${D.stores.map(s => esc(s.name)).join(", ")}). Los descuentos con bancos y billeteras sí están completos. <button type="button" class="lnk" data-pcambiar>Cambiar provincia</button>`; $("[data-pcambiar]").onclick = () => $("#pbtn").click(); }
-  loadProducts().catch(() => new Promise(() => {})).then(() => { saveLista(); refreshAvisos(); setTimeout(avisoBajas, 1500); if (!LS.get("cs_bienvenida", 0) && /^#?(inicio)?$/.test(location.hash)) setTimeout(() => { if (!LS.get("cs_bienvenida") && /^#?(inicio)?$/.test(location.hash) && $("#modal").hidden) modalBienvenida(); }, 600); });
+  if (READY) trasCatalogo();   // si ya estaban (por ejemplo, entraste directo a una ficha)
+  if (!LS.get("cs_bienvenida", 0) && /^#?(inicio)?$/.test(location.hash)) setTimeout(() => { if (!LS.get("cs_bienvenida") && /^#?(inicio)?$/.test(location.hash) && $("#modal").hidden) modalBienvenida(); }, 900);
   $("#demo").hidden = !D.demo;
   $("#year").textContent = new Date().getFullYear();
   Cuenta.cambios(u => {

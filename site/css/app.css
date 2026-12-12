@@ -1503,3 +1503,46 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   .srow .sa .btn{flex:0 1 auto;padding:7px 14px;min-height:38px;font-size:14px;margin-left:auto}
   .srow .sline{font-size:14px}
 }
+
+/* ===== Mejoras de lectura y uso (12/12/2026): pensadas para gente de mediana edad o más ===== */
+/* foco del teclado bien visible (antes #7cc8a7 daba 1,97:1 sobre blanco; hace falta 3:1) */
+:focus-visible{outline-color:#0b6346}
+[data-theme="dark"] :focus-visible{outline-color:#5fd6a7}
+/* bordes de los controles que se tocan (selectores, casillas) con contraste 3:1; las tarjetas siguen igual */
+select.sel,input[type=checkbox]{border-color:#7d8f86}
+[data-theme="dark"] select.sel,[data-theme="dark"] input[type=checkbox]{border-color:#6b8076}
+/* letras chicas: un poco más grandes para todos */
+.tiny,.howpay .k,.mopt small,.matrix tr.grp th{font-size:12px}
+.tag.sm,.acum.sm,.bdg,.bdg.m,.day .hoy{font-size:12px}
+.howpay .hp+.or,.howpay .or{font-size:13px;font-weight:700;color:var(--ink2)}
+/* en la ficha, el precio de cada comercio se ve primero */
+.sline b{font-size:16px}
+/* tarjetas de descuentos alineadas arriba (antes cada logo arrancaba a otra altura) */
+.pcard{align-items:flex-start}
+/* zona para tocar de al menos 44 px en "+" y "−" sin cambiar cómo se ven */
+.add,.qmini button{position:relative}
+.add::after,.qmini button::after{content:"";position:absolute;inset:-6px}
+.qmini button::after{inset:-6px -2px}
+@media (max-width:640px){
+  .prod .from,.prod .unit,.prod .meta{font-size:13px}
+  .bnav a,.bnav button{font-size:12.5px}
+}
+/* "Letra grande" en el celular: en vez de agrandar todo con zoom (desarmaba la pantalla), sube las letras chicas */
+html.letra1 .sub,html.letra1 .note,html.letra1 .warn,html.letra1 .acum,html.letra1 .pcard .pd,html.letra1 .promo dl{font-size:15px}
+html.letra1 .tiny,html.letra1 .tag,html.letra1 .tag.sm,html.letra1 .acum.sm,html.letra1 .bdg,html.letra1 .howpay .k,
+html.letra1 .prod .from,html.letra1 .prod .unit,html.letra1 .prod .meta,html.letra1 .pline .k,html.letra1 .sumc .k,
+html.letra1 .go,html.letra1 .btn.sm,html.letra1 .linkbtn,html.letra1 .day small,html.letra1 .chg,html.letra1 .bnav a,html.letra1 .bnav button{font-size:14px}
+html.letra1 .sline,html.letra1 .prod h3{font-size:16px}
+html.letra1 .sline b{font-size:19px}html.letra1 .prod .price{font-size:21px}
+html.letra2 .sub,html.letra2 .note,html.letra2 .warn,html.letra2 .acum,html.letra2 .pcard .pd,html.letra2 .promo dl,html.letra2 .sline,html.letra2 .prod h3{font-size:17px}
+html.letra2 .tiny,html.letra2 .tag,html.letra2 .tag.sm,html.letra2 .acum.sm,html.letra2 .bdg,html.letra2 .howpay .k,
+html.letra2 .prod .from,html.letra2 .prod .unit,html.letra2 .prod .meta,html.letra2 .pline .k,html.letra2 .sumc .k,
+html.letra2 .go,html.letra2 .btn.sm,html.letra2 .linkbtn,html.letra2 .day small,html.letra2 .chg{font-size:15.5px}
+html.letra2 .sline b{font-size:21px}html.letra2 .prod .price{font-size:23px}
+html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
+@media (max-width:640px){ html.letra2 .grid{grid-template-columns:1fr} }   /* con letra muy grande, un producto por fila */
+/* sin desplazamiento suave para quien pidió menos movimiento */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* inicio en la compu: la banda verde más baja, para que se vean antes los descuentos; y con versión oscura */
+@media (min-width:641px){.hero2{padding:24px 0 22px}}
+[data-theme="dark"] .hero2{background:linear-gradient(120deg,#0b3d2c 0%,#0f5a40 60%,#13865f 100%)}

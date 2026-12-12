@@ -19,11 +19,11 @@
 <meta property="og:title" content="SuperBarato · Encontrá los mejores precios en un solo lugar">
 <meta property="og:description" content="Compará precios de supermercados y mayoristas de todas las provincias, ofertas y descuentos de bancos y billeteras de cada día.">
 <meta property="og:url" content="https://superbarato.com.ar/">
-<meta property="og:image" content="https://superbarato.com.ar/img/og.png">
+<meta property="og:image" content="https://superbarato.com.ar/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{var t=JSON.parse(localStorage.getItem("cs_tema"))||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://wsrv.nl" crossorigin>
+<link rel="preconnect" href="https://wsrv.nl">
 <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -107,6 +107,7 @@
   <button type="button" id="bmore" aria-haspopup="true" aria-expanded="false"><span><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span>Más</button>
 </nav>
 <div class="bsheet" id="bsheet" hidden>
+  <a href="#" data-letra role="button"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg> Tamaño de letra: <span id="bletra">normal</span></a>
   <a href="#pagos"><svg class="ic" aria-hidden="true"><use href="#i-credit-card"/></svg> Descuentos por día</a>
   <a href="#" data-miscom><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg> Mis comercios</a>
   <a href="#" data-medios><svg class="ic" aria-hidden="true"><use href="#i-credit-card"/></svg> Mis medios de pago</a>
@@ -124,7 +125,6 @@
   <a href="#" data-instalar><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg> Instalar como app</a>
   <a href="#legal"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg> Términos y privacidad</a>
   <a href="#" data-tema role="button"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg> Modo oscuro</a>
-  <a href="#" data-letra role="button"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg> Tamaño de letra: <span id="bletra">normal</span></a>
 </div>
 
 <div class="fabs" id="fabs">

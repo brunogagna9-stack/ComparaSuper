@@ -258,3 +258,38 @@ test("Mis comercios: se eligen, limitan ofertas, descuentos y ¿Dónde conviene?
   await expect(page.locator("[data-solomios]").first()).toContainText("Solo mis comercios (2)");
   expect(ofertas).toBeGreaterThanOrEqual(0);
 });
+
+test("al pasar a otra sección la página arranca arriba", async ({ page }) => {
+  await page.goto("#ofertas"); await listo(page);
+  await page.evaluate(() => scrollTo(0, 1500));
+  await page.evaluate(() => { location.hash = "#pagos"; });
+  await expect(page.locator("#view h1")).toContainText(/Descuentos/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+});
+
+test("en la ficha, la lista de comercios arranca con el mismo precio que «Más barato»", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  // best, ST y BY son de la página: se evalúan como texto, igual que en las otras pruebas
+  const r = await page.evaluate(`(() => {
+    const p = D.products.find(x => x.offers.length >= 4 && x.offers.some(o => o.bulto > 1));
+    if (!p) return null;
+    location.hash = "#p-" + p.id;
+    const b = best(p);
+    return { id: p.id, v: b.v, s: b.o.s };
+  })()`);
+  test.skip(!r, "no hay un producto con mayorista en los datos de prueba");
+  await expect(page.locator("#drawer .srow").first()).toBeVisible();
+  const primero = await page.locator("#drawer .srow").first().innerText();
+  expect(primero).toContain(await page.evaluate(`ST[best(BY[${JSON.stringify(r.id)}]).o.s].name`));
+});
+
+test("en Inicio no se baja el catálogo completo apenas entrás", async ({ page }) => {
+  const pedidos = [];
+  page.on("request", q => { if (/products(-top)?\.json/.test(q.url())) pedidos.push(q.url()); });
+  await page.goto("#inicio");
+  await page.waitForFunction(() => typeof D !== "undefined" && D && D.stores, null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  expect(pedidos).toEqual([]);
+  await page.locator("#q").click();   // al tocar el buscador, sí
+  await expect.poll(() => pedidos.length, { timeout: 15000 }).toBeGreaterThan(0);
+});
