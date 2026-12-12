@@ -1,0 +1,67 @@
+name: Prueba de la rama de mejoras (temporal)
+on:
+  push:
+    branches: [prueba-mejoras-2026-12-12]
+permissions: { contents: read }
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Precios del día
+        run: |
+          if git fetch --depth=1 origin datos 2>/dev/null; then
+            git worktree add ../datos FETCH_HEAD && cp -r ../datos/site/data/. site/data/
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci || npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Revisar el código (Biome)
+        run: npx --yes @biomejs/biome@2 lint
+      - name: Probar la web (PC y celular)
+        run: npx playwright test
+      - name: Capturas de la versión nueva
+        if: always()
+        run: |
+          mkdir -p capturas
+          cat > cap.mjs <<'JS'
+          import { chromium, devices } from "playwright";
+          import http from "node:http"; import fs from "node:fs"; import path from "node:path";
+          const root = path.resolve("site");
+          const types = {".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".webp":"image/webp",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml"};
+          const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(root, p); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, {"content-type": types[path.extname(f)] || "application/octet-stream"}); r.end(d); }); }).listen(8765);
+          const b = await chromium.launch();
+          for (const [n, o] of [["pc", { viewport: { width: 1366, height: 860 } }], ["cel", devices["Pixel 7"]]]) {
+            const c = await b.newContext({ ...o, locale: "es-AR" }); const p = await c.newPage();
+            for (const h of ["", "#/buscar?q=yerba", "#/ofertas", "#/pagos"]) {
+              await p.goto("http://localhost:8765/" + h); await p.waitForTimeout(3500);
+              await p.keyboard.press("Escape").catch(() => {});
+              await p.screenshot({ path: `capturas/${n}-${(h.replace(/[^a-z]/g, "") || "inicio")}.png` });
+            }
+            await c.close();
+          }
+          await b.close(); srv.close();
+          JS
+          node cap.mjs || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: capturas-nuevas, path: capturas, retention-days: 7 }
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: informe-pruebas, path: test-results, retention-days: 7 }
+  peso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci || npm install --no-audit --no-fund
+      - name: Achicar y controlar el peso
+        run: |
+          npx --yes esbuild@0.25 site/js/app.js site/js/mapa.js site/js/provincias.js site/js/cuenta.js site/js/legal.js site/js/datos.js site/js/buscador.js site/js/motor.js site/js/asistente.js site/js/ticket.js --minify --target=es2020 --outdir=site/js --allow-overwrite
+          npx --yes --package=lightningcss-cli@1 lightningcss --minify --targets '>= 0.25%' site/css/app.css -o site/css/app.css
+          npx size-limit
