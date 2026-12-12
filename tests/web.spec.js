@@ -293,3 +293,32 @@ test("en Inicio no se baja el catálogo completo apenas entrás", async ({ page 
   await page.locator("#q").click();   // al tocar el buscador, sí
   await expect.poll(() => pedidos.length, { timeout: 15000 }).toBeGreaterThan(0);
 });
+
+test("en el celular, «¿Dónde conviene?» está en la barra de abajo", async ({ page }) => {
+  test.skip(!esCelular(page), "solo en el celular");
+  await page.goto("#inicio"); await listo(page);
+  const b = page.locator('.bnav a[href="#conviene"]');
+  await expect(b).toBeVisible();
+  await b.click();
+  await expect(page).toHaveURL(/#conviene/);
+  await expect(b).toHaveClass(/on/);
+  // «Todos los productos» sigue a mano en el menú Más
+  await page.locator("#bmore").click();
+  await expect(page.locator('#bsheet a[href="#buscar"]')).toBeVisible();
+});
+
+test("en CABA, los bancos de otras provincias van aparte y plegados en «Mis medios de pago»", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  // P y modalMedios son de la página: se evalúan como texto, igual que en las otras pruebas
+  await page.evaluate(`(() => { P.medios.push({ id: "bchubut", name: "Banco del Chubut", tipo: "banco" }, { id: "bsantafe", name: "Banco Santa Fe", tipo: "banco" }); modalMedios(); })()`);
+  const otras = page.locator("#modal details.motras");
+  await expect(otras).toHaveCount(1);
+  await expect(otras.locator("summary")).toContainText("Bancos de otras provincias (2)");
+  // aparece una sola vez, dentro de la parte plegada, y no se ve hasta abrirla
+  const chubut = page.locator("#modal .mopt", { hasText: "Banco del Chubut" });
+  await expect(chubut).toHaveCount(1);
+  await expect(otras.locator(".mopt", { hasText: "Banco del Chubut" })).toHaveCount(1);
+  await expect(chubut).toBeHidden();
+  await otras.locator("summary").click();
+  await expect(chubut).toBeVisible();
+});

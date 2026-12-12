@@ -678,7 +678,7 @@ function card(p) {
       ${addCtl(p.id)}</div>
   </article>`;
 }
-function setTab(v) { $$(".tabs a, .bnav a").forEach(a => a.classList.toggle("on", a.dataset.v === v)); const tm = $("#tmenu"); if (tm) tm.classList.toggle("on", ["comparar", "mapa", "super", "sugerencias", "como"].includes(v)); const bm = $("#bmore"); if (bm) bm.classList.toggle("on", ["pagos", "conviene", "carrito", "como", "sugerencias", "legal", "nosotros"].includes(v)); }
+function setTab(v) { $$(".tabs a, .bnav a").forEach(a => a.classList.toggle("on", a.dataset.v === v)); const tm = $("#tmenu"); if (tm) tm.classList.toggle("on", ["comparar", "mapa", "super", "sugerencias", "como"].includes(v)); const bm = $("#bmore"); if (bm) bm.classList.toggle("on", ["pagos", "buscar", "carrito", "como", "sugerencias", "legal", "nosotros"].includes(v)); }
 const storeSelect = (id, val, label = "Todos los comercios") => `<select class="sel" id="${id}" aria-label="Comercio"><option value="">${label}</option>${grupos().map(([n, ss]) => `<optgroup label="${n}">${ss.map(s => `<option value="${s.id}" ${val === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
 const canalChips = () => `<div class="chips" role="group" aria-label="Dónde comprar">${[["ambos", "🏬🛒 Local y online"], ["tienda", "🏬 Solo en el local"], ["online", "🛒 Solo online / apps"]].map(([v, t]) => `<button class="chip${S.canal === v ? " on" : ""}" data-canal="${v}">${t}</button>`).join("")}</div>`;
 
@@ -2253,11 +2253,17 @@ async function chart(p) {
 function openModal(html) { const m = $("#modal"); if (m.hidden) openModal.back = document.activeElement; m.innerHTML = `<button class="mx" type="button" data-close aria-label="Cerrar">✕</button>` + html; m.hidden = false; $("#scrim").hidden = false; ovOpen("modal", closeModal); const f = m.querySelector("input, button"); f && f.focus(); }
 function closeModal() { if (FUERA_PEND) { FUERA_PEND = false; setTimeout(() => location.reload(), 300); } if (typeof scanStop === "function") scanStop(); const was = !$("#modal").hidden; $("#modal").hidden = true; if ($("#drawer").hidden) $("#scrim").hidden = true; if (was || ovEsta("modal")) ovDone("modal");
   if (was && openModal.back && openModal.back.isConnected) { openModal.back.focus?.({ preventScroll: true }); openModal.back = null; } }
+/* bancos de una sola provincia: fuera de su provincia van aparte, plegados (los que ya marcaste se ven siempre) */
+const BANCO_PROV = { bsantafe: "AR-S", bancor: "AR-X", bentrerios: "AR-E", bcorrientes: "AR-W", bsantacruz: "AR-Z", bsanjuan: "AR-J", bpn: "AR-Q", bchubut: "AR-U", bsantiago: "AR-G" };
+const deOtraProv = (m, sel) => !!BANCO_PROV[m.id] && BANCO_PROV[m.id] !== (PROV || "AR-C") && !sel.has(m.id);
+function otrasProv(ms, fila) { return ms.length ? `<details class="motras"><summary>Bancos de otras provincias (${ms.length})</summary>${fila(ms)}</details>` : ""; }
 function modalMedios() {
   const sel = new Set(MEDIOS || []);
-  const groups = Object.entries(P.tipos).filter(([k]) => k !== "general").map(([k, v]) => [k, v, P.medios.filter(m => m.tipo === k).sort((a, b) => a.name.localeCompare(b.name, "es"))]).filter(g => g[2].length);
+  const groups = Object.entries(P.tipos).filter(([k]) => k !== "general").map(([k, v]) => [k, v, P.medios.filter(m => m.tipo === k && !deOtraProv(m, sel)).sort((a, b) => a.name.localeCompare(b.name, "es"))]).filter(g => g[2].length);
+  const otras = P.medios.filter(m => deOtraProv(m, sel)).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const fila = ms => `<div class="mgrid">${ms.map(m => `<label class="mopt"><input type="checkbox" value="${m.id}" ${sel.has(m.id) ? "checked" : ""}>${medioBadge(m)}<span>${esc(m.name)}<small>${promosDe(m.id).length} ${promosDe(m.id).length === 1 ? "descuento" : "descuentos"}</small></span></label>`).join("")}</div>`;
   openModal(`<h2>💳 Mis medios de pago</h2><p class="sub">Marcá los bancos, billeteras, tarjetas y clubes que tenés. Calculamos los precios finales solo con esos descuentos. Se guarda en este navegador, no se manda a ningún lado.</p>
-    ${groups.map(([k, v, ms]) => `<h4 class="mg">${esc(v)}</h4><div class="mgrid">${ms.map(m => `<label class="mopt"><input type="checkbox" value="${m.id}" ${sel.has(m.id) ? "checked" : ""}>${medioBadge(m)}<span>${esc(m.name)}<small>${promosDe(m.id).length} ${promosDe(m.id).length === 1 ? "descuento" : "descuentos"}</small></span></label>`).join("")}</div>`).join("")}
+    ${groups.map(([k, v, ms]) => `<h4 class="mg">${esc(v)}</h4>${fila(ms)}`).join("")}${otrasProv(otras, fila)}
     <div class="mfoot"><button class="btn sec sm" id="mall">Ver todos (no filtrar)</button><button class="btn" id="msave">Guardar</button></div>`);
   $("#msave").onclick = () => { const v = $$("#modal input:checked").map(i => i.value); MEDIOS = v.length ? v : null; LS.set("cs_medios", MEDIOS); medioCuenta(); afterMedios(); };
   $("#mall").onclick = () => { MEDIOS = null; LS.set("cs_medios", null); medioCuenta(); afterMedios(); };
@@ -2845,9 +2851,11 @@ async function wizard(paso) {
   const head = n => `<div class="wsteps">${[1, 2, 3].map(i => `<span class="${i === n ? "on" : i < n ? "ok" : ""}">${i < n ? "✓" : i}</span>`).join("")}</div>`;
   if (paso === 1) {
     const sel = new Set(MEDIOS || []);
-    const grupos = Object.entries(P.tipos).filter(([k]) => k !== "general").map(([k, v]) => [v, P.medios.filter(m => m.tipo === k).sort((a, b) => a.name.localeCompare(b.name, "es"))]).filter(g => g[1].length);
+    const grupos = Object.entries(P.tipos).filter(([k]) => k !== "general").map(([k, v]) => [v, P.medios.filter(m => m.tipo === k && !deOtraProv(m, sel)).sort((a, b) => a.name.localeCompare(b.name, "es"))]).filter(g => g[1].length);
+    const otras = P.medios.filter(m => deOtraProv(m, sel)).sort((a, b) => a.name.localeCompare(b.name, "es"));
+    const fila = ms => `<div class="wchips">${ms.map(m => `<label class="wchip"><input type="checkbox" value="${m.id}" ${sel.has(m.id) ? "checked" : ""}>${medioBadge(m)}<span>${esc(m.name)}</span></label>`).join("")}</div>`;
     openModal(`${head(1)}<h2>1. ¿Con qué pagás?</h2><p class="sub">Marcá tus bancos, billeteras, tarjetas y clubes. Te mostramos los precios con <b>tus</b> descuentos. Si no sabés, seguí sin marcar nada.</p>
-      ${grupos.map(([t, ms]) => `<h4 class="mg">${esc(t)}</h4><div class="wchips">${ms.map(m => `<label class="wchip"><input type="checkbox" value="${m.id}" ${sel.has(m.id) ? "checked" : ""}>${medioBadge(m)}<span>${esc(m.name)}</span></label>`).join("")}</div>`).join("")}
+      ${grupos.map(([t, ms]) => `<h4 class="mg">${esc(t)}</h4>${fila(ms)}`).join("")}${otrasProv(otras, fila)}
       <div class="mfoot"><button class="btn sec sm" data-close>Salir</button><button class="btn" id="wnext">Siguiente →</button></div>`);
     $("#wnext").onclick = () => { const v = $$("#modal input:checked").map(i => i.value); MEDIOS = v.length ? v : null; LS.set("cs_medios", MEDIOS); medioCuenta(); $("#mdot").hidden = !MEDIOS; wizard(2); };
   } else if (paso === 2) {

@@ -1546,3 +1546,9 @@ html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
 /* inicio en la compu: la banda verde más baja, para que se vean antes los descuentos; y con versión oscura */
 @media (min-width:641px){.hero2{padding:24px 0 22px}}
 [data-theme="dark"] .hero2{background:linear-gradient(120deg,#0b3d2c 0%,#0f5a40 60%,#13865f 100%)}
+
+/* bancos de otras provincias, plegados en "Mis medios de pago" y en el asistente */
+.motras{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.motras summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 0;color:var(--gtx)}
+.motras[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.motras>div{margin-bottom:12px}
