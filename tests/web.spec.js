@@ -393,3 +393,12 @@ test("el aviso amarillo de precios de sucursales queda centrado", async ({ page 
   const centro = caja.x + caja.width / 2, centroTxt = (Math.min(a.x, b.x) + Math.max(a.x + a.width, b.x + b.width)) / 2;
   expect(Math.abs(centro - centroTxt), "texto centrado en el aviso").toBeLessThanOrEqual(12);
 });
+
+test("el inicio muestra categorías y productos (ofertas y lo más buscado) cuando cargan los precios", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  await expect(page.locator(".icat")).toHaveCount(6);
+  await expect(page.locator("#ifil-ofertas .prod").first()).toBeVisible();
+  await expect(page.locator("#ifil-canasta .prod").first()).toBeVisible();
+  await page.locator(".icat").first().click();
+  await expect(page).toHaveURL(/#c-/);
+});

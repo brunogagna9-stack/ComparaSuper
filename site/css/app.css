@@ -1576,3 +1576,88 @@ html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.hsearch,.logo .lt{transition:none}}
 /* los íconos de las sugerencias (reloj, lupa) van al lado del texto, no encima (la regla de la lupa del buscador los tomaba) */
 .hsearch .qsug svg{position:static;transform:none;width:18px;height:18px;flex:none}
+
+/* ---- fase 6 (dic 2026): diseño más cuidado y más fácil de leer para todas las edades ----
+   ideas tomadas como guía (sin copiar código) de GOV.UK Frontend (tamaños y foco), Open Props (escalas) y Tabler/Lucide (íconos) */
+:root:not([data-theme="dark"]){--r:#c0392b}
+/* portada: verde más parejo y oscuro para que el texto blanco se lea bien; frase en blanco y tres datos de confianza */
+.hero2{background:linear-gradient(120deg,#0a5c41 0%,#0b6346 50%,#0e7a55 100%);padding:30px 0 24px}
+.hero2 p{color:#fff;font-size:clamp(19px,2.4vw,26px);font-weight:600;opacity:.95}
+.hpills{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hpills li{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:600;color:#fff}
+.hpills .ic{width:17px;height:17px;color:var(--y)}
+/* títulos de sección */
+section.blk{margin-top:34px}
+.blk-h h2{font-weight:800;display:flex;align-items:center;gap:8px}
+.blk-h h2 .ic{width:22px;height:22px;color:var(--gtx);flex:none}
+.blk-h a{font-size:15px}
+.news h2{display:flex;align-items:center;gap:8px}.news h2 .ic{width:22px;height:22px;color:var(--gtx);flex:none}
+/* categorías: botones grandes con su dibujo */
+.icats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.icat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;padding:12px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px;line-height:1.25;text-align:center;transition:border-color .15s,transform .12s,box-shadow .15s}
+.icat .e{font-size:32px;line-height:1}
+.icat:hover{border-color:var(--g);box-shadow:var(--sh);transform:translateY(-2px)}
+.icat:focus-visible,.stile:focus-visible,.day:focus-visible,.chip:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media (max-width:900px){.icats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:400px){.icat{min-height:84px;font-size:13.5px}.icat .e{font-size:28px}}
+/* filas de productos del inicio: 2 filas de 4 en la compu, 4 productos en el celular */
+.ifgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.ifgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ifgrid>.prod:nth-child(n+5){display:none}}
+.ifila .esq{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.ifila .esq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ifempty{padding:22px 16px}.ifempty p{margin:0 0 12px}
+/* tarjetas de producto: la insignia de oferta va arriba de la foto sin taparla; precio más grande */
+.prod .tags{position:static;order:-1;min-height:24px;flex-direction:row;flex-wrap:wrap}
+.prod .tags:empty{display:none}
+.prod .price{font-size:24px}
+.prod:hover{border-color:#b9d9c9}
+.prod .from{font-size:13.5px}
+@media (min-width:641px){
+  .prod .meta .add:not(.in){width:auto;padding:0 14px;gap:4px;font-size:15px;height:38px}
+  .prod .meta .add:not(.in)::after{content:"Agregar";font-size:14px}
+}
+/* descuentos del día: tarjeta en columna, porcentaje como sello y botones abajo */
+.today{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pcard{flex-direction:column;align-items:stretch;gap:10px;padding:16px}
+.pcard .ptop{display:flex;align-items:center;gap:12px}
+.pcard .pct{background:var(--gl);border-radius:12px;padding:8px 10px;min-width:84px;text-align:center;font-size:28px}
+.pcard .pct small{font-size:12.5px;color:var(--ink2)}
+.pcard .pmed{display:flex;align-items:center;gap:9px;min-width:0}
+.pcard .pmed b{display:block;font-size:15.5px;color:var(--ink);line-height:1.25}
+.pcard .pmed .tag{margin-top:3px}
+.pcard .pd{font-size:14.5px;color:var(--ink2);line-height:1.45}
+.pcard .how{font-size:13.5px;margin-top:6px}
+.pcard .tline{font-size:13.5px}
+.pcard .pbtns{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.pcard .agl{display:inline-flex;align-items:center;gap:6px;min-height:38px;font-size:14px;margin:0;text-decoration:none;font-weight:700}
+.pcard .agl .ic{width:17px;height:17px}
+.pcard.mine .pct{background:#fff}
+[data-theme="dark"] .pcard.mine .pct{background:var(--card)}
+.isub{margin:4px 0 8px;font-size:14.5px;line-height:1.5}
+.day{min-height:56px;transition:border-color .15s}
+.day:not(.on):hover{border-color:var(--g)}
+.day small{font-size:12.5px}
+/* comercios: tarjetas blancas parejas (en modo oscuro, placa clara para que se vean los logos) */
+.stiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.stile{flex:0 1 calc(20% - 10px);min-width:130px;height:84px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:10px 16px}
+.stile img{max-height:46px;mix-blend-mode:normal}
+.stile:hover{border-color:var(--g)}
+[data-theme="dark"] .stile{background:#f2f4f3;border-color:#f2f4f3}
+@media (max-width:640px){.stile{flex-basis:calc(33.333% - 8px);min-width:0;height:70px;padding:8px 10px}.stile img{max-height:38px}.stile .stn{font-size:15px}}
+/* botones: más altos y con letra más grande (más fáciles de tocar) */
+.btn{min-height:44px;font-size:15px}
+.btn.sm{min-height:38px;font-size:14px}
+.chip{min-height:40px}
+/* textos chicos: nada por debajo de 12.5px en lo que hay que leer */
+.sub{font-size:14px}
+.tag{font-size:12.5px}
+.tag.sm{font-size:12px}
+.note{font-size:13.5px;line-height:1.45}
+/* carrusel de ofertas: mejor contraste y pausa con texto */
+.banner{background:linear-gradient(115deg,#0a5c41,#0b6346 45%,#0e7a55)}
+.bpr s{opacity:1}
+.bdots button{background:rgba(255,255,255,.75)}
+.bdots button.on{background:var(--y)}
+.bpause{width:auto;min-width:44px;height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700}
+/* aviso de precios de sucursales: información, no alarma */
+#view > .avisodatos{background:var(--yl);font-size:13.5px}

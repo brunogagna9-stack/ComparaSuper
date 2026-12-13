@@ -137,6 +137,7 @@ function prepProducts(d) {
   for (const id of Object.keys(LISTA)) if (!BY[id]) delete LISTA[id];
     READY = true;
   setTimeout(trasCatalogo, 0);
+  inicioFilas();
   if (TOPR && /^#(buscar|c-)/.test(location.hash) && $("#drawer").hidden && !S.fopen) { const y = scrollY; vBuscar(); scrollTo(0, y); }   // ya están todos: se vuelve a dibujar
 }
 /* Para que el buscador ande enseguida (sobre todo con datos móviles), primero se bajan los ~5.000 productos
@@ -147,6 +148,7 @@ function usarTop(d) {
   prepList(d); D.products = d.products; BY = Object.fromEntries(d.products.map(x => [x.id, x])); TOPR = true;
   if (/^#(buscar|c-)/.test(location.hash) && $("#view .loading")) route();
   if (document.activeElement === $("#q")) qsugDraw();
+  inicioFilas();
 }
 function loadTop() {
   if (BUSC.w) return Promise.resolve();   // lo baja el proceso de fondo
@@ -649,7 +651,7 @@ function setQty(id, q, sid) {
   saveLista(); savePref();
   $$(`[data-qc="${id}"], .add[data-inc="${id}"]`).forEach(el => (el.outerHTML = addCtl(id)));
   const h = q ? qtyHint(BY[id], q, PREF[id]) : "";
-  toast(!q ? "Sacado de tu carrito" : h ? h : sid ? `En tu carrito: ${q} · comprando en ${ST[sid].name}` : `En tu carrito: ${q}`, h ? 4500 : 2400);
+  toast(!q ? "Sacado de tu carrito" : h ? h : sid ? `✓ En tu carrito: ${q} · comprando en ${ST[sid].name}` : `✓ En tu carrito: ${q}`, h ? 5500 : 4500);
   if (location.hash === "#carrito") route();
   if (!$("#drawer").hidden && location.hash === "#p-" + id) openProduct(id);
 }
@@ -818,9 +820,10 @@ async function modalUbic() {
 /* canasta: para cada búsqueda, el producto que esté en más comercios (con datos reales cambia solo) */
 const CANASTA = ["leche entera 1 l", "yerba mate 1 kg", "azucar 1 kg", "harina 0000 1 kg", "aceite girasol 1,5 l", "arroz largo fino 1 kg",
   "fideos spaghetti 500", "pure tomate", "huevos -kinder -choc -sorpresa -pascua", "pan lactal", "papel higienico", "detergente 500"];
-let CAN = null;
+let CAN = null, CAN_DE = null;
 function canasta() {
-  if (!CAN) {
+  if (!CAN || CAN_DE !== D.products) {
+    CAN_DE = D.products;
     const used = new Set();
     CAN = CANASTA.map(q => {
       const all = nrm(q).replace(/(\d),(\d)/g, "$1.$2").split(/\s+/).filter(Boolean);
@@ -841,16 +844,24 @@ function vInicio() {
   const delDia = d => P.promos.filter(pr => pr.dias.includes(d) && pr.pct > 0 && (!needs(pr).length || mineOk(pr)) && promoCerca(pr) && pr.stores.some(mio));
   const fv = pr => pr.stores.some(x => FAV.has(x)) ? 1 : 0;
   const promos = delDia(day).sort((a, b) => (mineOk(b) - mineOk(a)) || (fv(b) - fv(a)) || b.pct - a.pct);
-  const pcard = pr => `<div class="pcard${MEDIOS && mineOk(pr) ? " mine" : ""}"><div class="pct">${pr.pct}%<small>${topeTxt(pr)}${pr.tope ? " " + tip("tope") : ""}</small></div>
-        <div class="pd">${medioBadge(medio(pr))} <b>${esc(medioName(pr))}</b> <span class="tag gr sm">${esc(P.tipos[medio(pr).tipo] || "")}</span><br>en ${pr.stores.map(s => (FAV.has(s) ? "⭐ " : "") + esc(ST[s] ? ST[s].name : s)).join(", ")}
+  const pcard = pr => `<div class="pcard${MEDIOS && mineOk(pr) ? " mine" : ""}"><div class="ptop"><div class="pct">${pr.pct}%<small>${topeTxt(pr)}${pr.tope ? " " + tip("tope") : ""}</small></div>
+        <div class="pmed">${medioBadge(medio(pr))}<div><b>${esc(medioName(pr))}</b><span class="tag gr sm">${esc(P.tipos[medio(pr).tipo] || "")}</span></div></div></div>
+        <div class="pd">En ${pr.stores.map(s => (FAV.has(s) ? "⭐ " : "") + esc(ST[s] ? ST[s].name : s)).join(", ")}
         <div class="how">${pagoIcon(pr)} ${esc(pagoTxt(pr))}</div>
-        ${pr.tope ? `<div class="tline">Rinde al máximo con compras de hasta <b>${money(pr.tope / pr.pct * 100)}</b></div>` : ""}
-        <div class="pbtns"><button class="linkbtn agl" data-agendar="${pr.id}">📅 Agendar</button> ${basesBtns(pr, true)}</div></div></div>`;
+        ${pr.tope ? `<div class="tline">Ahorrás el máximo si comprás hasta <b>${money(pr.tope / pr.pct * 100)}</b></div>` : ""}</div>
+        <div class="pbtns"><button class="linkbtn agl" data-agendar="${pr.id}">${ic("calendar")} Agendar</button> ${basesBtns(pr, true)}</div></div>`;
   const tile = st => { const src = (CFG.logos || {})[st.id]; return `<a class="stile" href="#buscar" data-tienda="${st.id}" title="Ver productos de ${esc(st.name)}">${src ? `<img src="${esc(src)}" alt="${esc(st.name)}" loading="lazy">` : `<span class="stn" style="color:${esc(st.color || "var(--ink)")}">${esc(st.name)}</span>`}</a>`; };
+  const nTodos = P.promos.filter(pr => pr.dias.includes(day) && promoCerca(pr)).length, diaTxt = day === HOY ? "hoy" : `el ${DIAS[day].toLowerCase()}`;
+  const cats = D.cats.filter(c => c.id !== "otros");
   $("#view").innerHTML = `
   <section class="hero2"><div class="wrap">
     <h1>Encontrá los mejores precios <span class="l2">en un solo lugar</span></h1>
-    <p>Buscá, compará y ahorrá</p>
+    <p>Buscá, compará y ahorrá en el súper</p>
+    <ul class="hpills" aria-label="Por qué usar SuperBarato">
+      <li>${ic("store")} ${D.stores.length} comercios comparados</li>
+      <li>${ic("check")} Precios oficiales del ${fechaDM(D.updated)}</li>
+      <li>${ic("check")} Gratis y sin registrarte</li>
+    </ul>
   </div></section>
   <div class="wrap">
     <nav class="atajos" aria-label="Accesos rápidos">
@@ -859,26 +870,49 @@ function vInicio() {
       <a href="#pagos">${ic("credit-card")}<span><b>Descuentos</b><small>Bancos y billeteras de cada día</small></span></a>
       <a href="#comparar">${ic("scale")}<span><b>Comparar</b><small>Productos lado a lado</small></span></a>
     </nav>
-    <section class="blk"><div class="blk-h"><h2>💳 Descuentos con tu banco o billetera · ${day === HOY ? `hoy ${DIAS[day].toLowerCase()}` : DIAS[day].toLowerCase()}</h2><a href="#pagos" data-semana>Ver todos los beneficios →</a></div>
+    <section class="blk"><div class="blk-h"><h2>Buscá por categoría</h2></div>
+      <nav class="icats" aria-label="Categorías">${cats.map(c => `<a class="icat" href="#c-${c.id}"><span class="e" aria-hidden="true">${c.emoji}</span><span>${esc(c.name)}</span></a>`).join("")}</nav></section>
+    <section class="blk" id="ifil-ofertas"><div class="blk-h"><h2>Ofertas destacadas de hoy</h2><a href="#ofertas">Ver todas las ofertas →</a></div><div class="ifila"></div></section>
+    <section class="blk"><div class="blk-h"><h2>${ic("credit-card")} Descuentos con tu banco o billetera · ${day === HOY ? `hoy ${DIAS[day].toLowerCase()}` : DIAS[day].toLowerCase()}</h2><a href="#pagos" data-semana>Ver todos los beneficios →</a></div>
       <div class="week">${DIAS.map((d, i) => `<button class="day${i === day ? " on" : ""}" data-iday="${i}" aria-pressed="${i === day}">${DCORTO[i]}${i === HOY ? '<span class="hoy">HOY</span>' : ""}<small>${delDia(i).length} desc.</small></button>`).join("")}</div>
-      <p class="sub" style="margin:2px 0 6px">Acá van los descuentos en % que podés usar sin requisitos extra. En <a href="#pagos" data-semana>Descuentos por día</a> están todos: ${P.promos.filter(pr => pr.dias.includes(day) && promoCerca(pr)).length} el ${DIAS[day].toLowerCase()}, contando cuotas sin interés y promos con requisitos.</p>
+      <p class="sub isub">Estos descuentos se usan ${diaTxt} sin trámites extra. En <a href="#pagos" data-semana>Descuentos por día</a> están los ${nTodos}, con cuotas sin interés y promos con requisitos.</p>
       ${P.promos.length < 10 ? `<div class="note warn">🔄 Estamos actualizando los descuentos de este mes. En los próximos días vas a ver todos los nuevos.</div>` : ""}
-      ${MEDIOS ? "" : `<p class="sub" style="margin:2px 0 10px">Mostramos todos los descuentos${CERCA ? " de los comercios cerca tuyo" : ""}. <a href="#" data-medios>Elegí tus medios de pago</a> para ver solo los que podés usar.</p>`}
+      ${MEDIOS ? "" : `<p class="sub isub">¿Querés ver solo los de tus tarjetas? <a href="#" data-medios>Elegí tus medios de pago</a>.</p>`}
       <div class="chips" style="margin:0 0 10px">${misChip()}</div>
       <div class="today">${promos.map(pcard).join("") || `<div class="empty">No hay descuentos cargados para el ${DIAS[day].toLowerCase()}.</div>`}</div>
     </section>
+    <section class="blk" id="ifil-canasta"><div class="blk-h"><h2>Lo más buscado</h2><a href="#conviene">Comparar mi compra →</a></div><div class="ifila"></div></section>
 
     ${anuncio("inicio")}
-    <section class="blk"><div class="blk-h"><h2>Estos son los comercios comparados</h2></div>
+    <section class="blk"><div class="blk-h"><h2>Los comercios que comparamos</h2></div>
       <div class="stiles">${D.stores.map(tile).join("")}</div></section>
 
-    <section class="blk news" id="novedades-blk"><div><h2>📬 Recibí las mejores ofertas de la semana</h2>
+    <section class="blk news" id="novedades-blk"><div><h2>${ic("mail")} Recibí las mejores ofertas de la semana</h2>
       <p>Creá tu cuenta gratis y elegí qué recibir: las ofertas y descuentos bancarios de cada semana, y un aviso cuando baja un producto que marcaste. Sin spam: te das de baja cuando quieras.</p></div>
       <button class="btn" data-news>Crear mi cuenta</button></section>
   </div>`;
+  inicioFilas();
   $$("[data-iday]").forEach(b => b.onclick = () => { S.iday = +b.dataset.iday; vInicio(); });
   $$("[data-semana]").forEach(a => a.onclick = () => { S.pday = day; });
   $$("[data-tienda]").forEach(a => a.onclick = () => { S.stores = new Set([a.dataset.tienda]); S.cat = ""; S.q = ""; $("#q").value = ""; S.bpage = 1; });
+}
+/* filas de productos del inicio: se llenan cuando llegan los productos (primero los más comparados);
+   mientras tanto, tarjetas grises. Con ahorro de datos no se bajan solos: un botón los trae. */
+function inicioFilas() {
+  const fo = $("#ifil-ofertas .ifila"), fc = $("#ifil-canasta .ifila"); if (!fo || !fc) return;
+  if (!D.products || !D.products.length) {
+    const cn = navigator.connection || {}, lento = cn.saveData || /2g|3g/.test(cn.effectiveType || "");
+    if (lento && !cargarCatalogo.hecho) {
+      const b = `<div class="empty ifempty"><p>Para cuidar tus datos, los productos se cargan cuando los pedís.</p><button class="btn" type="button" data-ifcargar>Ver productos y ofertas</button></div>`;
+      fo.innerHTML = b; fc.innerHTML = "";
+      $$("[data-ifcargar]").forEach(x => x.onclick = () => { fo.innerHTML = esqueleto(4); cargarCatalogo(true); });
+    } else if (!fo.firstElementChild) { fo.innerHTML = esqueleto(4); fc.innerHTML = esqueleto(4); }
+    return;
+  }
+  const ofs = destacadasTodas().slice(0, 8).map(x => x.p), can = canasta().slice(0, 8).map(x => x.p);
+  fo.innerHTML = ofs.length ? `<div class="grid ifgrid">${ofs.map(card).join("")}</div>` : `<p class="sub">Hoy no encontramos ofertas destacadas. <a href="#ofertas">Ver todas las ofertas</a></p>`;
+  fc.innerHTML = can.length ? `<div class="grid ifgrid">${can.map(card).join("")}</div>` : "";
+  $("#ifil-canasta").hidden = !can.length;
 }
 /* marcador de ubicación del encabezado */
 function updUbic() { const l = $("#ulab"); if (l) l.textContent = UBIC ? (UBIC.gps ? `Tu ubicación · ${UBIC.km} km` : UBIC.mapa ? `Punto del mapa · ${UBIC.km} km` : `${UBIC.label} · ${UBIC.km} km`) : "Elegí tu ubicación"; $("#uloc").classList.toggle("on", !!UBIC); }
@@ -1417,7 +1451,7 @@ function banner() {
         <div class="bst">${storeChip(o.s, c)}</div>
         <div class="bpr"><b>${money(pr.pu)}</b> <span class="sub">c/u${pr.n > 1 ? ` llevando ${pr.n}` : ""}</span> <s>${money(base(o, c))}</s> <span class="boff">−${Math.round(off * 100)}%</span></div>
         <div class="bbt"><button class="btn light" data-open="${p.id}">Ver producto</button>${addCtl(p.id)}</div></div></article>`).join("")}</div>
-    <button class="bpause" id="bpause" aria-label="${BAN.pausa ? "Seguir pasando" : "Pausar"}">${BAN.pausa ? "▶" : "⏸"}</button>
+    <button class="bpause" id="bpause" aria-label="${BAN.pausa ? "Seguir pasando las ofertas" : "Pausar las ofertas"}">${BAN.pausa ? "▶ Seguir" : "⏸ Pausar"}</button>
     <div class="bdots" role="group" aria-label="Elegir oferta">${xs.map((_, i) => `<button class="${i === BAN.i % xs.length ? "on" : ""}" data-bdot="${i}" aria-label="Oferta ${i + 1}"></button>`).join("")}</div></section>`;
 }
 function bannerGo(i) {
@@ -1430,9 +1464,9 @@ function bannerStart() {
   if (BAN.emb) { try { BAN.emb.destroy(); } catch {} BAN.emb = null; }
   if ($(".banner")) lib("js/vendor/embla.js", null, () => window.EmblaCarousel).then(emblaBanner).catch(() => {});
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!BAN.pausa && !reduce) BAN.t = setInterval(() => { if (!$(".banner")) { clearInterval(BAN.t); return; } bannerGo(BAN.i + 1); }, 5000);
+  if (!BAN.pausa && !reduce) BAN.t = setInterval(() => { if (!$(".banner")) { clearInterval(BAN.t); return; } bannerGo(BAN.i + 1); }, 8000);
   $$("[data-bdot]").forEach(b => b.onclick = () => { bannerGo(+b.dataset.bdot); bannerStart(); });
-  const pz = $("#bpause"); if (pz) pz.onclick = () => { BAN.pausa = !BAN.pausa; pz.textContent = BAN.pausa ? "▶" : "⏸"; pz.setAttribute("aria-label", BAN.pausa ? "Seguir pasando" : "Pausar"); bannerStart(); };
+  const pz = $("#bpause"); if (pz) pz.onclick = () => { BAN.pausa = !BAN.pausa; pz.textContent = BAN.pausa ? "▶ Seguir" : "⏸ Pausar"; pz.setAttribute("aria-label", BAN.pausa ? "Seguir pasando las ofertas" : "Pausar las ofertas"); bannerStart(); };
   const bn = $(".banner"); if (bn) { let x0 = null; bn.ontouchstart = e => (x0 = e.touches[0].clientX); bn.ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { bannerGo(BAN.i + (dx < 0 ? 1 : -1)); bannerStart(); } x0 = null; }; }
 }
 /* carrusel que se desliza con el dedo, con inercia (Embla Carousel + Autoplay, licencia MIT) */
@@ -1440,13 +1474,13 @@ function emblaBanner(E) {
   const bn = $(".banner"); if (!E || !bn || BAN.emb) return;
   clearInterval(BAN.t); bn.ontouchstart = bn.ontouchend = null; bn.classList.add("embla");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, A = window.EmblaCarouselAutoplay;
-  const auto = A && !reduce ? A({ delay: 7000, stopOnInteraction: true, stopOnMouseEnter: true, playOnInit: !BAN.pausa }) : null;
+  const auto = A && !reduce ? A({ delay: 8000, stopOnInteraction: true, stopOnMouseEnter: true, playOnInit: !BAN.pausa }) : null;
   const emb = BAN.emb = E(bn, { loop: true, container: ".btrack", startIndex: BAN.i % $$(".bslide").length }, auto ? [auto] : []);
   const dots = $$("[data-bdot]"), sel = () => { BAN.i = emb.selectedScrollSnap(); dots.forEach((x, k) => x.classList.toggle("on", k === BAN.i)); $$(".bslide").forEach((x, k) => x.setAttribute("aria-hidden", k !== BAN.i)); };
   emb.on("select", sel); sel();
   dots.forEach(b => b.onclick = () => emb.scrollTo(+b.dataset.bdot));
   const pz = $("#bpause");
-  if (pz) { if (!auto) pz.hidden = true; pz.onclick = () => { BAN.pausa = !BAN.pausa; pz.textContent = BAN.pausa ? "▶" : "⏸"; pz.setAttribute("aria-label", BAN.pausa ? "Seguir pasando" : "Pausar"); if (auto) BAN.pausa ? auto.stop() : auto.play(); }; }
+  if (pz) { if (!auto) pz.hidden = true; pz.onclick = () => { BAN.pausa = !BAN.pausa; pz.textContent = BAN.pausa ? "▶ Seguir" : "⏸ Pausar"; pz.setAttribute("aria-label", BAN.pausa ? "Seguir pasando las ofertas" : "Pausar las ofertas"); if (auto) BAN.pausa ? auto.stop() : auto.play(); }; }
 }
 function vOfertas() {
   setTab("ofertas");
@@ -1456,13 +1490,13 @@ function vOfertas() {
     const COMUN = new Set(["almacen", "bebidas", "lacteos", "limpieza", "perfumeria", "bebes_mascotas"]);
     const cierra = (pr, b) => { const off = 1 - pr.pu / b; if (!(off > 0) || off > 0.8) return false; const m = /(\d{1,2})\s*%/.exec(pr.txt || ""); return !m || pr.n > 1 || Math.abs(off * 100 - +m[1]) <= 12; };
     const vistos = new Set();
-    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 0.25 : 0) + (bultoDe(o, c) ? 0.2 : 0) }))))
+    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 1 : 0) + (bultoDe(o, c) ? 0.2 : 0) }))))
       .sort((a, b) => a.k - b.k).filter(x => { const key = `${nrm(x.p.name)}|${x.o.s}`; if (vistos.has(key)) return false; vistos.add(key); return true; });
     vOfertas.tipos = [...new Set(vOfertas.all.map(x => x.t))].sort(); vOfertas.de = D.products;
   }
   const tipos = vOfertas.tipos, list = vOfertas.all.filter(x => (!S.otipo || x.t === S.otipo) && (S.ostore ? x.o.s === S.ostore : mio(x.o.s)));
   $("#view").innerHTML = `<div class="wrap">${banner()}${anuncio("ofertas")}<section class="blk">
-    <div class="toolbar"><div><h1>🏷️ Ofertas vigentes</h1><span class="sub">${list.length.toLocaleString("es-AR")} ofertas · primero las de todos los días, ordenadas por mayor descuento real (las de mayorista por bulto, después)</span></div>${storeSelect("ostore", S.ostore)}</div>
+    <div class="toolbar"><div><h1>🏷️ Ofertas vigentes</h1><span class="sub">${list.length.toLocaleString("es-AR")} ofertas · primero las de productos de todos los días, con el mayor descuento arriba</span></div>${storeSelect("ostore", S.ostore)}</div>
     <div class="chips" style="margin-bottom:8px">${misChip()}</div>
     <div class="chips" style="margin-bottom:18px"><button class="chip${S.otipo ? "" : " on"}" data-ot="">Todas</button>${tipos.map(t => `<button class="chip${S.otipo === t ? " on" : ""}" data-ot="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <div class="grid">${list.slice(((S.opage || 1) - 1) * PAGE, (S.opage || 1) * PAGE).map(({ p, o, c, pr }) => {
@@ -1782,9 +1816,13 @@ function vConviene() {
     vConviene(); scrollTo(0, y);
     const q2 = $("#pq"); if (q2 && val) { q2.value = val; q2.dispatchEvent(new Event("input")); } if (q2 && foco) q2.focus();
   });
+  if (!vConviene.vista) {   // la primera vez en la visita: si no armaste nada acá y tenés carrito, se usa ese
+    vConviene.vista = true;
+    if (!Object.keys(PLAN).length && Object.keys(LISTA).some(id => BY[id])) { PLAN = { ...LISTA }; savePlan(); vConviene.auto = true; }
+  }
   const items = itemsOf(PLAN);
   const day = S.lday;
-  const head = `<div class="toolbar"><div><h1>📊 ¿Dónde conviene mi compra?</h1><span class="sub">Armá la compra acá (no cambia tu carrito) y comparamos todo en un comercio, mezclando dos, por día y por medio de pago.</span><div class="chips" style="margin-top:10px">${misChip()}</div></div></div>`;
+  const head = `<div class="toolbar"><div><h1>📊 ¿Dónde conviene mi compra?</h1><span class="sub">Te decimos en qué comercio te sale más barata toda tu compra. Lo que cambies acá no toca tu carrito.</span>${vConviene.auto && items.length ? `<div class="note ok" style="margin-top:8px">${ic("check")} Usamos los productos de tu carrito. Podés sumar o sacar acá.</div>` : ""}<div class="chips" style="margin-top:10px">${misChip()}</div></div></div>`;
   const editor = `<section class="box"><div class="blk-h"><h2>Productos a comparar <span class="sub" style="font-weight:500">· ${items.length}</span></h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(LISTA).length ? `<button class="btn sec sm" id="fromcart">⬇️ Traer mi carrito</button>` : ""}<button class="btn sec sm" type="button" data-pegar>📋 Pegar una lista</button>${items.length ? `<button class="btn sec sm" id="tocart">🛒 Enviar al carrito</button><button class="btn sec sm" id="pclear">Vaciar</button>` : ""}</div></div>
     <div class="psearch"><input id="pq" type="search" placeholder="Sumá un producto: leche, yerba, aceite…" autocomplete="off" aria-label="Buscar producto para sumar"><div class="pres" id="pres" hidden></div></div>
@@ -1880,7 +1918,7 @@ function bindPlanner() {
   const cl = $(".cvlista"); if (cl) cl.ontoggle = () => { S.cvAbierta = cl.open; };   // recuerda si la dejaste abierta al cambiar cantidades
   const fc = $("#fromcart"); if (fc) fc.onclick = () => { for (const [id, q] of Object.entries(LISTA)) PLAN[id] = Math.max(PLAN[id] || 0, q); savePlan(); toast("Carrito traído"); vConviene(); };
   const tc = $("#tocart"); if (tc) tc.onclick = () => { for (const [id, q] of Object.entries(PLAN)) LISTA[id] = Math.max(LISTA[id] || 0, q); saveLista(); toast("Productos enviados a tu carrito 🛒"); };
-  const pc = $("#pclear"); if (pc) pc.onclick = () => { PLAN = {}; savePlan(); vConviene(); };
+  const pc = $("#pclear"); if (pc) pc.onclick = () => { PLAN = {}; savePlan(); vConviene.auto = false; vConviene(); };
   $$("[data-reemp]").forEach(b => b.onclick = () => { const [a, n] = b.dataset.reemp.split("|"); PLAN[n] = PLAN[a] || 1; delete PLAN[a]; savePlan(); toast("Cambiado: ahora comparamos con el reemplazo"); vConviene(); });
   $$("[data-sacar]").forEach(b => b.onclick = () => { delete PLAN[b.dataset.sacar]; savePlan(); vConviene(); });
   const q = $("#pq"), res = $("#pres");
@@ -2519,7 +2557,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-ticket]")) { e.preventDefault(); scanStop(); if (!$("#bsheet").hidden) masShow(false); conTicket(() => window.modalTicket()); return; }
   const cn = e.target.closest("[data-canal]"); if (cn) { S.canal = cn.dataset.canal; route(); return; }
   if (e.target.closest("[data-canasta]")) { e.preventDefault(); canasta().forEach(({ p }) => (PLAN[p.id] = PLAN[p.id] || 1)); savePlan(); toast("Canasta básica cargada para comparar"); location.hash === "#conviene" ? route() : (location.hash = "conviene"); return; }
-  const pl = e.target.closest("[data-plan]"); if (pl) { const id = pl.dataset.plan; PLAN[id] = (PLAN[id] || 0) + 1; savePlan(); if (pl.hasAttribute("data-replan")) vConviene(); const h = qtyHint(BY[id], PLAN[id]); toast(`Sumado a ¿Dónde conviene mi compra? 📊 (${PLAN[id]})${h ? " · " + h : ""}`, h ? 4500 : 2400); return; }
+  const pl = e.target.closest("[data-plan]"); if (pl) { const id = pl.dataset.plan; PLAN[id] = (PLAN[id] || 0) + 1; savePlan(); if (pl.hasAttribute("data-replan")) vConviene(); const h = qtyHint(BY[id], PLAN[id]); toast(`Sumado a ¿Dónde conviene mi compra? 📊 (${PLAN[id]})${h ? " · " + h : ""}`, h ? 5500 : 4500); return; }
   const so = e.target.closest("[data-sort]"); if (so) { S.sort = so.dataset.sort; S.cat = ""; S.q = ""; }
 });
 document.addEventListener("keydown", e => {
@@ -3259,9 +3297,9 @@ listaCompartida();
     const av = $("#avisodatos"), partes = [];
     // no se dice "la base no publicó": puede que sí publique y no la podamos descargar (ver docs/auditoria/2026-11-22/DIAGNOSTICO_ALERTAS_SEPA.md)
     const onl = D.online_updated && Math.round((new Date(hoyAR) - new Date(D.online_updated)) / 864e5) <= 1;
-    if (atraso >= 2) partes.push(`⚠️ <b>Los precios de sucursales son del ${fechaDM(D.updated)}</b>: hace ${atraso} días que no podemos actualizarlos desde la base oficial, así que pueden haber cambiado.${onl ? " Los precios online sí están al día." : ""}`);
+    if (atraso >= 2) partes.push(`🕒 <b>Los precios de sucursales son del ${fechaDM(D.updated)}</b>: hace ${atraso} días que no podemos actualizarlos desde la base oficial, así que pueden haber cambiado.${onl ? " Los precios online sí están al día." : ""}`);
     if (viejas.length) partes.push(`⚠️ ${viejas.length === 1 ? "La cadena" : "Las cadenas"} <b>${esc(viejas.join(", "))}</b> no ${viejas.length === 1 ? "informa" : "informan"} precios hace más de ${DIAS_VIEJO} días: ${viejas.length === 1 ? "la mostramos" : "las mostramos"} como «desactualizado» y no ${viejas.length === 1 ? "cuenta" : "cuentan"} para «el más barato».`);
-    const corto = atraso >= 2 ? `⚠️ <b>Precios de sucursales del ${fechaDM(D.updated)}</b> (hace ${atraso} días)${onl ? " · los online, al día" : ""}`
+    const corto = atraso >= 2 ? `🕒 <b>Precios de sucursales del ${fechaDM(D.updated)}</b> (hace ${atraso} días)${onl ? " · los online, al día" : ""}`
       : `⚠️ ${viejas.length === 1 ? `<b>${esc(viejas[0])}</b> no informa` : `<b>${viejas.length} cadenas</b> no informan`} precios hace más de ${DIAS_VIEJO} días`;
     if (av && partes.length) avisoArmar(av, partes, corto);
   }
