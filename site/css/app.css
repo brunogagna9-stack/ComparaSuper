@@ -1423,10 +1423,10 @@ h3.misg{font-size:14px;margin:14px 0 6px;color:var(--mut)}
 .refl{display:inline-block;margin-top:6px;font-size:13px;color:var(--mut,#64748b)}
 
 /* ---- jueces (nov 2026): aviso de datos en una línea, dentro de la vista (sin saltos al cargar) ---- */
-#view > .avisodatos{display:flex;align-items:flex-start;gap:6px;padding:6px 8px 6px 14px;text-align:left;font-size:13px;line-height:1.4;border:0;border-bottom:1px solid #f0d58a}
+#view > .avisodatos{display:flex;align-items:flex-start;gap:6px;padding:6px 8px 6px 46px;text-align:center;font-size:13px;line-height:1.4;border:0;border-bottom:1px solid #f0d58a}
 [data-theme=dark] #view > .avisodatos{border-color:#5c4a12}
 .avisodatos details{flex:1;min-width:0}
-.avisodatos summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:2px 0}
+.avisodatos summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;justify-content:center;padding:2px 0}
 .avisodatos summary::-webkit-details-marker{display:none}
 .avisodatos .avmas{text-decoration:underline;font-weight:600;white-space:nowrap}
 .avisodatos details[open] .avmas{display:none}
@@ -1554,8 +1554,8 @@ html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
 .motras>div{margin-bottom:12px}
 
 /* PC: los botones de arriba quedan solo con su ícono (el nombre sigue como texto para lectores de pantalla y en el
-   cartelito al pasar el mouse) y el buscador gana lugar. Al tocar el buscador se agranda, junto con su lista de
-   sugerencias, y los botones se corren hacia la derecha sin cambiar de fila. */
+   cartelito al pasar el mouse). El buscador se agranda SOLO mientras se escribe en él (o su lista está abierta), junto
+   con las sugerencias, y vuelve a su tamaño al salir, al apretar Escape o al buscar. Los botones no cambian de fila. */
 @media (min-width:641px){
   .hin .hbtn .hl{display:inline;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
   .hin .hbtn{width:42px;height:42px;min-width:42px;padding:0;gap:0;justify-content:center;flex:none;border-radius:50%}
@@ -1563,15 +1563,15 @@ html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
   .hin .hbtn .badge{position:absolute;top:-5px;right:-7px;box-shadow:0 0 0 2px var(--hdr)}
   .hin .hbtn .dot{top:5px;right:5px;box-shadow:0 0 0 2px var(--hdr)}
   #themebtn{margin-left:auto}
-  .hsearch{max-width:580px;transition:max-width .25s ease}
-  .hsearch:focus-within{max-width:900px}
+  .hsearch{max-width:460px;transition:max-width .25s ease}
+  .hsearch:has(#q:focus),.hsearch:has(.qsug:not([hidden])){max-width:900px}
   .hsearch input{font-size:16px}
   .logo .lt{display:inline-block;overflow:hidden;max-width:200px;transition:max-width .25s ease,opacity .2s}
 }
 /* pantallas medianas: al buscar, el nombre del logo se pliega (queda el carrito) para darle más lugar al buscador */
 @media (min-width:641px) and (max-width:1180px){
-  .hin:has(.hsearch:focus-within) .logo .lt{max-width:0;opacity:0}
-  .hin:has(.hsearch:focus-within) .logo{gap:0}
+  .hin:has(#q:focus) .logo .lt,.hin:has(.qsug:not([hidden])) .logo .lt{max-width:0;opacity:0}
+  .hin:has(#q:focus) .logo,.hin:has(.qsug:not([hidden])) .logo{gap:0}
 }
 @media (prefers-reduced-motion:reduce){.hsearch,.logo .lt{transition:none}}
 /* los íconos de las sugerencias (reloj, lupa) van al lado del texto, no encima (la regla de la lupa del buscador los tomaba) */

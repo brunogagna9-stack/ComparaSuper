@@ -2611,18 +2611,18 @@ $("#q").addEventListener("keydown", e => {
   const items = $$("#qsug [role=option], #qsug .qs-all"); if ($("#qsug").hidden || !items.length) return;
   const i = items.indexOf(document.activeElement);
   if (e.key === "ArrowDown") { e.preventDefault(); items[0].focus(); }
-  if (e.key === "Escape") qsugShow(false);
+  if (e.key === "Escape") { qsugShow(false); $("#q").blur(); }   // en PC el buscador vuelve a su tamaño
 });
 $("#qsug").addEventListener("keydown", e => {
   const items = $$("#qsug [role=option], #qsug .qs-all"), i = items.indexOf(document.activeElement);
   if (e.key === "ArrowDown") { e.preventDefault(); (items[i + 1] || items[i]).focus(); }
   if (e.key === "ArrowUp") { e.preventDefault(); i > 0 ? items[i - 1].focus() : $("#q").focus(); }
-  if (e.key === "Escape") { qsugShow(false); $("#q").focus(); }
+  if (e.key === "Escape") { qsugShow(false); $("#q").blur(); }
 });
 $("#qsug").addEventListener("click", e => {
   const t = e.target.closest("[data-qs]");
   if (e.target.closest("[data-borrarbusq]")) { e.stopPropagation(); BUSQ = []; LS.set("cs_busq", BUSQ); recientesDraw(); $("#q").focus(); return; }
-  if (t) { guardarBusq(t.dataset.qs); $("#q").value = t.dataset.qs; S.q = t.dataset.qs; S.cat = ""; S.bpage = 1; qsugShow(false); location.hash === "#buscar" ? vBuscar() : (location.hash = "buscar"); return; }
+  if (t) { guardarBusq(t.dataset.qs); $("#q").value = t.dataset.qs; S.q = t.dataset.qs; S.cat = ""; S.bpage = 1; qsugShow(false); $("#q").blur(); location.hash === "#buscar" ? vBuscar() : (location.hash = "buscar"); return; }
   const op = e.target.closest("[data-open]");
   if (op) {   // producto de la lista: pasa a Productos con esa búsqueda y abre el producto
     e.stopPropagation(); qsugShow(false); $("#q").blur();
@@ -2630,7 +2630,7 @@ $("#qsug").addEventListener("click", e => {
     if (location.hash !== "#buscar") { location.hash = "buscar"; setTimeout(() => openProduct(op.dataset.open), 60); } else { vBuscar(); openProduct(op.dataset.open); }
     return;
   }
-  if (e.target.closest("a")) qsugShow(false);
+  if (e.target.closest("a")) { qsugShow(false); $("#q").blur(); }
 });
 document.addEventListener("click", e => { if (!e.target.closest(".hsearch")) qsugShow(false); });
 

@@ -374,6 +374,22 @@ test("en PC, los botones de arriba quedan solo con ícono y el buscador se agran
     expect(new Set(tops).size, `botones en una fila a ${ancho}px`).toBe(1);
     const sobra = await page.evaluate(`(() => { const h = document.querySelector(".hin"); const r = [...h.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().right); return Math.max(...r) - document.documentElement.clientWidth; })()`);
     expect(sobra, `encabezado a ${ancho}px`).toBeLessThanOrEqual(0);
-    await page.keyboard.press("Escape");
+    // al terminar de escribir (Escape) vuelve a su tamaño; los botones siguen en su fila
+    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    expect(Math.abs((await page.locator("#hform").boundingBox()).width - antes), `buscador vuelve a su tamaño a ${ancho}px`).toBeLessThanOrEqual(2);
+    // también al tocar afuera
+    await page.locator("#q").click(); await page.waitForTimeout(400);
+    expect((await page.locator("#hform").boundingBox()).width).toBeGreaterThan(antes + 40);
+    await page.locator(".hrow2").click({ position: { x: 2, y: 2 } }); await page.waitForTimeout(400);
+    expect(Math.abs((await page.locator("#hform").boundingBox()).width - antes)).toBeLessThanOrEqual(2);
   }
+});
+
+test("el aviso amarillo de precios de sucursales queda centrado", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  const av = page.locator("#view > .avisodatos");
+  test.skip(!(await av.count()), "los datos de prueba están al día: no hay aviso");
+  const caja = await av.boundingBox(), a = await av.locator("summary > span").first().boundingBox(), b = await av.locator("summary > span").last().boundingBox();
+  const centro = caja.x + caja.width / 2, centroTxt = (Math.min(a.x, b.x) + Math.max(a.x + a.width, b.x + b.width)) / 2;
+  expect(Math.abs(centro - centroTxt), "texto centrado en el aviso").toBeLessThanOrEqual(12);
 });
