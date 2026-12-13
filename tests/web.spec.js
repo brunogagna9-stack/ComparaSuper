@@ -322,3 +322,25 @@ test("en CABA, los bancos de otras provincias van aparte y plegados en «Mis med
   await otras.locator("summary").click();
   await expect(chubut).toBeVisible();
 });
+
+test.describe("enlaces a las tiendas", () => {
+  test.use({ serviceWorkers: "block" });   // para ver qué archivos se piden
+  test("la ficha baja solo el pedacito de enlaces de su producto, no la lista entera", async ({ page }) => {
+    const L = JSON.parse(require("fs").readFileSync(path.join(__dirname, "../site/data/links.json"), "utf8"));
+    const nn = id => String(id).replace(/^0+/, "").slice(-2).padStart(2, "0");
+    const pedidos = [];
+    page.on("request", r => { if (/\/data\/(links\.json|lk\/)/.test(r.url())) pedidos.push(r.url()); });
+    await page.route("**/data/lk/*.json", route => {
+      const parte = route.request().url().match(/lk\/(\d\d)\.json/)[1];
+      route.fulfill({ contentType: "application/json", body: JSON.stringify(Object.fromEntries(Object.entries(L).filter(([id]) => nn(id) === parte))) });
+    });
+    await page.goto("#inicio"); await listo(page);
+    const id = await page.evaluate(`(() => { const L = ${JSON.stringify(Object.fromEntries(Object.entries(L).slice(0, 400)))};
+      const p = Object.keys(L).map(i => BY[i]).find(p => p && p.offers.some(o => { const m = L[p.id][o.s]; return m && (m.url || (m.lk && ST[o.s].online && ST[o.s].online.vtex)); }));
+      if (p) location.hash = "#p-" + p.id; return p ? p.id : null; })()`);
+    test.skip(!id, "no hay un producto con enlace a la tienda en los datos de prueba");
+    await expect(page.locator("#drawer a.go:not(.sec)").first()).toBeVisible();
+    expect(pedidos.some(u => u.endsWith("links.json"))).toBe(false);
+    expect(pedidos.filter(u => /lk\//.test(u))).toEqual([expect.stringContaining(`lk/${nn(id)}.json`)]);
+  });
+});

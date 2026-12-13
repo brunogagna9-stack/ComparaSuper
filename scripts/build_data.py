@@ -564,7 +564,17 @@ def main():
     # los más comparados primero (archivo chico): la web los usa para buscar mientras baja el resto
     top = sorted(products, key=lambda p: -len(p["offers"]))[:TOP_N]
     (OUT / "products-top.json").write_text(json.dumps(columnas(meta, top), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (OUT / "links.json").write_text(json.dumps(links, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (OUT / "links.json").write_text(json.dumps(links, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")   # entero (versiones viejas de la web)
+    # partido igual que el historial: la ficha o el carrito bajan solo los pedazos de sus productos (~10 KB c/u)
+    lpartes = {}
+    for k, v in links.items():
+        lpartes.setdefault(k.lstrip("0")[-2:].rjust(2, "0"), {})[k] = v
+    ld = OUT / "lk"
+    ld.mkdir(exist_ok=True)
+    for f in ld.glob("*.json"):
+        f.unlink()
+    for nn in (f"{i:02d}" for i in range(100)):
+        (ld / f"{nn}.json").write_text(json.dumps(lpartes.get(nn, {}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     used = {p["id"] for p in products}
     hc = hist_comprimir({"dates": hist["dates"], "series": {k: v for k, v in hist["series"].items() if k in used}})
     (OUT / "history.json").write_text(json.dumps(hc, separators=(",", ":")), encoding="utf-8")   # entero (lo usan versiones viejas de la web)

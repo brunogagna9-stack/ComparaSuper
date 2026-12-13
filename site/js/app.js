@@ -198,12 +198,22 @@ function fallaCarga() {
     $("#reint").onclick = () => route();
   } else toast("No pudimos cargar los productos. Revisá tu conexión.");
 }
-function ensureLinks() {
-  if (!LINKS_P) LINKS_P = loadProducts().then(() => fetch(DIR() + "links.json")).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(L => {
-    for (const [id, m] of Object.entries(L)) { const p = BY[id]; if (!p) continue; for (const o of p.offers) if (m[o.s]) Object.assign(o, m[o.s]); }
-    LINKS_DONE = true;
-  });
+/* enlaces a las tiendas y códigos de carrito: partidos en 100 archivos (data/lk/NN.json, igual que el historial), así
+   la ficha o ¿Dónde conviene? bajan solo los de sus productos (~10 KB) y no links.json entero (~1 MB). Si no están
+   (provincias o datos viejos), se usa links.json completo. */
+const LKP = {};
+function aplicarLinks(L) { for (const [id, m] of Object.entries(L)) { const p = BY[id]; if (!p) continue; for (const o of p.offers) if (m[o.s]) Object.assign(o, m[o.s]); } }
+function todosLinks() {
+  if (!LINKS_P) LINKS_P = loadProducts().then(() => fetch(DIR() + "links.json")).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(L => { aplicarLinks(L); LINKS_DONE = true; });
   return LINKS_P;
+}
+const linksListos = ids => LINKS_DONE || ids.every(id => (LKP[nnDe(id)] || {}).listo);
+function ensureLinks(ids) {
+  if (LINKS_DONE || !ids) return todosLinks();
+  return loadProducts().then(() => Promise.all([...new Set(ids.map(nnDe))].map(nn => {
+    if (!LKP[nn]) { const pr = fetch(`${DIR()}lk/${nn}.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error("sin lk")))).then(L => { aplicarLinks(L); pr.listo = true; }); LKP[nn] = pr; }
+    return LKP[nn];
+  }))).catch(() => todosLinks());
 }
 /* aviso de datos atrasados: una sola línea (con "Ver más") y se puede cerrar hasta que cambie la fecha de los precios.
    Va adentro de la vista (#view) y se agrega en el mismo momento en que se dibuja cada pantalla, así no empuja la
@@ -1765,6 +1775,13 @@ function reemplazos(items, rk) {
 }
 function vConviene() {
   setTab("conviene");
+  const ids = Object.keys(PLAN).filter(id => BY[id]);
+  if (!linksListos(ids)) ensureLinks(ids).then(() => {   // vuelve a dibujar con los botones de carrito online, sin mover la pantalla ni el buscador
+    if (!/^conviene/.test(location.hash.slice(1)) || !linksListos(ids)) return;
+    const q = $("#pq"), foco = q && document.activeElement === q, val = q ? q.value : "", y = scrollY;
+    vConviene(); scrollTo(0, y);
+    const q2 = $("#pq"); if (q2 && val) { q2.value = val; q2.dispatchEvent(new Event("input")); } if (q2 && foco) q2.focus();
+  });
   const items = itemsOf(PLAN);
   const day = S.lday;
   const head = `<div class="toolbar"><div><h1>📊 ¿Dónde conviene mi compra?</h1><span class="sub">Armá la compra acá (no cambia tu carrito) y comparamos todo en un comercio, mezclando dos, por día y por medio de pago.</span><div class="chips" style="margin-top:10px">${misChip()}</div></div></div>`;
@@ -2127,7 +2144,7 @@ async function openProduct(id) {
     else { history.replaceState({ ov: "drawer" }, "", url); ovReg("drawer", closeDrawer); OV.h = url; }
   } else if (location.hash !== url) ovHist(() => setHash(url));
   openProduct.fresh = false;
-  if (!LINKS_DONE) ensureLinks().then(() => { if (!dr.hidden && openProduct.id === id) { const st = dr.scrollTop; openProduct(id); dr.scrollTop = st; } });
+  if (!linksListos([id])) ensureLinks([id]).then(() => { if (!dr.hidden && openProduct.id === id) { const st = dr.scrollTop; openProduct(id); dr.scrollTop = st; } });
 }
 function closeDrawer() {
   $("#drawer").hidden = true; if ($("#modal").hidden) $("#scrim").hidden = true; document.body.style.overflow = "";
@@ -2462,7 +2479,6 @@ function route() {
     $("#view").innerHTML = `<div class="wrap loading"><div class="sk sk-h"></div>${esqueleto(8)}<span class="sr">Cargando productos…</span></div>`;
     loadProducts().then(() => route()).catch(() => {}); return;
   }
-  if (!LINKS_DONE && /^(conviene|carrito)/.test(h)) ensureLinks().then(() => { if (location.hash.slice(1) === h) route(); });   // vuelve a dibujar con los botones de carrito online
   if (h.startsWith("l-")) { importList(h.slice(2)); return; }
   if (h.startsWith("p-")) { if (!$("#view").dataset.v) { closeDrawer.under = "inicio"; vInicio(); $("#view").dataset.v = "inicio"; openProduct.fresh = true; } openProduct(h.slice(2)); return; }
   if (!$("#drawer").hidden) { $("#drawer").hidden = true; $("#scrim").hidden = $("#modal").hidden; document.body.style.overflow = ""; ovForget("drawer"); }
