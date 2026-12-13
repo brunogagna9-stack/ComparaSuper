@@ -1552,3 +1552,25 @@ html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
 .motras summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 0;color:var(--gtx)}
 .motras[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
 .motras>div{margin-bottom:12px}
+
+/* PC: los botones de arriba quedan solo con su ícono (el nombre sigue como texto para lectores de pantalla y en el
+   cartelito al pasar el mouse) y el buscador gana lugar. Al tocar el buscador se agranda, junto con su lista de
+   sugerencias, y los botones se corren hacia la derecha sin cambiar de fila. */
+@media (min-width:641px){
+  .hin .hbtn .hl{display:inline;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+  .hin .hbtn{width:42px;height:42px;min-width:42px;padding:0;gap:0;justify-content:center;flex:none;border-radius:50%}
+  .hin .hbtn .ic,.hin .hbtn .cart-ic{width:21px;height:21px}
+  .hin .hbtn .badge{position:absolute;top:-5px;right:-7px;box-shadow:0 0 0 2px var(--hdr)}
+  .hin .hbtn .dot{top:5px;right:5px;box-shadow:0 0 0 2px var(--hdr)}
+  #themebtn{margin-left:auto}
+  .hsearch{max-width:580px;transition:max-width .25s ease}
+  .hsearch:focus-within{max-width:900px}
+  .hsearch input{font-size:16px}
+  .logo .lt{display:inline-block;overflow:hidden;max-width:200px;transition:max-width .25s ease,opacity .2s}
+}
+/* pantallas medianas: al buscar, el nombre del logo se pliega (queda el carrito) para darle más lugar al buscador */
+@media (min-width:641px) and (max-width:1180px){
+  .hin:has(.hsearch:focus-within) .logo .lt{max-width:0;opacity:0}
+  .hin:has(.hsearch:focus-within) .logo{gap:0}
+}
+@media (prefers-reduced-motion:reduce){.hsearch,.logo .lt{transition:none}}

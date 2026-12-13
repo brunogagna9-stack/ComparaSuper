@@ -344,3 +344,35 @@ test.describe("enlaces a las tiendas", () => {
     expect(pedidos.filter(u => /lk\//.test(u))).toEqual([expect.stringContaining(`lk/${nn(id)}.json`)]);
   });
 });
+
+test("en PC, los botones de arriba quedan solo con ícono y el buscador se agranda al tocarlo, sin cambiar de fila", async ({ page }) => {
+  test.skip(esCelular(page), "en el celular el encabezado es otro");
+  for (const ancho of [1024, 1180, 1280, 1440]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto("#inicio"); await listo(page);
+    const botones = page.locator(".hin .hbtn:visible");
+    const n = await botones.count();
+    expect(n).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < n; i++) {
+      const b = botones.nth(i), caja = await b.boundingBox();
+      expect(caja.width, `botón ${i} a ${ancho}px`).toBeLessThanOrEqual(46);   // solo el ícono
+      expect((await b.getAttribute("aria-label")) || (await b.innerText()) || (await b.getAttribute("title"))).toBeTruthy();   // con nombre accesible
+    }
+    await expect(page.locator("#themebtn")).toHaveAccessibleName(/Modo (oscuro|claro)/);
+    await expect(page.locator(".hin a.cart")).toHaveAccessibleName(/Mi carrito/);
+    await page.evaluate(`document.activeElement && document.activeElement.blur()`); await page.waitForTimeout(400);   // la vuelta anterior lo dejó tocado
+    const antes = (await page.locator("#hform").boundingBox()).width;
+    await page.locator("#q").click(); await page.locator("#q").pressSequentially("leche");
+    await expect(page.locator("#qsug")).toBeVisible();
+    await page.waitForTimeout(400);   // termina de agrandarse
+    const despues = (await page.locator("#hform").boundingBox()).width;
+    expect(despues, `buscador a ${ancho}px`).toBeGreaterThan(antes + 40);
+    expect((await page.locator("#qsug").boundingBox()).width).toBeGreaterThan(antes);   // las sugerencias también
+    // todo en una fila y nada se sale de la pantalla
+    const tops = await page.evaluate(`[...document.querySelectorAll(".hin .hbtn")].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().top))`);
+    expect(new Set(tops).size, `botones en una fila a ${ancho}px`).toBe(1);
+    const sobra = await page.evaluate(`(() => { const h = document.querySelector(".hin"); const r = [...h.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().right); return Math.max(...r) - document.documentElement.clientWidth; })()`);
+    expect(sobra, `encabezado a ${ancho}px`).toBeLessThanOrEqual(0);
+    await page.keyboard.press("Escape");
+  }
+});
