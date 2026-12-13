@@ -115,11 +115,38 @@ def nice_name(raw):
     return n
 
 
+UNI_RE = r"(kgs?|kgm|grs?|grm|g|ml|cc|cm3|lts?|ltr|l)\b"
+
+
+def pack_from_name(name):
+    """(N, Q, unidad) si el nombre dice "N x Q" ("3x90g", "10 x 500 g"); si no, None.
+    No cuenta la viscosidad de un aceite ("5w 40 x 1l"), el factor de protección ("Fps 50 x 40cc"), el número de
+    un fideo ("N14 x500g") ni marcas o años que darían un pack absurdo ("Fernet 1882 x 750cc")."""
+    t = norm(name)
+    for m in re.finditer(r"(?<![\d.,/nx])(\d+)\s*x\s*(\d+(?:[.,]\d+)?)\s*" + UNI_RE, t):
+        antes, n, q = t[:m.start()], int(m.group(1)), float(m.group(2).replace(",", "."))
+        if re.search(r"\d\s*w\s*-?\s*$", antes) or re.search(r"\b(fps?|spf)\s*$", antes):
+            continue
+        if n > 100 and n * base_qty(q, m.group(3))[0] > 20:   # "Fernet 1882 x 750cc" (sí: "Sal 1000 x 0.5 g")
+            continue
+        return n, q, m.group(3)
+    return None
+
+
+def es_bulto(name, pack):
+    """"Yerba 10 x 500g", "Tostadas 18 x 200g": el "N x" es el bulto del mayorista y se vende de a una unidad de Q.
+    Se toma así cuando N va de 6 a 50 y cada unidad pesa 100 g / 100 ml o más (un pack de ese tamaño no se vende
+    como un solo producto). Los packs chicos ("24x10 gr", "3x120g") o que dicen "pack" siguen siendo packs."""
+    return bool(pack) and 6 <= pack[0] <= 50 and base_qty(pack[1], pack[2])[0] >= 0.1 and "pack" not in norm(name)
+
+
 def qty_from_name(name):
-    pack = re.search(r"(\d+)\s*x\s*(\d+(?:[.,]\d+)?)\s*(kgs?|kgm|grs?|grm|g|ml|cc|cm3|lts?|ltr|l)\b", norm(name))
+    pack = pack_from_name(name)
+    if pack and es_bulto(name, pack):
+        return pack[1], pack[2]
     if pack:   # multipack "3x90g" = 270 g
-        return int(pack.group(1)) * float(pack.group(2).replace(",", ".")), pack.group(3)
-    m = re.findall(r"(\d+(?:[.,]\d+)?)\s*(kgs?|kgm|grs?|grm|g|ml|cc|cm3|lts?|ltr|l)\b", norm(name))
+        return pack[0] * pack[1], pack[2]
+    m = re.findall(r"(\d+(?:[.,]\d+)?)\s*" + UNI_RE, norm(name))
     if not m:
         return None
     q, u = m[-1]
@@ -130,7 +157,8 @@ def qty_from_name(name):
 
 
 def size_of(it):
-    """(cantidad, unidad base) confiable: corrige '0.27 gr' (=270 g) y usa el nombre cuando la cadena informa '1 unidad'."""
+    """(cantidad, unidad base) confiable: corrige '0.27 gr' (=270 g) y usa el nombre cuando la cadena informa '1 unidad'.
+    "N x Q" en el nombre: ver es_bulto()."""
     try:
         q = float(it.get("qty") or 0)
     except (TypeError, ValueError):
@@ -144,6 +172,12 @@ def size_of(it):
         if bu == "un" or abs(nb[0] - bq) / max(nb[0], 1e-9) > 0.2:
             return nb
     return bq, bu
+
+
+def sin_bulto_en_nombre(name, n):
+    """Saca el "N x " del nombre cuando el producto es una sola unidad ("Yerba 10 x 500g" → "Yerba 500g"),
+    para que no parezca un pack de 10 al precio de uno."""
+    return re.sub(r"(?<![\w.,/])" + str(n) + r"\s*[xX]\s*(?=\d)", "", name, count=1).strip()
 
 
 def base_qty(qty, unit):
@@ -176,7 +210,7 @@ def clean_promo_txt(txt):
     if re.match(r"promo\s*[a-z]?\s*valida", nt) or nt.startswith("valida desde"):
         return f"Oferta hasta {int(hasta.group(1)):02d}/{int(hasta.group(2)):02d}" if hasta else "Oferta del comercio"
     t = re.sub(r"\s*-?\s*llev(?:ando)?\s*promo.*$", "", t, flags=re.I)
-    t = re.sub(r"\s*cantidad\s*m[ií]nima.*$", "", t, flags=re.I)
+    t = re.sub(r"\s*cantidad\s*m(?:[ií]nima|[aá]xima).*$", "", t, flags=re.I)
     t = re.sub(r"\s*\(?v[aá]lid[ao] desde.*$", "", t, flags=re.I).strip(" -.,#")
     if not t or re.fullmatch(r"paga\s*solo", norm(t).strip()):
         t = "Precio rebajado"
@@ -190,7 +224,9 @@ def clean_promo_txt(txt):
 def promo_min_qty(txt):
     """Cantidad mínima para que aplique la promo, leída de la leyenda (ej. '3x2', 'llevando 2')."""
     t = norm(txt)
-    m = re.search(r"(\d+)\s*x\s*\d+", t) or re.search(r"llevando\s*(\d+)", t)
+    m = (re.search(r"(\d+)\s*x\s*\d+", t) or re.search(r"llevando\s*(\d+)", t) or re.search(r"lleva\s*(\d+)\s*(?:y\s*)?paga", t)
+         or re.search(r"(?:desde|a partir de|minimo|min\.?)\s*(\d+)\s*(?:u\b|un\b|unid|unidades\b|uds?\b)", t)
+         or re.search(r"cantidad\s*minima\s*(\d+)", t))
     if m:
         return int(m.group(1))
     if re.search(r"\b2(da|do|°|º)\b", t):
@@ -386,6 +422,9 @@ def build(snap, hist, stores, min_offers=1):
         marcar_raros(offers)
         offers.sort(key=lambda o: o.get("p") or o.get("po"))
         name = nice_name(first["name"])
+        pk = pack_from_name(name)
+        if es_bulto(name, pk) and abs(base_qty(pk[1], pk[2])[0] - bq) / bq <= 0.2:
+            name = sin_bulto_en_nombre(name, pk[0])
         cat = next((c for c in (classify(i["name"]) for i in its) if c != OTROS[0]), OTROS[0])
         img = pack_img(IMGS.get(ean) or IMGS.get(ean.lstrip("0")))
         products.append({"id": ean, **({"img": img} if img else {}), "name": name, "brand": (first.get("brand") or "").title(), "cat": cat,

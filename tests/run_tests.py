@@ -85,6 +85,26 @@ def test_unidades_y_promos():
     assert bd.promo_min_qty("25% de descuento") == 1
 
 
+def test_packs_y_bultos():
+    q = bd.qty_from_name
+    assert q("Aceite Gulf Max 15w 40 x 1l") == (1.0, "l")             # viscosidad, no pack
+    assert q("Ades Anana Multi10 12x1l") == (1.0, "l")                 # bulto de mayorista: precio por unidad
+    assert q("Grisines Sésamo RIERA 20 X 160g") == (160.0, "g")
+    assert q("Prot Sol Rayito Fp50 X100g") == (100.0, "g")             # factor de protección
+    assert q("Pimienta Jamaica 1854 x50gr")[0] == 50.0                 # marca, no cantidad
+    assert q("Jabon Rexona 3x90g") == (270.0, "g")                     # pack chico: se suma
+    assert q("Sapito 24x10gr") == (240.0, "gr")
+    assert q("Sal Fina Sobre 1000 x 0.5 grm") == (500.0, "grm")
+    assert bd.sin_bulto_en_nombre("Yerba Playadito 10x500g", 10) == "Yerba Playadito 500g"
+    assert bd.sin_bulto_en_nombre("Fernet 1882 x 750cc", 10) == "Fernet 1882 x 750cc"
+
+
+def test_promos_cantidad_minima():
+    assert bd.promo_min_qty("$1049 desde 12 un") == 12
+    assert bd.promo_min_qty("LLeva 4 Paga 3") == 4
+    assert "antidad" not in bd.clean_promo_txt("Paga solo Cantidad maxima 0.00 UN")
+
+
 def test_categorias():
     assert bd.classify("Detergente Magistral limón 500 ml") == "limpieza"
     assert bd.classify("Desodorante Rexona aerosol") == "perfumeria"
