@@ -368,6 +368,7 @@ test("en PC, los botones de arriba quedan solo con ícono y el buscador se agran
     const despues = (await page.locator("#hform").boundingBox()).width;
     expect(despues, `buscador a ${ancho}px`).toBeGreaterThan(antes + 40);
     expect((await page.locator("#qsug").boundingBox()).width).toBeGreaterThan(antes);   // las sugerencias también
+    expect(await page.evaluate(`[...document.querySelectorAll("#qsug svg")].every(s => getComputedStyle(s).position === "static")`), "íconos de sugerencias al lado del texto").toBe(true);
     // todo en una fila y nada se sale de la pantalla
     const tops = await page.evaluate(`[...document.querySelectorAll(".hin .hbtn")].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().top))`);
     expect(new Set(tops).size, `botones en una fila a ${ancho}px`).toBe(1);

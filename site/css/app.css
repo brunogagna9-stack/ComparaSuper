@@ -1574,3 +1574,5 @@ html.letra2 .bnav a,html.letra2 .bnav button{font-size:13.5px}
   .hin:has(.hsearch:focus-within) .logo{gap:0}
 }
 @media (prefers-reduced-motion:reduce){.hsearch,.logo .lt{transition:none}}
+/* los íconos de las sugerencias (reloj, lupa) van al lado del texto, no encima (la regla de la lupa del buscador los tomaba) */
+.hsearch .qsug svg{position:static;transform:none;width:18px;height:18px;flex:none}
