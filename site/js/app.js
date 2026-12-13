@@ -631,7 +631,7 @@ const savePref = () => LS.set(PK("cs_pref"), PREF);
 function addCtl(id) {
   const q = LISTA[id] || 0;
   const nom = BY[id] ? BY[id].name : "este producto";
-  if (!q) return `<button class="add" data-inc="${id}" aria-label="Agregar ${esc(nom)} al carrito">+</button>`;
+  if (!q) return `<button class="add" data-inc="${id}" aria-label="Agregar ${esc(nom)} al carrito">+<span class="addt" aria-hidden="true">Agregar</span></button>`;
   return `<span class="qmini" data-qc="${id}"><button data-dec="${id}" aria-label="Uno menos de ${esc(nom)}">−</button><b aria-live="polite" aria-label="${q} en el carrito">${q}</b><button data-inc="${id}" aria-label="Uno más de ${esc(nom)}">+</button></span>`;
 }
 /* ofertas que dependen de la cantidad (2x1, 2da al 70%, llevando 3…) */
