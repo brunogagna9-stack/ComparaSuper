@@ -66,6 +66,57 @@ def leer_datos():
     return P, tiendas
 
 
+def _clave(p):
+    """Lo que tiene que coincidir para que dos descuentos sean el mismo."""
+    return (tuple(sorted(p.get("stores") or [])), p.get("pct") or 0, p.get("cuotas") or 0, tuple(sorted(p.get("dias") or [])),
+            p.get("tope") or 0, (p.get("periodo_tope") or "") if p.get("tope") else "", p.get("minimo") or 0,
+            tuple(sorted(p.get("requiere") or [])), p.get("canal") or "")
+
+
+def _relacionados(a, b):
+    """Mismo banco o billetera, o un banco que participa del descuento de MODO o Cuenta DNI del otro."""
+    return a["medio"] == b["medio"] or a["medio"] in (b.get("bancos") or []) or b["medio"] in (a.get("bancos") or [])
+
+
+def juntar_repetidos(promos):
+    """Une los descuentos repetidos (el mismo descuento cargado desde dos fuentes, o una vez por MODO y otra por el banco).
+    Queda uno solo, con la fuente oficial primero, y en las páginas de cada banco sigue apareciendo."""
+    grupos = []
+    for p in promos:
+        for g in grupos:
+            if _clave(g[0]) == _clave(p) and any(_relacionados(p, q) for q in g):
+                g.append(p)
+                break
+        else:
+            grupos.append([p])
+    salida = []
+    for g in grupos:
+        if len(g) == 1:
+            salida.append(g[0])
+            continue
+        g = sorted(g, key=lambda p: (p.get("fuente_tipo") != "oficial", -len(p.get("bancos") or []), p["id"]))
+        m = dict(g[0])
+        bancos = list(m.get("bancos") or [])
+        pago = list(m.get("pago") or [])
+        notas, fuentes = [], []
+        for o in g[1:]:
+            for b in [o["medio"]] + list(o.get("bancos") or []):
+                if b != m["medio"] and b not in bancos:
+                    bancos.append(b)
+            pago += [k for k in o.get("pago") or [] if k not in pago]
+            if o.get("nota") and o["nota"] != m.get("nota") and (o["medio"], o["nota"]) not in notas:
+                notas.append((o["medio"], o["nota"]))
+            if o.get("fuente") and o["fuente"] != m.get("fuente") and o["fuente"] not in [f["fuente"] for f in fuentes]:
+                fuentes.append({k: o.get(k) for k in ("fuente", "fuente_tipo", "verificado")})
+            if o.get("reintegro") != m.get("reintegro"):
+                m["reintegro"] = "varía" if (o.get("reintegro") and m.get("reintegro")) else (m.get("reintegro") or o.get("reintegro"))
+            if o.get("hasta") and (not m.get("hasta") or o["hasta"] < m["hasta"]):
+                m["hasta"] = o["hasta"]
+        m.update(bancos=bancos, pago=pago, notas_extra=notas, fuentes_extra=fuentes, juntados=[p["id"] for p in g])
+        salida.append(m)
+    return salida
+
+
 class Armado:
     def __init__(self, P, tiendas, hoy, url):
         self.P, self.tiendas, self.hoy, self.url = P, tiendas, hoy, url
@@ -73,6 +124,7 @@ class Armado:
         self.medios = {m["id"]: m for m in P.get("medios", [])}
         self.promos = [p for p in P.get("promos", []) if not p.get("ejemplo") and (p.get("pct") or p.get("cuotas"))
                        and (p.get("desde") or "") <= self.hoy_iso and (not p.get("hasta") or self.hoy_iso <= p["hasta"])]
+        self.promos = juntar_repetidos(self.promos)
         self.slugs = {}
         usados = set()
         for m in P.get("medios", []):
@@ -139,7 +191,8 @@ class Armado:
         if pago:
             filas.append(("Cómo pagar", pago))
         if p.get("reintegro"):
-            filas.append(("Te lo devuelven", e({"en la caja": "En el momento, en la caja", "reintegro": "Después, como reintegro en tu cuenta o resumen"}.get(p["reintegro"], p["reintegro"]))))
+            filas.append(("Te lo devuelven", e({"en la caja": "En el momento, en la caja", "reintegro": "Después, como reintegro en tu cuenta o resumen",
+                                                         "varía": "Depende de cómo pagues (mirá las notas)"}.get(p["reintegro"], p["reintegro"]))))
         filas.append(("Dónde", e(CANAL.get(p.get("canal"), "—"))))
         bancos = [self.nombre(b) for b in p.get("bancos") or [] if b in self.medios]
         if bancos and not para:
@@ -151,7 +204,14 @@ class Armado:
             fuente = (f'<p class="fte">Fuente: <a href="{e(p["fuente"])}" target="_blank" rel="noopener nofollow">{e(FUENTE.get(p.get("fuente_tipo"), "ver fuente"))}</a>'
                       + (f", revisada el {fecha_dm(p['verificado'])}" if p.get("verificado") else "") + "."
                       + (" Confirmá en la página del banco o del comercio antes de pagar." if p.get("fuente_tipo") != "oficial" else "") + "</p>")
+        for f in p.get("fuentes_extra") or []:
+            if f.get("fuente", "").startswith("https://"):
+                fuente += (f'<p class="fte">También lo informa: <a href="{e(f["fuente"])}" target="_blank" rel="noopener nofollow">{e(FUENTE.get(f.get("fuente_tipo"), "otra fuente"))}</a>'
+                           + (f", revisada el {fecha_dm(f['verificado'])}" if f.get("verificado") else "") + ".</p>")
         nota = f'<p class="nota">{e(p["nota"])}</p>' if p.get("nota") else ""
+        for mid, n in p.get("notas_extra") or []:
+            nota += f'<p class="nota">{e(n) if mid == p["medio"] else e(self.nombre(mid)) + ": " + e(n)}</p>'
+
         quien = "" if para else f"Con {self.link_medio(p['medio'], prefijo)}"
         dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in filas)
         return (f'<article class="promo" data-hasta="{e(p.get("hasta") or "")}"><div class="pt"><span class="pct">{e(self.valor(p))}</span>'
@@ -237,7 +297,7 @@ class Armado:
         semana = []
         for dd in [1, 2, 3, 4, 5, 6, 0]:
             del_d = [p for p in ps if dd in p.get("dias", [])]
-            txt = "; ".join(self.corto(p) for p in sorted(del_d, key=lambda p: (bool(p.get("requiere")), -(p.get("pct") or 0)))) or "—"
+            txt = "; ".join(dict.fromkeys(self.corto(p) for p in sorted(del_d, key=lambda p: (bool(p.get("requiere")), -(p.get("pct") or 0))))) or "—"
             semana.append(f"<tr><th scope=\"row\">{DIAS[dd].capitalize()}</th><td>{e(txt)}</td></tr>")
         mejor = max(ps, key=lambda p: (not p.get("requiere"), p.get("pct") or 0, p.get("cuotas") or 0))
         tiendas = sorted({self.tienda(s) for p in ps for s in p.get("stores", [])})
@@ -247,7 +307,7 @@ class Armado:
                 f"Hasta {self.valor(mejor)}. Días, tope y cómo pagar para que aplique. Actualizado el {fecha_dm(self.hoy_iso)}.")
         hoy_d = dia_semana(self.hoy)
         de_hoy = sorted((p for p in ps if hoy_d in p.get("dias", [])), key=lambda p: (bool(p.get("requiere")), -(p.get("pct") or 0)))
-        hoy_txt = (f"Hoy, {DIAS[hoy_d]}, tiene {len(de_hoy)}: " + "; ".join(self.corto(p) for p in de_hoy) + "."
+        hoy_txt = (f"Hoy, {DIAS[hoy_d]}, tiene {len(de_hoy)}: " + "; ".join(dict.fromkeys(self.corto(p) for p in de_hoy)) + "."
                    if de_hoy else f"Hoy, {DIAS[hoy_d]}, no tiene descuentos en supermercados.")
         tipo = (self.P.get("tipos") or {}).get(m.get("tipo"), "")
         cuerpo = f"""<p class="migas"><a href="./">Descuentos de hoy</a> › {e(tipo)}</p>

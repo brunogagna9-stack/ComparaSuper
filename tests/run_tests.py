@@ -294,6 +294,8 @@ def test_paginas_de_descuentos():
               "fuente": "https://x.ar/a", "fuente_tipo": "oficial", "verificado": "2026-12-01"},
              {"id": "b", "medio": "modo", "stores": ["dia"], "dias": [1, 3], "pct": 20, "tope": None, "canal": "ambos", "pago": ["qr_modo"],
               "desde": "2026-12-01", "hasta": "2026-12-31", "bancos": ["bna"], "fuente": "javascript:x", "fuente_tipo": "prensa"},
+             {"id": "e", "medio": "bna", "stores": ["dia"], "dias": [3, 1], "pct": 20, "tope": None, "canal": "ambos", "pago": ["qr_modo"],   # el mismo que b
+              "nota": "Con tarjeta del Nación", "desde": "2026-12-01", "hasta": "2026-12-31", "fuente": "https://x.ar/e", "fuente_tipo": "prensa"},
              {"id": "c", "medio": "galicia", "stores": ["coto"], "dias": [1], "pct": 30, "desde": "2026-11-01", "hasta": "2026-11-30"},
              {"id": "d", "medio": "bna", "stores": ["coto"], "dias": [1], "pct": 50, "ejemplo": True, "desde": "2026-12-01", "hasta": "2026-12-31"}]}
     a = md.Armado(P, {"coto": "Coto", "dia": "Día"}, __import__("datetime").date(2026, 12, 14), "https://x.ar/")   # lunes
@@ -306,6 +308,11 @@ def test_paginas_de_descuentos():
     p, ok = a.de_medio("bna")
     assert ok and "Descuentos Banco Nación en supermercados: diciembre 2026" in p and "Hasta 25%" in p and "(solo con" not in p and "Tope</dt><dd>$10.000 por mes" in p
     assert p.count("<tr>") == 7 and "pagando con <a href=\"modo.html\">MODO</a>" in p
+    # pedido del 14/12/2026 («Solo juntar repetidos»): el de MODO y el del banco son uno solo, con las dos fuentes
+    assert p.count("20% en Día") == 4 and p.count('class="promo"') == 2   # «hoy», la tabla (lunes y miércoles) y una sola tarjeta
+    assert "También lo informa" in p and "Banco Nación: Con tarjeta del Nación" in p
+    otro = dict(P["promos"][2], id="f", tope=5000)                  # mismo día y %, pero otro tope: no es el mismo
+    assert len(md.juntar_repetidos([P["promos"][1], otro])) == 2
     p, ok = a.de_medio("galicia")                                  # sin descuentos vigentes: noindex, sin canónica
     assert not ok and 'content="noindex, follow"' in p and "canonical" not in p
 
