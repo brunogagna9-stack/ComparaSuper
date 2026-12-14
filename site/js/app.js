@@ -2196,17 +2196,18 @@ function closeDrawer() {
 async function buenPrecio(p, ahora) {
   const h = await hist([p.id]), el = $("#pbueno"); if (!el || openProduct.id !== p.id) return;
   const ser = histSer(h, p.id), n = h.dates.length; if (!ser || n < 3) return;
-  const minDia = i => { let m = null; for (const [s, l] of Object.entries(ser)) if (ST[s] && !FUERA.has(s) && l[i]) m = m == null ? l[i] : Math.min(m, l[i]); return m; };
+  const blt = s => (o => o && bultoDe(o, "tienda"))(p.offers.find(x => x.s === s));   // precio por bulto (mayoristas): no cuenta
+  const minDia = i => { let m = null; for (const [s, l] of Object.entries(ser)) if (ST[s] && !FUERA.has(s) && !blt(s) && l[i]) m = m == null ? l[i] : Math.min(m, l[i]); return m; };
   const serie = h.dates.map((_, i) => minDia(i)).filter(v => v), desde = h.dates[0].split("-").reverse().slice(0, 2).join("/");
   if (serie.length < 3) return;
   const min = Math.min(...serie), ini = serie[0], dias = n === 1 ? "" : `desde el ${desde}`;
   const pct = Math.round((ahora - ini) / ini * 100);
   let t = "", c = "";
   /* ¿oferta real o inflada? Precio habitual = mediana del más barato de cada día de los últimos 30 (sin hoy); hacen
-     falta 14 días. Se compara el de hoy con la misma base (el historial), no con un precio online o en promoción. */
-  const ult = serie.slice(-31, -1), hoy = serie[serie.length - 1];
+     falta 14 días. Sin precios por bulto de mayoristas, para no comparar contra un precio que no es por unidad. */
+  const ult = serie.slice(-31, -1);
   if (ult.length >= 14) {
-    const med = mediana(ult), d = (hoy - med) / med, q = Math.round(Math.abs(d) * 100), hab = `su precio habitual de los últimos ${ult.length} días (${money(med)})`;
+    const med = mediana(ult), d = (ahora - med) / med, q = Math.round(Math.abs(d) * 100), hab = `su precio habitual de los últimos ${ult.length} días (${money(med)})`;
     [t, c] = d <= -.05 ? [`${ic("trending-down")} <b>Buen precio:</b> ${q}% por debajo de ${hab}`, "dn"]
       : d >= .05 ? [`${ic("trending-up")} <b>Más caro que lo habitual:</b> ${q}% por encima de ${hab}`, "up"]
       : [`${ic("minus")} <b>Precio normal:</b> está en ${hab}${Math.max(...serie.slice(-8, -1)) > med * 1.05 ? ". Subió hace poco y volvió: si lo anuncian como oferta, no lo es" : ""}`, ""];
