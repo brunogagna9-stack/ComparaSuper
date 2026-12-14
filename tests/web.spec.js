@@ -428,3 +428,23 @@ test("en la ficha, cada precio dice de qué día es y «¿Precio mal?» manda el
   expect(d.texto).toContain("Motivo: No lo tienen o no se consigue");
   expect(d.texto).toContain("Comentario: En la góndola estaba más caro");
 });
+
+// las secciones que se usan poco están en js/secciones.js y se bajan al abrirlas: tienen que verse igual que antes
+test("las secciones que se bajan al abrirlas se ven y la guía rápida arranca", async ({ page }) => {
+  const errores = []; page.on("pageerror", e => errores.push(String(e)));
+  await page.route("**/js/secciones.js", async r => { await new Promise(ok => setTimeout(ok, 800)); await r.continue(); });
+  await page.goto("#inicio"); await listo(page);
+  expect(await page.evaluate("Object.keys(SEC).length")).toBe(0);   // al entrar no se bajan
+  // si te vas antes de que termine de bajar, la sección que dejaste no tapa la nueva
+  await page.evaluate(() => { location.hash = "como"; });
+  await page.evaluate(() => { location.hash = "pagos"; });
+  await page.waitForTimeout(1500);
+  await expect(page.locator("#view h1")).not.toContainText(/Cómo funciona/);
+  for (const [hash, titulo] of [["como", /Cómo funciona/], ["sugerencias", /Dejanos tu sugerencia/], ["comparar", /Comparar productos/], ["cuenta", /Mi cuenta/], ["nosotros", /Conocenos/]]) {
+    await page.evaluate(h => { location.hash = h; }, hash);
+    await expect(page.locator("#view h1")).toContainText(titulo);
+  }
+  await page.evaluate("startTour()");
+  await expect(page.locator(".driver-popover, #tour .tbub").first()).toBeVisible();
+  expect(errores).toEqual([]);
+});

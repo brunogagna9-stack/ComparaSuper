@@ -7,7 +7,7 @@
 importScripts("js/vendor/workbox/workbox-sw.js");
 workbox.setConfig({ modulePathPrefix: "js/vendor/workbox/", debug: false });
 
-const VERSION = "cs-v14";
+const VERSION = "cs-v15";
 const { registerRoute, setCatchHandler } = workbox.routing;
 const { NetworkFirst, CacheFirst, StaleWhileRevalidate } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
@@ -15,8 +15,9 @@ const { CacheableResponsePlugin } = workbox.cacheableResponse;
 
 const APP = `${VERSION}-app`, DATOS = `${VERSION}-datos`;
 // lo básico para que la web abra sin señal; las herramientas que se bajan al usarlas (asistente, tickets, elegir
-// provincia, lector de tickets) se guardan la primera vez que se usan, no antes
-const BASE = ["./", "index.html", "css/app.css", "js/app.js", "js/datos.js", "js/provincias.js", "js/cuenta.js", "js/buscador.js", "js/motor.js", "fonts/plus-jakarta-sans-latin-wght-normal.woff2", "js/vendor/idb-keyval.js", "config.json", "manifest.webmanifest", "img/icon-192.png"];
+// provincia, lector de tickets) se guardan la primera vez que se usan, no antes. js/secciones.js (mapa, escáner, modo
+// «En el súper»…) no se baja al entrar, pero se guarda acá para que funcione en el súper aunque no haya señal
+const BASE = ["./", "index.html", "css/app.css", "js/app.js", "js/datos.js", "js/provincias.js", "js/cuenta.js", "js/buscador.js", "js/motor.js", "js/secciones.js", "fonts/plus-jakarta-sans-latin-wght-normal.woff2", "js/vendor/idb-keyval.js", "config.json", "manifest.webmanifest", "img/icon-192.png"];
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(BASE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => {

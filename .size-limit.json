@@ -49,6 +49,12 @@
   "gzip": true
  },
  {
+  "name": "Secciones que se usan poco (secciones.js: mapa, Conocenos, sugerencias, Mi cuenta, escáner, guía, modo En el súper, comparar; se baja al abrir alguna)",
+  "path": "site/js/secciones.js",
+  "limit": "24 kB",
+  "gzip": true
+ },
+ {
   "name": "Lo que se baja al entrar (página, código, estilos, provincias, cuentas y tipografía)",
   "path": [
    "site/index.html",
