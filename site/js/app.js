@@ -2103,7 +2103,7 @@ async function openProduct(id) {
   const chanLine = (o, c) => {
     const v = base(o, c); if (!v) return "";
     const pr = promoOf(o, c), pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]);
-    return `<div class="sline"><span class="k">${c === "online" ? "🛒 Online " + tip("online") : "🏬 En el local " + tip("local")}</span> <b>${money(v)}</b>${viejo(o, c) ? ` <span class="tag sm warn" title="Esta cadena no informa precios a la base oficial desde el ${fechaDM(ST[o.s].fecha)}: no lo contamos como el más barato">⚠️ Desactualizado · del ${fechaDM(ST[o.s].fecha)}</span>` : ""}${bultoDe(o, c) ? ` <span class="tag sm">📦 c/u llevando el bulto de ${o.bulto}</span>` : ""}${c === "online" ? ` <span class="sub">+ envío${(ST[o.s].online || {}).envio ? " " + money(ST[o.s].online.envio) : ""}</span>` : ""}
+    return `<div class="sline"><span class="k">${c === "online" ? "🛒 Online " + tip("online") : "🏬 En el local " + tip("local")}</span> <b>${money(v)}</b>${(f => f && !viejo(o, c) ? ` <span class="sub">del ${fechaDM(f)}</span>` : "")(c === "online" ? D.online_updated : ST[o.s].fecha || D.updated)}${viejo(o, c) ? ` <span class="tag sm warn" title="Esta cadena no informa precios a la base oficial desde el ${fechaDM(ST[o.s].fecha)}: no lo contamos como el más barato">⚠️ Desactualizado · del ${fechaDM(ST[o.s].fecha)}</span>` : ""}${bultoDe(o, c) ? ` <span class="tag sm">📦 c/u llevando el bulto de ${o.bulto}</span>` : ""}${c === "online" ? ` <span class="sub">+ envío${(ST[o.s].online || {}).envio ? " " + money(ST[o.s].online.envio) : ""}</span>` : ""}
       ${pr ? `<span class="tag sm">🏷️ ${esc(pr.txt)}: ${money(pr.pu)} c/u${pr.n > 1 ? ` llevando ${pr.n}` : ""}</span>` : ""}
       ${pay.promo ? `<span class="tag g sm">💳 Hoy ${money(price1(o, c) - pay.disc)} con ${esc(medioName(pay.promo))}</span> ${acumBadge(pay.promo, true)}` : ""}${c === "online" ? envLinea(o.s) : ""}</div>`;
   };
@@ -2111,7 +2111,7 @@ async function openProduct(id) {
     const mine = PREF[id] === o.s && q;
     return `<div class="srow${mine ? " mine" : ""}"><div class="sh">${storeChip(o.s)}${FAV.has(o.s) ? '<span class="tag y sm">⭐ tu súper</span>' : ""}${CERCA && CERCA[o.s] ? `<span class="sub">📍 a ${kmTxt(CERCA[o.s].d)}</span>` : ""}${o.anom ? '<span class="tag r sm">⚠️ precio inusual</span>' : ""}</div>
       <div class="sp">${chanLine(o, "tienda")}${chanLine(o, "online")}</div>
-      <div class="sa">${link(o)}${o.p ? `<a class="go sec" data-mapa="${o.s}" href="${esc(mapaUrl(o.s))}" target="_blank" rel="noopener" title="Ver en Google Maps la sucursal más cercana y cómo llegar">${ic("navigation")} Cómo llegar</a>` : ""}<button class="btn sm${mine ? " sec" : ""}" data-inc="${id}" data-sid="${o.s}">${mine ? `✓ Elegido · sumar otro` : `🛒 Agregar desde ${esc(ST[o.s].name)}`}</button></div></div>`;
+      <div class="sa">${link(o)}<button class="linkbtn" type="button" data-aviso="${o.s}">¿Precio mal?</button>${o.p ? `<a class="go sec" data-mapa="${o.s}" href="${esc(mapaUrl(o.s))}" target="_blank" rel="noopener" title="Ver en Google Maps la sucursal más cercana y cómo llegar">${ic("navigation")} Cómo llegar</a>` : ""}<button class="btn sm${mine ? " sec" : ""}" data-inc="${id}" data-sid="${o.s}">${mine ? `✓ Elegido · sumar otro` : `🛒 Agregar desde ${esc(ST[o.s].name)}`}</button></div></div>`;
   };
   dr.innerHTML = `<div class="dh"><button type="button" class="zoomb" ${p.img ? `data-zoom="${p.id}" aria-label="Ver la foto más grande"` : "disabled aria-hidden=\"true\""}>${prodImg(p, "ph")}</button><div><h2 id="dtitle">${esc(p.name)}</h2>
       <div class="sub">${esc(p.brand)} · en ${p.offers.length} ${p.offers.length === 1 ? "comercio" : "comercios"}</div></div>
@@ -2152,6 +2152,8 @@ async function openProduct(id) {
     if (openProduct.fin) { openProduct.fin(); openProduct.fin = null; }
     if (openProduct.menu) openProduct.fin = flotar($("#pmasb"), $("#pmenu"), "bottom-end"); };
   buenPrecio(p, b.v);
+  /* «¿Precio mal?»: el formulario está en js/aviso.js y se baja solo al tocarlo */
+  $$("[data-aviso]", dr).forEach(x => x.onclick = () => lib("js/aviso.js").then(() => window.avisoPrecio(p, x.dataset.aviso, x), () => toast("No se pudo cargar. Revisá tu conexión y probá de nuevo.")));
   $("#phist").ontoggle = () => { openProduct.hist = $("#phist").open; if (openProduct.hist) chartU(p, openProduct.dias ?? 30); };
   $("#pnutri").ontoggle = () => { openProduct.nutri = $("#pnutri").open; };
   nutriFicha(id);
@@ -2200,8 +2202,17 @@ async function buenPrecio(p, ahora) {
   const min = Math.min(...serie), ini = serie[0], dias = n === 1 ? "" : `desde el ${desde}`;
   const pct = Math.round((ahora - ini) / ini * 100);
   let t = "", c = "";
-  if (ahora <= min && ahora < Math.max(...serie)) { t = `${ic("trending-down")} Es el precio más bajo ${dias}`; c = "dn"; }
-  else if (pct <= -3) { t = `${ic("trending-down")} Bajó ${Math.abs(pct)}% ${dias}`; c = "dn"; }
+  /* ¿oferta real o inflada? Precio habitual = mediana del más barato de cada día de los últimos 30 (sin hoy); hacen
+     falta 14 días. Se compara el de hoy con la misma base (el historial), no con un precio online o en promoción. */
+  const ult = serie.slice(-31, -1), hoy = serie[serie.length - 1];
+  if (ult.length >= 14) {
+    const med = mediana(ult), d = (hoy - med) / med, q = Math.round(Math.abs(d) * 100), hab = `su precio habitual de los últimos ${ult.length} días (${money(med)})`;
+    [t, c] = d <= -.05 ? [`${ic("trending-down")} <b>Buen precio:</b> ${q}% por debajo de ${hab}`, "dn"]
+      : d >= .05 ? [`${ic("trending-up")} <b>Más caro que lo habitual:</b> ${q}% por encima de ${hab}`, "up"]
+      : [`${ic("minus")} <b>Precio normal:</b> está en ${hab}${Math.max(...serie.slice(-8, -1)) > med * 1.05 ? ". Subió hace poco y volvió: si lo anuncian como oferta, no lo es" : ""}`, ""];
+  }
+  else if (ahora <= min && ahora < Math.max(...serie)) { t = `${ic("trending-down")} Es el precio más bajo ${dias}`; c = "dn"; }
+  else if (pct <= -3) { t = `${ic("trending-down")} Bajó ${Math.abs(pct)}% ${dias} (falta historial para saber si es una oferta real)`; c = "dn"; }
   else if (pct >= 3) { t = `${ic("trending-up")} Subió ${pct}% ${dias}` + (min < ahora ? ` · llegó a estar a ${money(min)}` : ""); c = "up"; }
   else { t = `${ic("minus")} Precio estable ${dias}`; c = ""; }
   el.innerHTML = `<span class="chg ${c}">${t}</span>`;

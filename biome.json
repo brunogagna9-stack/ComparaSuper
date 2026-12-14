@@ -236,6 +236,26 @@
           "$$"
         ]
       }
+    },
+    {
+      "includes": [
+        "site/js/aviso.js"
+      ],
+      "javascript": {
+        "globals": [
+          "$",
+          "API",
+          "CFG",
+          "ST",
+          "apiPost",
+          "base",
+          "closeModal",
+          "esc",
+          "money",
+          "openModal",
+          "toast"
+        ]
+      }
     }
   ]
 }

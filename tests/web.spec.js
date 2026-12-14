@@ -402,3 +402,29 @@ test("el inicio muestra categorías y productos (ofertas y lo más buscado) cuan
   await page.locator(".icat").first().click();
   await expect(page).toHaveURL(/#c-/);
 });
+
+test("en la ficha, cada precio dice de qué día es y «¿Precio mal?» manda el aviso a la planilla sin publicarlo", async ({ page }) => {
+  const avisos = [];
+  await page.route(/script\.google\.com/, r => { if (r.request().method() === "POST") avisos.push(r.request().postData() || ""); r.fulfill({ status: 200, body: "{}" }); });
+  await page.goto("#inicio"); await listo(page);
+  const id = await page.evaluate(`(() => { const p = D.products.find(x => x.offers.length >= 2); location.hash = "#p-" + p.id; return p.id; })()`);
+  const fila = page.locator("#drawer .srow").first();
+  await expect(fila).toBeVisible();
+  await expect(fila.locator(".sline").first()).toContainText(/del \d{2}\/\d{2}|Desactualizado/);
+  await fila.locator("[data-aviso]").click();
+  await expect(page.locator("#modal")).toBeVisible();
+  await expect(page.locator("#modal")).toContainText("¿Qué pasa?");
+  await page.locator("#modal input[name=avm]").nth(1).check();
+  await page.locator("#avc").fill("En la góndola estaba más caro");
+  await page.locator("#avok").click();
+  await expect(page.locator("#modal")).toBeHidden();
+  await expect(fila.locator("[data-aviso]")).toHaveText("✓ Aviso enviado");
+  expect(avisos).toHaveLength(1);
+  const d = JSON.parse(avisos[0]);
+  expect(d.tipo).toBe("sugerencia");
+  expect(d.nombre).toBe("Aviso de precio");
+  expect(d.texto).toContain("[Precio mal · SuperBarato]");
+  expect(d.texto).toContain(id);
+  expect(d.texto).toContain("Motivo: No lo tienen o no se consigue");
+  expect(d.texto).toContain("Comentario: En la góndola estaba más caro");
+});
