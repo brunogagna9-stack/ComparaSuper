@@ -36,6 +36,9 @@ jobs:
             git worktree add ../datos FETCH_HEAD && cp -r ../datos/site/data/. site/data/
             echo "Precios: $(python3 -c 'import json;print(json.load(open("site/data/meta.json"))["updated"])')"
           else echo "AVISO: no hay rama de datos, se usan los precios guardados en main"; fi
+      # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
+      - name: Separar electro y hogar
+        run: python3 scripts/electro.py site/data
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -69,6 +72,9 @@ jobs:
       - name: Precios del día
         run: |
           if git fetch --depth=1 origin datos 2>/dev/null; then git worktree add ../datos FETCH_HEAD && cp -r ../datos/site/data/. site/data/; fi
+      # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
+      - name: Separar electro y hogar
+        run: python3 scripts/electro.py site/data
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -140,6 +146,9 @@ jobs:
             echo "AVISO: no se encontraron los datos de las provincias (rama beta-datos)"
           fi
           rm -rf _datos_prov
+      # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
+      - name: Separar electro y hogar
+        run: python3 scripts/electro.py site/data
       # Código y estilos más livianos para la web publicada (esbuild y Lightning CSS, de código abierto).
       # En el repositorio quedan legibles; si algo falla, se publica sin achicar.
       - uses: actions/setup-node@v7

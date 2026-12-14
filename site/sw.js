@@ -7,7 +7,7 @@
 importScripts("js/vendor/workbox/workbox-sw.js");
 workbox.setConfig({ modulePathPrefix: "js/vendor/workbox/", debug: false });
 
-const VERSION = "cs-v15";
+const VERSION = "cs-v16";
 const { registerRoute, setCatchHandler } = workbox.routing;
 const { NetworkFirst, CacheFirst, StaleWhileRevalidate } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;

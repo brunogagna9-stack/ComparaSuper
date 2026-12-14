@@ -522,6 +522,9 @@ function storeChip(sid, c = null) {
 /* búsqueda en la tienda: cada cadena carga el producto con otro nombre ("Deo REXONA v8 250ml" en una es
    "Antitranspirante masculino Rexona V8 250 ml" en otra), así que se busca por marca + 1 o 2 palabras clave */
 const PAL_GEN = new Set("de del la las el los con sin para y en x por deo desod ant antitransp alim bot bli fl cep dent shamp acond pack un uni ud unid unidades u ml cc gr grs g kg l lt lts cm mm cm3 c".split(" "));
+/* Electro y hogar: apartado aparte del súper (rubros «e-…»). Pedido de 14/12/2026: que no le quite lugar a lo del súper. */
+const esE = p => (p.cat || "").startsWith("e-"), catsE = () => D.cats.filter(c => c.id.startsWith("e-")), catsS = () => D.cats.filter(c => !c.id.startsWith("e-"));
+const ENOTA = "Por ahora comparamos los precios de los supermercados. En casas de electrodomésticos puede haber mejores precios, y muchos descuentos bancarios del súper no valen para electro: revisá las condiciones.";
 const MARCA_NO = new Set(["generico", "sin marca", "s/d", "sd", "varios", "otros", ""]);
 function claveBusqueda(p) {
   const n = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -710,7 +713,7 @@ function card(p) {
       ${addCtl(p.id)}</div>
   </article>`;
 }
-function setTab(v) { $$(".tabs a, .bnav a").forEach(a => a.classList.toggle("on", a.dataset.v === v)); const tm = $("#tmenu"); if (tm) tm.classList.toggle("on", ["comparar", "mapa", "super", "sugerencias", "como"].includes(v)); const bm = $("#bmore"); if (bm) bm.classList.toggle("on", ["pagos", "buscar", "carrito", "como", "sugerencias", "legal", "nosotros"].includes(v)); }
+function setTab(v) { $$(".tabs a, .bnav a").forEach(a => a.classList.toggle("on", a.dataset.v === v)); const tm = $("#tmenu"); if (tm) tm.classList.toggle("on", ["comparar", "mapa", "super", "sugerencias", "como", "electro"].includes(v)); const bm = $("#bmore"); if (bm) bm.classList.toggle("on", ["electro", "pagos", "buscar", "carrito", "como", "sugerencias", "legal", "nosotros"].includes(v)); }
 const storeSelect = (id, val, label = "Todos los comercios") => `<select class="sel" id="${id}" aria-label="Comercio"><option value="">${label}</option>${grupos().map(([n, ss]) => `<optgroup label="${n}">${ss.map(s => `<option value="${s.id}" ${val === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
 const canalChips = () => `<div class="chips" role="group" aria-label="Dónde comprar">${[["ambos", "🏬🛒 Local y online"], ["tienda", "🏬 Solo en el local"], ["online", "🛒 Solo online / apps"]].map(([v, t]) => `<button class="chip${S.canal === v ? " on" : ""}" data-canal="${v}">${t}</button>`).join("")}</div>`;
 
@@ -872,7 +875,7 @@ function vInicio() {
         <div class="pbtns"><button class="linkbtn agl" data-agendar="${pr.id}">${ic("calendar")} Agendar</button> ${basesBtns(pr, true)}</div></div>`;
   const tile = st => { const src = (CFG.logos || {})[st.id]; return `<a class="stile" href="#buscar" data-tienda="${st.id}" title="Ver productos de ${esc(st.name)}">${src ? `<img src="${esc(src)}" alt="${esc(st.name)}" loading="lazy">` : `<span class="stn" style="color:${esc(st.color || "var(--ink)")}">${esc(st.name)}</span>`}</a>`; };
   const nTodos = P.promos.filter(pr => pr.dias.includes(day) && promoCerca(pr)).length, diaTxt = day === HOY ? "hoy" : `el ${DIAS[day].toLowerCase()}`;
-  const cats = D.cats.filter(c => c.id !== "otros");
+  const cats = catsS().filter(c => c.id !== "otros"), ecats = catsE();
   $("#view").innerHTML = `
   <section class="hero2"><div class="wrap">
     <h1>Encontrá los mejores precios <span class="l2">en un solo lugar</span></h1>
@@ -902,6 +905,7 @@ function vInicio() {
       <div class="today">${promos.map(pcard).join("") || `<div class="empty">No hay descuentos cargados para el ${DIAS[day].toLowerCase()}.</div>`}</div>
     </section>
     <section class="blk" id="ifil-canasta"><div class="blk-h"><h2>Lo más buscado</h2><a href="#conviene">Comparar mi compra →</a></div><div class="ifila"></div></section>
+    ${ecats.length ? `<a class="eband" id="eband" href="#electro"><span class="ee" aria-hidden="true">${ecats.slice(0, 3).map(c => c.emoji).join("")}</span><span class="et"><b>Electro y hogar</b><small>Teles, heladeras, lavarropas, aires y pequeños electro de los súper que comparamos</small></span><span class="btn sm">Ver electro y hogar →</span></a>` : ""}
 
     ${anuncio("inicio")}
     <section class="blk"><div class="blk-h"><h2>Los comercios que comparamos</h2></div>
@@ -1098,7 +1102,7 @@ function results() {
     S.qaprox = res.aprox || []; S.qtam = res.tam || null;
   }
   const list = D.products.filter(p => {
-    if (S.cat && p.cat !== S.cat) return false;
+    if (S.cat === "electro" ? !esE(p) : S.cat ? p.cat !== S.cat : !ids && esE(p)) return false;   // sin buscar nada, «Todos» es solo súper
     if (ids && !ids.has(p.id)) return false;
     const sf = stFilter(); if (sf && !p.offers.some(o => sf.has(o.s))) return false;
     if (S.onlyPromo && !hasPromo(p)) return false;
@@ -1144,7 +1148,7 @@ function lrow(p) {
 }
 function vBuscar() {
   setTab("buscar");
-  const cat = D.cats.find(c => c.id === S.cat);
+  const enE = S.cat === "electro" || S.cat.startsWith("e-"), cat = enE && !S.cat.startsWith("e-") ? { emoji: "📺", name: "Electro y hogar" } : D.cats.find(c => c.id === S.cat);
   const title = S.q ? `Resultados para «${esc(S.q)}»` : cat ? `${cat.emoji} ${esc(cat.name)}` : "Todos los productos";
   $("#view").innerHTML = `<div class="wrap layout">
     <div class="fback${S.fopen ? " open" : ""}" id="fback"></div>
@@ -1153,8 +1157,9 @@ function vBuscar() {
       <label class="fpromo"><input type="checkbox" id="fpromo" ${S.onlyPromo ? "checked" : ""}> 🏷️ Solo con oferta</label>
       ${UBIC ? `<label class="fcerca"><input type="checkbox" id="fcerca" ${S.cerca ? "checked" : ""}> 📍 Solo comercios cerca de ${esc(UBIC.label)} (${Object.keys(CERCA || {}).length})</label>` : `<button class="linkbtn fcerca0" type="button" data-ubic>📍 Marcar mi ubicación para ver comercios cercanos</button>`}
       <h4>Categoría</h4>
-      <label><input type="radio" name="cat" value="" ${S.cat ? "" : "checked"}> Todas</label>
-      ${D.cats.filter(c => D.products.some(p => p.cat === c.id)).map(c => `<label><input type="radio" name="cat" value="${c.id}" ${S.cat === c.id ? "checked" : ""}> ${c.emoji} ${esc(c.name)}</label>`).join("")}
+      <label><input type="radio" name="cat" value="${enE ? "electro" : ""}" ${S.cat && S.cat !== "electro" ? "" : "checked"}> ${enE ? "Todo electro y hogar" : "Todas"}</label>
+      ${(enE ? catsE() : catsS()).filter(c => D.products.some(p => p.cat === c.id)).map(c => `<label><input type="radio" name="cat" value="${c.id}" ${S.cat === c.id ? "checked" : ""}> ${c.emoji} ${esc(c.name)}</label>`).join("")}
+      ${enE ? `<a class="fel" href="#c-">← Volver a los productos del súper</a>` : catsE().length ? `<a class="fel" href="#electro">📺 Electro y hogar →</a>` : ""}
       <h4>Dónde comprar</h4>
       ${[["ambos", "Local y online"], ["tienda", "Solo en el local"], ["online", "Solo online / apps"]].map(([v, t]) => `<label><input type="radio" name="can" value="${v}" ${S.canal === v ? "checked" : ""}> ${t}</label>`).join("")}
       ${grupos().map(([n, ss], i) => `<h4>${n}${i === 0 ? ' <button class="linkbtn" id="stall" hidden>ver todos</button>' : ""}</h4>
@@ -1238,7 +1243,7 @@ function destacadas() {   // las 8 primeras, de «mis comercios» si están acti
 function destacadasTodas() {
   if (destacadasTodas.de === D.products) return destacadasTodas.xs;   // mismos datos: mismo resultado
   const vistos = new Set();   // un producto una sola vez (antes se buscaba repetido en toda la lista: muy lento)
-  destacadasTodas.xs = D.products.filter(p => p.img && p.offers.length >= 2).flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]]
+  destacadasTodas.xs = D.products.filter(p => p.img && p.offers.length >= 2 && !esE(p)).flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]]
     .filter(([c, pr]) => pr && base(o, c)).map(([c, pr]) => ({ p, o, c, pr, off: 1 - pr.pu / base(o, c) }))))
     .filter(x => x.off >= 0.15 && x.off <= 0.7).sort((a, b) => b.p.offers.length - a.p.offers.length || b.off - a.off)
     .filter(x => !vistos.has(x.p.id) && vistos.add(x.p.id));
@@ -1286,6 +1291,21 @@ function emblaBanner(E) {
   const pz = $("#bpause");
   if (pz) { if (!auto) pz.hidden = true; pz.onclick = () => { BAN.pausa = !BAN.pausa; pz.textContent = BAN.pausa ? "▶ Seguir" : "⏸ Pausar"; pz.setAttribute("aria-label", BAN.pausa ? "Seguir pasando las ofertas" : "Pausar las ofertas"); if (auto) BAN.pausa ? auto.stop() : auto.play(); }; }
 }
+/* ---------- ELECTRO Y HOGAR: apartado propio, separado del súper ---------- */
+function vElectro() {
+  setTab("electro");
+  const es = D.products.filter(esE), rub = catsE().map(c => [c, es.filter(p => p.cat === c.id).length]).filter(x => x[1]);
+  const gap = p => { const vs = p.offers.filter(o => !o.anom).flatMap(o => allChans(o).filter(c => !bultoDe(o, c)).map(c => price1(o, c))).filter(v => v > 0); return vs.length < 2 ? 0 : Math.max(...vs) - Math.min(...vs); };
+  const top = es.filter(p => p.img && p.offers.length >= 2).map(p => [p, gap(p)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+  $("#view").innerHTML = `<section class="ehero"><div class="wrap"><a href="#inicio">← Volver al súper</a><h1>📺 Electro y hogar</h1>
+    <p>Teles, heladeras, lavarropas, aires y pequeños electro, en los súper que comparamos.</p></div></section>
+  <div class="wrap">
+    <div class="note">ℹ️ ${ENOTA}</div>
+    <section class="blk"><div class="blk-h"><h2>Elegí un rubro</h2><a href="#c-electro">Ver los ${es.length.toLocaleString("es-AR")} productos →</a></div>
+      <nav class="icats" aria-label="Rubros de electro y hogar">${rub.map(([c, n]) => `<a class="icat" href="#c-${c.id}"><span class="e" aria-hidden="true">${c.emoji}</span><span>${esc(c.name)}</span><small class="sub">${n} productos</small></a>`).join("")}</nav></section>
+    ${top.length ? `<section class="blk"><div class="blk-h"><h2>Donde más cambia el precio</h2></div><p class="sub isub">La mayor diferencia entre el comercio más caro y el más barato. Vale la pena comparar antes de comprar.</p><div class="grid ifgrid">${top.map(card).join("")}</div></section>` : ""}
+  </div>`;
+}
 function vOfertas() {
   setTab("ofertas");
   if (vOfertas.de !== D.products) {   // se arma una vez por cada carga de datos (tipo y orden calculados de antemano)
@@ -1294,7 +1314,7 @@ function vOfertas() {
     const COMUN = new Set(["almacen", "bebidas", "lacteos", "limpieza", "perfumeria", "bebes_mascotas"]);
     const cierra = (pr, b) => { const off = 1 - pr.pu / b; if (!(off > 0) || off > 0.8) return false; const m = /(\d{1,2})\s*%/.exec(pr.txt || ""); return !m || pr.n > 1 || Math.abs(off * 100 - +m[1]) <= 12; };
     const vistos = new Set();
-    vOfertas.all = D.products.flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 1 : 0) + (bultoDe(o, c) ? 0.2 : 0) }))))
+    vOfertas.all = D.products.filter(p => !esE(p)).flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]].filter(x => x[1] && !o.anom && cierra(x[1], base(o, x[0]))).map(([c, pr]) => ({ p, o, c, pr, t: tipo(pr.txt), k: pr.pu / base(o, c) - (COMUN.has(p.cat) ? 1 : 0) + (bultoDe(o, c) ? 0.2 : 0) }))))
       .sort((a, b) => a.k - b.k).filter(x => { const key = `${nrm(x.p.name)}|${x.o.s}`; if (vistos.has(key)) return false; vistos.add(key); return true; });
     vOfertas.tipos = [...new Set(vOfertas.all.map(x => x.t))].sort(); vOfertas.de = D.products;
   }
@@ -1849,6 +1869,7 @@ async function openProduct(id) {
           <button type="button" id="pshare">${ic("share-2")} Compartir</button></div></div></div>
         <div class="pbueno" id="pbueno"></div>
       </div>
+      ${esE(p) ? `<div class="note">📺 Son precios de supermercados. En casas de electrodomésticos puede estar más barato, y muchos descuentos bancarios del súper no valen para electro.</div>` : ""}
       <section class="slist" aria-labelledby="slh"><h3 class="slh" id="slh">Precios en ${p.offers.length} ${p.offers.length === 1 ? "comercio" : "comercios"}</h3>
         <p class="sub" style="margin:0 0 8px">Precio de cada comercio, de menor a mayor (lo online, sumando el envío; los mayoristas que piden llevar el bulto, al final). Podés agregar el producto al carrito desde el súper que prefieras. 🏷️ = oferta del comercio ${tip("oferta")} · 💳 = descuento con medio de pago ${tip("bancaria")}</p>
         ${rows.slice(0, 4).map(storeRow).join("")}
@@ -2186,7 +2207,7 @@ function route() {
   if (v0 === "nosotros" || v0 === "legal") { (v0 === "nosotros" ? vNosotros : vLegal)(); if (sec) setTimeout(() => { const el = document.getElementById("s-" + sec); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30); else scrollTo(0, 0); return; }
   if (!READY && TOPR && v === "buscar") setTimeout(() => { const h1 = $("#view h1"); if (h1 && !READY && !$("#cargando")) h1.insertAdjacentHTML("afterend", '<div class="sub" id="cargando">⏳ Mostrando los más comparados mientras cargamos el resto…</div>'); });
   const antes = $("#view").dataset.v;   // la pantalla que se veía antes de esta
-  ({ mapa: vMapa, inicio: vInicio, buscar: vBuscar, ofertas: vOfertas, pagos: vPagos, carrito: vCarrito, cuenta: vCuenta, conviene: vConviene, como: vComo, legal: vLegal, sugerencias: vSugerencias, super: vSuper, comparar: vComparar }[v] || vInicio)();
+  ({ mapa: vMapa, inicio: vInicio, buscar: vBuscar, ofertas: vOfertas, pagos: vPagos, carrito: vCarrito, cuenta: vCuenta, conviene: vConviene, como: vComo, legal: vLegal, sugerencias: vSugerencias, super: vSuper, comparar: vComparar, electro: vElectro }[v] || vInicio)();
   /* al pasar a otra sección, arrancar arriba (antes quedaba a mitad de página, en la altura de la sección anterior).
      No se toca al redibujar la misma (búsqueda, filtros) ni al abrir o cerrar una ficha, para no perder el lugar. */
   if (antes && antes !== v && v0 !== "nosotros" && v0 !== "legal") scrollTo({ top: 0, left: 0, behavior: "instant" });

@@ -113,6 +113,28 @@ def test_categorias():
     assert bd.classify("Leche entera 1 l") == "lacteos"
 
 
+
+def test_electro_y_hogar():
+    # pedido del 14/12/2026: los electrodomésticos van aparte del súper, en «Electro y hogar»
+    import electro as el
+    assert el.rubro("Heladera Gafa 282l Hgf358afb Blanca") == "e-heladeras"
+    assert el.rubro("Aire Acond Split Rca Inverter 3300w") == "e-aires"          # antes caía en Perfumería
+    assert el.rubro("Lavarropas Cs Whirlpool 6.5k Wwi06 Silver.") == "e-lavado"   # antes caía en Limpieza
+    assert el.rubro("Smart Tv 43 Noblex Roku Fhd Db43x3100") == "e-tv"
+    assert el.rubro("Celular Libre Motorola G15 4gb 128gb") == "e-tecno"
+    assert el.rubro("Lavavajillas Magistral Limón 500 ml") is None             # el detergente sigue en el súper
+    assert el.rubro("Tableta Milka Aireado Mixto 25 g") is None
+    assert el.rubro("Molinillo Pimienta Negra 1854", 5000) is None
+    assert el.rubro("Cera Depilatoria Microondas Vegetal") is None
+    assert el.rubro("Sandwichera Carrefour Tras 1l", 2990) is None              # un táper, no un aparato
+    assert el.rubro("Afeitadora Bic Flex", 1416) is None
+    d = {"cats": [{"id": "otros"}], "cats_i": ["almacen", "otros"], "O": [[[0, 800000]], [[0, 1500]]],
+         "P": {"name": ["Freezer Gafa Fghi202b-m", "Yerba Playadito 1 kg"], "cat": [1, 0]}}
+    el._reclasificar_productos(d)
+    el._reclasificar_productos(d)   # se puede correr dos veces
+    assert [d["cats_i"][i] for i in d["P"]["cat"]] == ["e-heladeras", "almacen"]
+    assert [c["id"] for c in d["cats"]][:2] == ["otros", "e-tv"] and len(d["cats"]) == 1 + len(el.RUBROS)
+
 def test_cambio_e_inusual():
     hist = {"dates": [], "series": {}}
     base = {"store": "dia", "ean": "E1", "name": "Aceite 1,5 l", "brand": "N", "qty": 1.5, "unit": "l"}

@@ -448,3 +448,17 @@ test("las secciones que se bajan al abrirlas se ven y la guía rápida arranca",
   await expect(page.locator(".driver-popover, #tour .tbub").first()).toBeVisible();
   expect(errores).toEqual([]);
 });
+
+test("electro y hogar va aparte: banner en el inicio, su propio apartado, y no se mezcla con el súper", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  await expect(page.locator(".icats .icat", { hasText: /Televisores|Heladeras/ })).toHaveCount(0);   // las categorías del inicio son del súper
+  await page.locator("#eband").click();
+  await expect(page).toHaveURL(/#electro/);
+  await expect(page.locator(".ehero h1")).toContainText("Electro y hogar");
+  await expect(page.locator(".icats .icat").first()).toBeVisible();
+  await page.locator(".icats .icat", { hasText: "Heladeras" }).click();
+  await expect(page).toHaveURL(/#c-e-heladeras/);
+  await expect(page.locator("#res .prod").first()).toContainText(/heladera|freezer/i);
+  const enSuper = await page.evaluate('S.cat = ""; S.q = ""; results().filter(esE).length + destacadasTodas().filter(x => esE(x.p)).length');
+  expect(enSuper).toBe(0);   // «Todos los productos» y las ofertas del inicio siguen siendo del súper
+});

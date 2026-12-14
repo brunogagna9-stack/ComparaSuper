@@ -13,6 +13,7 @@ from collections import Counter
 from pathlib import Path
 import acumulable
 import exclusiones
+import electro
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW, OUT = ROOT / "data" / "raw", ROOT / "site" / "data"
@@ -426,6 +427,7 @@ def build(snap, hist, stores, min_offers=1):
         if es_bulto(name, pk) and abs(base_qty(pk[1], pk[2])[0] - bq) / bq <= 0.2:
             name = sin_bulto_en_nombre(name, pk[0])
         cat = next((c for c in (classify(i["name"]) for i in its) if c != OTROS[0]), OTROS[0])
+        cat = electro.rubro(name, min((o.get("p") or o.get("po") for o in offers if o.get("p") or o.get("po")), default=None)) or cat   # Electro y hogar: apartado propio
         img = pack_img(IMGS.get(ean) or IMGS.get(ean.lstrip("0")))
         products.append({"id": ean, **({"img": img} if img else {}), "name": name, "brand": (first.get("brand") or "").title(), "cat": cat,
                          "bq": round(bq, 4), "bu": bu, "offers": offers})
@@ -550,7 +552,7 @@ def main():
             "stores": [{k: s.get(k) for k in ("id", "name", "tipo", "color", "sigla", "web", "buscar", "nota", "promos_url")} | {"online": public_online(s.get("online"))}
                        | {"fecha": (last.get("fechas") or {}).get(s["id"], last["date"])}   # de cuándo son sus precios de sucursal
                        for s in stores if s["id"] in {o["s"] for p in products for o in p["offers"]}],
-            "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in CATS] + [{"id": OTROS[0], "name": OTROS[1], "emoji": OTROS[2]}]}
+            "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in CATS] + [{"id": OTROS[0], "name": OTROS[1], "emoji": OTROS[2]}] + electro.cats_meta()}
     # Para que la web cargue rápido: meta.json (chico, se muestra el inicio enseguida), products.json sin los
     # enlaces de las tiendas, y links.json con los enlaces y códigos de carrito, que se bajan después.
     links = {}

@@ -59,7 +59,7 @@ def main():
         meta = {"imghosts": list(B.IMGHOSTS), "updated": snap["date"], "source": "sepa", "region": nombre, "prov": code, "demo": False,
                 "stores": [{k: s.get(k) for k in ("id", "name", "tipo", "color", "sigla", "web", "buscar", "nota", "promos_url")} | {"online": None}
                            for s in stores if s["id"] in usados],
-                "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in B.CATS] + [{"id": B.OTROS[0], "name": B.OTROS[1], "emoji": B.OTROS[2]}]}
+                "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in B.CATS] + [{"id": B.OTROS[0], "name": B.OTROS[1], "emoji": B.OTROS[2]}] + B.electro.cats_meta()}
         for p in products:
             for o in p["offers"]:
                 for k in ("lk", "url", "sku", "seller"):
