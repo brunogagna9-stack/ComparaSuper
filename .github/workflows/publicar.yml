@@ -43,6 +43,8 @@ jobs:
         run: npm ci || npm install --no-audit --no-fund
       - name: Instalar el navegador de prueba
         run: npx playwright install --with-deps chromium
+      - name: Armar las páginas de descuentos (para probarlas)
+        run: python3 scripts/make_descuentos.py
       - name: Revisar el código (Biome)
         run: npx --yes @biomejs/biome@2 lint
       - name: Probar la web (PC y celular)

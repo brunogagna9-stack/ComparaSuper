@@ -156,6 +156,7 @@ td{{padding:8px 4px;border-top:1px solid #e5ece8}}td.pr{{text-align:right;font-w
 <p class="desde">Desde <b>{money(v)}</b> en {html.escape(stores.get(s, s))}</p>
 <table><tbody>{filas}</tbody></table>
 <a class="btn" href="{dest}">Ver ofertas, descuentos y dónde conviene »</a>
+<p class="sub"><a href="../descuentos/">Descuentos de hoy con bancos y billeteras »</a></p>
 <p class="sub">Precio más bajo por comercio entre sucursales y tiendas online de CABA y GBA, sin descuentos de medios de pago. Precios de sucursales: base oficial SEPA (Precios Claros), del {html.escape(fecha)}. Pueden cambiar: confirmalos en el comercio.</p>
 </div></main></body></html>"""
         (out / f"{p['id']}.html").write_text(page, encoding="utf-8")
@@ -173,6 +174,11 @@ td{{padding:8px 4px;border-top:1px solid #e5ece8}}td.pr{{text-align:right;font-w
         retiradas += 1
     (out / "indice.json").write_text(json.dumps({"v": 1, "updated": hoy_iso, "ids": indice}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     extra = [f"{url}privacidad.html"] if (SITE / "privacidad.html").exists() else []
+    try:   # páginas de descuentos de hoy y por banco (scripts/make_descuentos.py); si fallan, el resto se publica igual
+        import make_descuentos
+        extra += make_descuentos.generar(url)
+    except Exception as ex:
+        print(f"AVISO: no se pudieron armar las páginas de descuentos ({str(ex)[:160]})")
     dia = f"<lastmod>{html.escape(hoy_iso)}</lastmod>" if d.get("updated") else ""
     (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"<url><loc>{html.escape(u)}</loc>{dia}</url>\n" for u in urls + extra) + "</urlset>\n", encoding="utf-8")
