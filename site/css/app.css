@@ -338,6 +338,7 @@ table.offers .pay{margin-top:4px}
 
 footer.site{background:#10251c;color:#b9cbc2;margin-top:50px;font-size:13.5px}
 [data-theme="dark"] footer.site{background:#08110d}
+footer.site .ffam{max-width:1180px;margin:0 auto;padding:12px 18px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.5}footer.site .ffam a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 .fin{max-width:1200px;margin:0 auto;padding:34px 20px 18px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
 .fin h4{color:#fff;margin:0 0 8px;font-size:14px}
 .fin p{margin:0 0 8px}

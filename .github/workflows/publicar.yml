@@ -57,6 +57,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Armar las páginas de descuentos (para probarlas)
         run: python3 scripts/make_descuentos.py
+      - name: Armar las guías de precios (para probarlas)
+        run: python3 scripts/make_guias.py
       - name: Revisar el código (Biome)
         run: npx --yes @biomejs/biome@2 lint
       - name: Probar la web (PC y celular)

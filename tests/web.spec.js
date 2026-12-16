@@ -608,3 +608,17 @@ test("la ficha se manda por WhatsApp con el texto armado, la pestaña dice el pr
   expect(cwa).toContain("Mi carrito del súper");
   expect(cwa).toContain("Todo en un mismo comercio");
 });
+
+test("guías para Google: «Precio de la yerba hoy» con productos reales, «Cómo calculamos» y el pie que une las dos webs", async ({ page }) => {
+  test.skip(esCelular(page), "una vez alcanza");
+  await page.goto("precios/yerba.html");
+  await expect(page.locator("h1")).toContainText(/Precio de la yerba hoy en \d+ comercios/);
+  expect(await page.locator("table tbody tr").count()).toBeGreaterThanOrEqual(5);
+  await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /precios\/yerba\.html$/);
+  await page.goto("como-calculamos.html");
+  await expect(page.locator("h1")).toContainText("Cómo calculamos");
+  await expect(page.locator("main")).toContainText("Buen precio");
+  await page.goto("#inicio"); await listo(page);
+  await expect(page.locator("footer.site a[href='como-calculamos.html']")).toHaveCount(1);
+  await expect(page.locator("footer.site .ffam a")).toHaveAttribute("href", "https://kyranohard.com.ar/");
+});

@@ -179,6 +179,13 @@ td{{padding:8px 4px;border-top:1px solid #e5ece8}}td.pr{{text-align:right;font-w
         extra += make_descuentos.generar(url)
     except Exception as ex:
         print(f"AVISO: no se pudieron armar las páginas de descuentos ({str(ex)[:160]})")
+    try:   # guías «Precio de la yerba hoy» y páginas de temporada (scripts/make_guias.py, revisión 16/12); si fallan, el resto se publica igual
+        import make_guias
+        extra += make_guias.generar(url)
+    except Exception as ex:
+        print(f"AVISO: no se pudieron armar las guías de precios ({str(ex)[:160]})")
+    if (SITE / "como-calculamos.html").exists():
+        extra.append(f"{url}como-calculamos.html")
     dia = f"<lastmod>{html.escape(hoy_iso)}</lastmod>" if d.get("updated") else ""
     (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"<url><loc>{html.escape(u)}</loc>{dia}</url>\n" for u in urls + extra) + "</urlset>\n", encoding="utf-8")
