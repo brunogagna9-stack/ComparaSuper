@@ -392,6 +392,18 @@ def test_descuentos_unificados():
     # la web usa la misma regla para contar (sin requisitos = con porcentaje y sin pedir nada más)
     app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
     assert "const sinReq = pr => pr.pct > 0 && !needs(pr).length;" in app and "con requisitos o en cuotas" in app
+    # /descuentos/ decía «En CABA valen 22» y la web en CABA mostraba 21: la web no muestra en CABA las cadenas sin
+    # sucursales cerca (La Coope). La página ahora usa la misma regla (fueraDe en app.js).
+    a = md.Armado({"promos": []}, {}, __import__("datetime").date(2026, 12, 16), "https://x.ar/", {"coope"})
+    ps = [pr("a"), pr("k", stores=["coope"]), pr("m", stores=["coope", "dia"]), pr("n", stores=["coope"], provincias=["AR-B"])]
+    assert a.por_zona(ps) == " En CABA valen 2 y en la provincia de Buenos Aires 4.", a.por_zona(ps)
+    with tempfile.TemporaryDirectory() as tmp:
+        dd = Path(tmp)
+        (dd / "meta.json").write_text(json.dumps({"stores": [{"id": "coope"}, {"id": "dia"}, {"id": "toledo"}, {"id": "x"}]}), encoding="utf-8")
+        (dd / "sucursales.json").write_text(json.dumps({
+            "coope": [[-38.0, -57.55, "Mar del Plata", "", "AR-B"]], "dia": [[-34.60, -58.38, "Centro", "", "AR-C"]],
+            "x": [[-34.60, -58.38, "Depósito", "", "AR-C"]]}), encoding="utf-8")
+        assert md.lejos_de_caba(dd) == {"coope", "toledo", "x"}, md.lejos_de_caba(dd)
 
 
 def test_inicio_con_canonica():

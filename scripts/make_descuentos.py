@@ -67,6 +67,70 @@ def leer_datos():
     return P, tiendas
 
 
+def _js_const(src, nombre):
+    """El valor de una constante de site/js/app.js, para usar la misma regla que la web sin copiarla a mano."""
+    m = re.search(r"\b" + nombre + r"\s*=\s*(.+?);", src)
+    return m.group(1) if m else None
+
+
+def lejos_de_caba(data=None):
+    """Cadenas que la web no muestra en CABA (fueraDe en site/js/app.js, sin ubicación cargada): las que no tienen ninguna
+    sucursal de verdad a menos de RADIO_CABA km del Obelisco. Revisión 16/12/2026: /descuentos/ decía «En CABA valen 22»
+    y la web en CABA mostraba 21 (el de La Coope no se ve en CABA)."""
+    data = Path(data) if data else SITE / "data"
+    try:
+        src = (SITE / "js" / "app.js").read_text(encoding="utf-8")
+        poly = json.loads(_js_const(src, "CABA_POLY"))
+        sin_datos = set(json.loads(_js_const(src, "LEJOS_SIN_DATOS").removeprefix("new Set(").removesuffix(")")))
+        virtual = re.compile(re.search(r"\bVIRTUAL\s*=\s*/(.+)/i;", src).group(1), re.I)
+        lat0, lon0 = json.loads(re.search(r"\bOBELISCO\s*=\s*(\[[^\]]+\])", src).group(1))
+        radio = float(re.search(r"\bRADIO_CABA\s*=\s*([\d.]+)", src).group(1))
+        meta = json.loads((data / "meta.json").read_text(encoding="utf-8"))
+        suc = json.loads((data / "sucursales.json").read_text(encoding="utf-8"))
+    except Exception as ex:   # sin datos de sucursales: no se saca ninguna (como la web)
+        print("AVISO: no se pudo saber qué cadenas quedan lejos de CABA:", ex)
+        return set()
+    try:
+        extra = json.loads((data / "sucursales_extra.json").read_text(encoding="utf-8"))
+    except Exception:
+        extra = {}
+    for sid, l in extra.items():
+        if isinstance(l, list) and not suc.get(sid):
+            m = [b for b in l if len(b) > 4 and b[4] in ("AR-C", "AR-B")]
+            if m:
+                suc[sid] = m
+
+    def en_caba(lat, lon):
+        ins, j = False, len(poly) - 1
+        for i in range(len(poly)):
+            (xi, yi), (xj, yj) = poly[i], poly[j]
+            if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+                ins = not ins
+            j = i
+        return ins
+
+    def dist(a, b, c, d):
+        import math
+        r = math.radians
+        h = math.sin(r(c - a) / 2) ** 2 + math.cos(r(a)) * math.cos(r(c)) * math.sin(r(d - b) / 2) ** 2
+        return 2 * 6371 * math.asin(math.sqrt(h))
+
+    def valida(b):
+        return not virtual.search(f"{b[2] if len(b) > 2 and b[2] else ''} {b[3] if len(b) > 3 and b[3] else ''}") and \
+            not (len(b) > 4 and b[4] == "AR-B" and en_caba(b[0], b[1]))
+
+    out = set()
+    for st in meta.get("stores", []):
+        l = suc.get(st["id"]) or []
+        if not l:
+            if st["id"] in sin_datos:
+                out.add(st["id"])
+            continue
+        if not any(valida(b) and dist(lat0, lon0, b[0], b[1]) <= radio for b in l):
+            out.add(st["id"])
+    return out
+
+
 def _clave(p):
     """Lo que tiene que coincidir para que dos descuentos sean el mismo."""
     return (tuple(sorted(p.get("stores") or [])), p.get("pct") or 0, p.get("cuotas") or 0, tuple(sorted(p.get("dias") or [])),
@@ -119,8 +183,9 @@ def juntar_repetidos(promos):
 
 
 class Armado:
-    def __init__(self, P, tiendas, hoy, url):
+    def __init__(self, P, tiendas, hoy, url, lejos=frozenset()):
         self.P, self.tiendas, self.hoy, self.url = P, tiendas, hoy, url
+        self.lejos = set(lejos)   # cadenas que la web no muestra en CABA
         self.hoy_iso = hoy.isoformat()
         self.medios = {m["id"]: m for m in P.get("medios", [])}
         self.promos = [p for p in P.get("promos", []) if not p.get("ejemplo") and (p.get("pct") or p.get("cuotas"))
@@ -166,7 +231,8 @@ class Armado:
         """Cuántos valen en CABA y cuántos en la provincia de Buenos Aires (lo que ve la web al elegir provincia)."""
         if not any(p.get("provincias") for p in ps):
             return ""
-        n = {k: sum(1 for p in ps if not p.get("provincias") or k in p["provincias"]) for k in ZONA}
+        n = {k: sum(1 for p in ps if (not p.get("provincias") or k in p["provincias"]) and
+                    (k != "AR-C" or not p.get("stores") or set(p["stores"]) - self.lejos)) for k in ZONA}
         return f" En CABA valen {n['AR-C']} y en la provincia de Buenos Aires {n['AR-B']}."
 
     def corto(self, p):
@@ -373,7 +439,7 @@ def generar(url=None):
         cfg = json.loads((SITE / "config.json").read_text(encoding="utf-8"))
         url = (cfg.get("sitio_url") or "").rstrip("/") + "/"
     P, tiendas = leer_datos()
-    a = Armado(P, tiendas, hoy_ar(), url)
+    a = Armado(P, tiendas, hoy_ar(), url, lejos_de_caba())
     out = SITE / "descuentos"
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(a.indice(), encoding="utf-8")
