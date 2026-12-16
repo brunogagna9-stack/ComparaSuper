@@ -33,13 +33,18 @@
   "gzip": true
  },
  {
-  "name": "Asistente, lector de tickets y aviso de precio mal (asistente.js, ticket.js y aviso.js, se bajan al usarlos)",
+  "name": "Asistente (asistente.js, se baja solo cuando alguien le hace una pregunta)",
+  "path": "site/js/asistente.js",
+  "limit": "11 kB",
+  "gzip": true
+ },
+ {
+  "name": "Lector de tickets y aviso de precio mal (ticket.js y aviso.js, se bajan al usarlos)",
   "path": [
-   "site/js/asistente.js",
    "site/js/ticket.js",
    "site/js/aviso.js"
   ],
-  "limit": "12 kB",
+  "limit": "6 kB",
   "gzip": true
  },
  {

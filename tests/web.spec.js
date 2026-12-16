@@ -207,6 +207,15 @@ test("asistente: entiende preguntas naturales, usa la ficha abierta y no inventa
   expect(await pregunta("¿Qué súper me conviene para mi carrito?")).toContain("carrito está vacío");
   expect(await pregunta("Comparame yerba playadito y yerba taragui")).toContain("para comparar");
   expect(await pregunta("agregá yerba al carrito")).toContain("no agrego nada hasta que toques");
+  // respuestas claras: fecha de los precios, rubro correcto, enlaces a descuentos y preguntas frecuentes
+  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de las sucursales del");
+  const hel = await pregunta("¿Cuánto sale una heladera?");
+  expect(hel).toContain("#c-e-heladeras"); expect(hel).not.toMatch(/[Dd]esodorante/);
+  expect(await pregunta("¿Qué descuentos hay con Cuenta DNI?")).toContain('href="descuentos/cuenta-dni.html"');
+  expect(await pregunta("¿Qué es el tope de reintegro?")).toContain("lo máximo que te devuelven");
+  expect(await pregunta("¿Los precios son de hoy?")).toContain("SEPA");
+  expect(await pregunta("¿Cuánto cuesta el kilo de asado?")).toContain("no tenemos precios de cortes de carne fresca");
+  expect(await pregunta("Quiero hablar con una persona")).toContain("mailto:");
   // con la ficha de un producto abierta, no hace falta escribir su nombre
   const nombre = await page.evaluate(`(async () => { const id = (await buscarProm("arroz", false)).ids[0]; await openProduct(id); return BY[id].name; })()`);
   expect(await pregunta("¿dónde está más barato?")).toContain(nombre.replace(/&/g, "&amp;"));

@@ -94,6 +94,12 @@
       ],
       "javascript": {
         "globals": [
+          "ENOTA",
+          "S",
+          "canasta",
+          "esE",
+          "needs",
+          "route",
           "$",
           "BUSC",
           "BY",
