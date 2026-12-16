@@ -373,7 +373,7 @@ test("en PC, los botones de arriba tienen ícono y una palabra, y el buscador se
     expect(n).toBeGreaterThanOrEqual(3);
     for (let i = 0; i < n; i++) {
       const b = botones.nth(i), caja = await b.boundingBox();
-      expect(caja.width, `botón ${i} a ${ancho}px`).toBeLessThanOrEqual(96);   // ícono con su palabra debajo (revisión 16/12)
+      expect(caja.width, `botón ${i} a ${ancho}px`).toBeLessThanOrEqual(120);   // ícono con su palabra debajo (revisión 16/12; «Mis comercios» es la más larga)
       expect((await b.getAttribute("aria-label")) || (await b.innerText()) || (await b.getAttribute("title"))).toBeTruthy();   // con nombre accesible
     }
     await expect(page.locator("#themebtn")).toHaveAccessibleName(/Modo (oscuro|claro)/);
@@ -575,7 +575,9 @@ test("el botón de letra está a la vista arriba, cada ícono del encabezado tie
   await expect(page.locator("#hsize")).toHaveText("Aa+");
   await page.locator("#hsize").click(); await page.locator("#hsize").click();
   await expect(page.locator("#hsize")).toHaveText("Aa");
-  // al bajar, el botón de ayuda se corre fuera de la pantalla; al subir vuelve
+  // en el celular el botón flotante «Ayuda» está oculto, así que no puede tapar nada
+  if (esCelular(page)) { await expect(page.locator("#fabs")).toBeHidden(); return; }
+  // en PC, al bajar, el botón de ayuda se corre fuera de la pantalla; al subir vuelve
   const fuera = () => page.locator("#fabs").evaluate(e => e.getBoundingClientRect().left >= innerWidth);
   for (let i = 1; i <= 6; i++) { await page.evaluate(`scrollTo(0, ${i * 400})`); await page.waitForTimeout(150); }
   await expect.poll(fuera).toBe(true);
