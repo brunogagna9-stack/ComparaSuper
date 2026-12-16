@@ -459,6 +459,21 @@ def test_telegram_bajas():
             tg.enviar = viejo
 
 
+
+def test_catalogo_sospechosos():
+    """Revisión 16/12/2026: el detector marca duplicados al doble de precio, precios 40% por debajo del siguiente y marcas vacías."""
+    import sospechosos as sp
+    ps = [{"name": "Sal celusal entrefina", "brand": "Celusal", "bq": 0.5, "bu": "kg", "offers": [{"s": "a", "p": 2890}, {"s": "b", "p": 3000}]},
+          {"name": "Sal CELUSAL entrefina x 500 g", "brand": "Celusal", "bq": 0.5, "bu": "kg", "offers": [{"s": "a", "p": 6590}]},
+          {"name": "Pila Duracell AA x 2", "brand": "Duracell", "bq": 1, "bu": "u", "offers": [{"s": "a", "p": 6660}]},
+          {"name": "Pila Duracell AA x 4", "brand": "Duracell", "bq": 1, "bu": "u", "offers": [{"s": "a", "p": 10680}]},
+          {"name": "Heladera", "brand": "S/D", "bq": 1, "bu": "u", "offers": [{"s": "a", "p": 500000}, {"s": "b", "po": 900000}]}]
+    r = sp.revisar(ps)
+    assert r["n_duplicados"] == 1 and "celusal" in r["duplicados"][0].lower(), r
+    assert r["n_raros"] == 1 and r["raros"][0].startswith("Heladera"), r
+    assert r["n_sin_marca"] == 1 and "Para revisar: 1 posibles duplicados" in sp.resumen(r)
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

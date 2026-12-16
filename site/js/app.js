@@ -155,9 +155,13 @@ function prepProducts(d) {
   D.products = d.products;
   BY = Object.fromEntries(d.products.map(x => [x.id, x]));
   for (const id of Object.keys(LISTA)) if (!BY[id]) delete LISTA[id];
+  /* regla «nunca 0» (revisión 16/12/2026): un rubro sin productos no se ofrece; si electro queda vacío, se saca su botón */
+  const usa = new Set(d.products.map(p => p.cat)); D.cats = D.cats.filter(c => usa.has(c.id));
+  if (!catsE().length) $("#eband")?.remove();
     READY = true;
   setTimeout(trasCatalogo, 0);
   inicioFilas();
+  if (location.hash === "#electro") vElectro();
   if (TOPR && /^#(buscar|c-)/.test(location.hash) && $("#drawer").hidden && !S.fopen) { const y = scrollY; vBuscar(); scrollTo(0, y); }   // ya están todos: se vuelve a dibujar
 }
 /* Para que el buscador ande enseguida (sobre todo con datos móviles), primero se bajan los ~5.000 productos
@@ -580,6 +584,7 @@ function envFuente(sid, corto) {
   const src = on.envio_url ? `<a href="${esc(on.envio_url)}" target="_blank" rel="noopener">${esc(on.envio_fuente)}</a>` : esc(on.envio_fuente);
   return `Según ${src}, verificado el ${f}${on.envio_nota ? ` · ${esc(on.envio_nota)}` : ""}${on.gratis_desde ? ` · gratis desde ${money(on.gratis_desde)}` : ""}`;
 }
+const minNota = b => b.bajoMin ? `<div class="sub minn">⚠️ Compra mínima online ${money(b.bajoMin)}: te faltan ${money(b.bajoMin - b.sub)}</div>` : "";
 function envLinea(sid) { const t = envFuente(sid); return t ? `<div class="sub envf">${t}</div>` : ""; }
 
 /* ---------- compra completa ---------- */
@@ -601,11 +606,12 @@ function basketAt(sid, c, items, day) {
   }
   /* si la persona no eligió sus medios de pago, el total NO resta descuentos de pago (puede no tener esa tarjeta):
      el mejor descuento posible se muestra aparte, como "si pagás con…" */
-  const posible = payDiscount(sid, day, c, sub, true, reg, lines), pay = MEDIOS ? posible : { disc: 0, promo: null }, env = lines.length ? shipping(sid, c, sub) : 0;
-  return { sid, c, reg, sub, promoSave: reg - sub, pay, posible: MEDIOS ? null : posible, env, total: sub - pay.disc + env, miss, lines };
+  const posible = payDiscount(sid, day, c, sub, true, reg, lines), pay = MEDIOS ? posible : { disc: 0, promo: null }, env = lines.length ? shipping(sid, c, sub) : 0,
+    min = c === "online" && (ST[sid].online || {}).minimo || 0;   // compra mínima de la tienda online (Coto, Día): por debajo no te la venden
+  return { sid, c, reg, sub, promoSave: reg - sub, pay, posible: MEDIOS ? null : posible, env, total: sub - pay.disc + env, miss, lines, bajoMin: sub < min ? min : 0 };
 }
 const rankAll = (items, day) => options().map(x => basketAt(x.sid, x.c, items, day)).filter(b => b.lines.length)
-  .sort((a, b) => (a.miss.length - b.miss.length) || (a.total - b.total));
+  .sort((a, b) => (a.miss.length - b.miss.length) || (!!a.bajoMin - !!b.bajoMin) || (a.total - b.total));
 function bestSplit(items, day) {
   const opts = options(); let bestR = null;
   for (let i = 0; i < opts.length; i++) for (let j = i + 1; j < opts.length; j++) {
@@ -620,6 +626,7 @@ function bestSplit(items, day) {
     }
     if (!ok || !A.length || !B.length) continue;
     const ba = basketAt(a.sid, a.c, A, day), bb = basketAt(b.sid, b.c, B, day);
+    if (ba.bajoMin || bb.bajoMin) continue;
     let total = ba.total + bb.total;
     if (ba.pay.promo && bb.pay.promo && ba.pay.promo.id === bb.pay.promo.id && ba.pay.promo.tope)   // un mismo tope por persona
       total += Math.max(0, ba.pay.disc + bb.pay.disc - ba.pay.promo.tope);
@@ -644,6 +651,7 @@ function bestMulti(items, day, bst, split) {
       g.set(m.i, [...(g.get(m.i) || []), it]);
     }
     const parts = [...g].map(([i, its]) => basketAt(opts[i].sid, opts[i].c, its, day));
+    if (parts.some(b => b.bajoMin)) return null;
     let total = parts.reduce((a, b) => a + b.total, 0);
     const porPromo = {};   // un mismo tope por persona aunque se use en varios comercios
     for (const b of parts) if (b.pay.promo && b.pay.promo.tope) (porPromo[b.pay.promo.id] = porPromo[b.pay.promo.id] || { d: 0, t: b.pay.promo.tope }).d += b.pay.disc;
@@ -652,7 +660,7 @@ function bestMulti(items, day, bst, split) {
   };
   const cands = [armar(() => 0), armar(x => payDiscount(x.sid, day, x.c, bruto).disc / bruto)].filter(Boolean);
   if (split) cands.push({ total: split.total, parts: split.parts });
-  if (bst) cands.push({ total: bst.total, parts: [bst] });
+  if (bst && !bst.bajoMin) cands.push({ total: bst.total, parts: [bst] });
   return cands.sort((a, b) => a.total - b.total || a.parts.length - b.parts.length)[0] || null;
 }
 
@@ -1314,6 +1322,7 @@ function emblaBanner(E) {
 /* ---------- ELECTRO Y HOGAR: apartado propio, separado del súper ---------- */
 function vElectro() {
   setTab("electro");
+  if (!READY) { $("#view").innerHTML = `<div class="wrap">${esqueleto()}</div>`; return; }   // se vuelve a dibujar al terminar de cargar
   const es = D.products.filter(esE), rub = catsE().map(c => [c, es.filter(p => p.cat === c.id).length]).filter(x => x[1]);
   const gap = p => { const vs = p.offers.filter(o => !o.anom).flatMap(o => allChans(o).filter(c => !bultoDe(o, c)).map(c => price1(o, c))).filter(v => v > 0); return vs.length < 2 ? 0 : Math.max(...vs) - Math.min(...vs); };
   const top = es.filter(p => p.img && p.offers.length >= 2).map(p => [p, gap(p)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
@@ -1321,7 +1330,8 @@ function vElectro() {
     <p>Teles, heladeras, lavarropas, aires y pequeños electro, en los súper que comparamos.</p></div></section>
   <div class="wrap">
     <div class="note">ℹ️ ${ENOTA}</div>
-    <section class="blk"><div class="blk-h"><h2>Elegí un rubro</h2><a href="#c-electro">Ver los ${es.length.toLocaleString("es-AR")} productos →</a></div>
+    ${es.length ? "" : `<div class="empty">Ahora no tenemos productos de electro y hogar en tu zona. <a href="#buscar">Buscá lo que necesitás</a> o <a href="#inicio">volvé al súper</a>.</div>`}
+    <section class="blk"${es.length ? "" : " hidden"}><div class="blk-h"><h2>Elegí un rubro</h2><a href="#c-electro">Ver los ${es.length.toLocaleString("es-AR")} productos →</a></div>
       <nav class="icats" aria-label="Rubros de electro y hogar">${rub.map(([c, n]) => `<a class="icat" href="#c-${c.id}"><span class="e" aria-hidden="true">${c.emoji}</span><span>${esc(c.name)}</span><small class="sub">${n} productos</small></a>`).join("")}</nav></section>
     ${top.length ? `<section class="blk"><div class="blk-h"><h2>Donde más cambia el precio</h2></div><p class="sub isub">La mayor diferencia entre el comercio más caro y el más barato. Vale la pena comparar antes de comprar.</p><div class="grid ifgrid">${top.map(card).join("")}</div></section>` : ""}
   </div>`;
@@ -1444,6 +1454,8 @@ function vPagos() {
 /* ---------- MI CARRITO (lista propia) y ¿DÓNDE CONVIENE MI COMPRA? (comparador aparte) ---------- */
 let PLAN = LS.get("cs_plan", {});            // productos del comparador "¿Dónde conviene?" {id: cantidad}
 const savePlan = () => LS.set("cs_plan", PLAN);
+/* el comparador recuerda qué carrito copió: si el carrito cambia después, se actualiza solo (o avisa, si ya cambiaste la lista acá) */
+const firma = o => JSON.stringify(Object.entries(o).sort()), desdeCarrito = () => { PLAN = { ...LISTA }; savePlan(); LS.set("cs_plan_c", firma(LISTA)); };
 const itemsOf = obj => Object.entries(obj).filter(([id]) => BY[id]).map(([id, qty]) => ({ p: BY[id], qty }));
 const listItems = () => itemsOf(LISTA);
 const shortName = p => p.name.split(" ").slice(0, 5).join(" ");
@@ -1485,7 +1497,7 @@ function vCarrito() {
     <section class="box"><div class="blk-h"><h2>🛒 Mi carrito <span class="sub" style="font-weight:500">· ${items.length} productos, ${n} unidades</span></h2><button class="btn sec sm" id="lclear">Vaciar</button></div>
       ${items.map(({ p, qty }) => qtyRow(p, qty, "c")).join("")}
       <a class="btn superbtn" href="#super">🛍️ Modo en el súper: ir tachando lo que compraste</a>
-      <p class="sub" style="margin-top:12px">Comprando cada producto donde lo elegiste (o donde está más barato), sin descuentos de pago, sería alrededor de <b>${money(approx)}</b>.</p></section>
+      <p class="sub" style="margin-top:12px">Comprando cada producto donde lo elegiste (o donde está más barato), sin envío ni descuentos de pago, sería alrededor de <b>${money(approx)}</b>. Para el total real en un comercio, con envío si es online, tocá «Calcular dónde conviene».</p></section>
     <aside class="res">
       <div class="win"><div class="k">¿Dónde lo compro?</div><div style="font-size:18px;font-weight:800;margin:4px 0 10px">Calculá en qué comercio, qué día y con qué medio de pago te sale menos</div>
         <button class="btn light" id="tocalc">📊 Calcular dónde conviene este carrito</button></div>
@@ -1506,7 +1518,7 @@ function vCarrito() {
     </aside></div>`;
   bindQty(vCarrito); bindListas();
   $("#lclear").onclick = () => { for (const k of Object.keys(LISTA)) delete LISTA[k]; saveLista(); vCarrito(); };
-  $("#tocalc").onclick = () => { PLAN = { ...LISTA }; savePlan(); location.hash = "conviene"; };
+  $("#tocalc").onclick = () => { desdeCarrito(); location.hash = "conviene"; };
   $("#shcopy").onclick = () => copy(txt + "\n\nAbrir el carrito: " + link, "Texto copiado: pegalo donde quieras");
   $("#shlink").onclick = () => copy(link, "Enlace copiado");
   $("#shqr").onclick = () => modalQR(link);
@@ -1663,11 +1675,13 @@ function vConviene() {
   });
   if (!vConviene.vista) {   // la primera vez en la visita: si no armaste nada acá y tenés carrito, se usa ese
     vConviene.vista = true;
-    if (!Object.keys(PLAN).length && Object.keys(LISTA).some(id => BY[id])) { PLAN = { ...LISTA }; savePlan(); vConviene.auto = true; }
+    if (!Object.keys(PLAN).length && Object.keys(LISTA).some(id => BY[id])) { desdeCarrito(); vConviene.auto = true; }
   }
+  const cc = LS.get("cs_plan_c", ""), cambio = cc && cc !== firma(LISTA);
+  if (cambio && firma(PLAN) === cc) { desdeCarrito(); toast("Actualizamos la lista con los cambios de tu carrito"); }
   const items = itemsOf(PLAN);
   const day = S.lday;
-  const head = `<div class="toolbar"><div><h1>📊 ¿Dónde conviene mi compra?</h1><span class="sub">Te decimos en qué comercio te sale más barata toda tu compra. Lo que cambies acá no toca tu carrito.</span>${vConviene.auto && items.length ? `<div class="note ok" style="margin-top:8px">${ic("check")} Usamos los productos de tu carrito. Podés sumar o sacar acá.</div>` : ""}<div class="chips" style="margin-top:10px">${misChip()}</div></div></div>`;
+  const head = `<div class="toolbar"><div><h1>📊 ¿Dónde conviene mi compra?</h1><span class="sub">Te decimos en qué comercio te sale más barata toda tu compra. Lo que cambies acá no toca tu carrito.</span>${vConviene.auto && items.length ? `<div class="note ok" style="margin-top:8px">${ic("check")} Usamos los productos de tu carrito. Podés sumar o sacar acá.</div>` : ""}<div class="chips" style="margin-top:10px">${misChip()}</div>${cambio && firma(PLAN) !== firma(LISTA) ? `<div class="note" id="ccambio" style="margin-top:8px">🛒 Tu carrito cambió desde que armaste esta lista. <button class="btn sec sm" id="ccact">Actualizar con mi carrito</button></div>` : ""}</div></div>`;
   const editor = `<section class="box"><div class="blk-h"><h2>Productos a comparar <span class="sub" style="font-weight:500">· ${items.length}</span></h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(LISTA).length ? `<button class="btn sec sm" id="fromcart">⬇️ Traer mi carrito</button>` : ""}<button class="btn sec sm" type="button" data-pegar>📋 Pegar una lista</button>${items.length ? `<button class="btn sec sm" id="tocart">🛒 Enviar al carrito</button><button class="btn sec sm" id="pclear">Vaciar</button>` : ""}</div></div>
     <div class="psearch"><input id="pq" type="search" placeholder="Sumá un producto: leche, yerba, aceite…" autocomplete="off" aria-label="Buscar producto para sumar"><div class="pres" id="pres" hidden></div></div>
@@ -1695,7 +1709,7 @@ function vConviene() {
       ${bst.pay.promo ? `<div class="sv">💳 Pagando con <b>${esc(medioName(bst.pay.promo))}</b> (−${money(bst.pay.disc)})<br>${pagoIcon(bst.pay.promo)} ${esc(pagoTxt(bst.pay.promo))} ${acumBadge(bst.pay.promo, true)}</div>`
         : bst.posible && bst.posible.promo ? `<div class="sv">Precio sin descuentos de pago. 💳 Si tenés <b>${esc(medioName(bst.posible.promo))}</b>, quedaría en <b>${money(bst.total - bst.posible.disc)}</b> (−${money(bst.posible.disc)}). <a href="#" data-medios>Elegí tus medios</a> para calcularlo con los tuyos.</div>`
         : `<div class="sv">Sin descuentos de medio de pago este día</div>`}
-      ${bst.c === "online" ? `<div class="sv">🚚 ${bst.env ? `Incluye envío ${money(bst.env)}` : "Envío gratis con esta compra"}${envLinea(bst.sid)}</div>` : ""}
+      ${bst.c === "online" ? `<div class="sv">🚚 ${bst.env ? `Incluye envío ${money(bst.env)}` : "Envío gratis con esta compra"}${envLinea(bst.sid)}</div>` : ""}${minNota(bst)}
       ${cartBtn(bst) ? `<div style="margin-top:10px">${cartBtn(bst)}</div>` : ""}</div>`
     : comp ? `<div class="sumc win"><div class="k">① Casi todo en un comercio</div><div class="t">${esc(optName(comp.b))}</div><div class="big">${money(comp.tot)}</div>
       <div class="sv">${money(comp.b.total)} en ${esc(optName(comp.b))}${comp.b.pay.promo ? ` (con ${esc(medioName(comp.b.pay.promo))}, −${money(comp.b.pay.disc)})` : ""} + ${money(comp.extra)} de lo que no tiene:</div>
@@ -1732,7 +1746,7 @@ function vConviene() {
     ${shown.map((b, i) => `<tr class="${b === bst ? "top" : ""}${b.miss.length ? " inc" : ""}"><td>${b.miss.length ? "–" : i + 1}</td><td>${storeChip(b.sid, b.c)}${b.miss.length ? `<div class="miss">Le falta${b.miss.length > 1 ? "n" : ""}: ${b.miss.map(p => esc(shortName(p))).join(", ")}</div>` : ""}</td>
       <td class="r" data-l="Sin descuentos">${money(b.reg)}</td><td class="r okc${b.promoSave > 0 ? "" : " nil"}" data-l="Ofertas">${b.promoSave > 0 ? "−" + money(b.promoSave) : "—"}</td>
       <td class="${b.pay.promo ? "" : "nil"}" data-l="Medio de pago">${b.pay.promo ? `<span class="okc">−${money(b.pay.disc)}</span> ${esc(medioName(b.pay.promo))} ${b.pay.promo.pct}%<div class="sub">${esc(pagoTxt(b.pay.promo))} ${acumBadge(b.pay.promo, true)}</div>` : '<span class="sub">—</span>'}</td>
-      <td class="r${b.c === "online" ? "" : " nil"}" data-l="Envío">${b.c === "online" ? `${b.env ? money(b.env) : "gratis"}<div class="sub envf">${envFuente(b.sid, true)}</div>` : "—"}</td>
+      <td class="r${b.c === "online" ? "" : " nil"}" data-l="Envío">${b.c === "online" ? `${b.env ? money(b.env) : "gratis"}<div class="sub envf">${envFuente(b.sid, true)}</div>${minNota(b)}` : "—"}</td>
       <td class="r"><b>${money(b.total)}</b>${b.miss.length ? '<div class="sub">sin lo que falta</div>' : ""}</td>
       <td class="r" data-l="Diferencia">${b.miss.length || !bst ? "" : b === bst ? '<span class="tag g sm">la mejor</span>' : `+${money(b.total - bst.total)}<div class="sub">+${pct(b.total - bst.total, bst.total)}%</div>`}</td>
       <td>${cartBtn(b, true)}</td></tr>`).join("")}</tbody></table></div>
@@ -1761,6 +1775,7 @@ function vConviene() {
 function bindPlanner() {
   bindQty(vConviene);
   const cl = $(".cvlista"); if (cl) cl.ontoggle = () => { S.cvAbierta = cl.open; };   // recuerda si la dejaste abierta al cambiar cantidades
+  const ca = $("#ccact"); if (ca) ca.onclick = () => { desdeCarrito(); toast("Carrito traído"); vConviene(); };
   const fc = $("#fromcart"); if (fc) fc.onclick = () => { for (const [id, q] of Object.entries(LISTA)) PLAN[id] = Math.max(PLAN[id] || 0, q); savePlan(); toast("Carrito traído"); vConviene(); };
   const tc = $("#tocart"); if (tc) tc.onclick = () => { for (const [id, q] of Object.entries(PLAN)) LISTA[id] = Math.max(LISTA[id] || 0, q); saveLista(); toast("Productos enviados a tu carrito 🛒"); };
   const pc = $("#pclear"); if (pc) pc.onclick = () => { PLAN = {}; savePlan(); vConviene.auto = false; vConviene(); };
@@ -1872,11 +1887,14 @@ async function openProduct(id) {
       <div class="sa">${link(o)}<button class="linkbtn" type="button" data-aviso="${o.s}">¿Precio mal?</button>${o.p ? `<a class="go sec" data-mapa="${o.s}" href="${esc(mapaUrl(o.s))}" target="_blank" rel="noopener" title="Ver en Google Maps la sucursal más cercana y cómo llegar">${ic("navigation")} Cómo llegar</a>` : ""}<button class="btn sm${mine ? " sec" : ""}" data-inc="${id}" data-sid="${o.s}">${mine ? `✓ Elegido · sumar otro` : `🛒 Agregar desde ${esc(ST[o.s].name)}`}</button></div></div>`;
   };
   dr.innerHTML = `<div class="dh"><button type="button" class="zoomb" ${p.img ? `data-zoom="${p.id}" aria-label="Ver la foto más grande"` : "disabled aria-hidden=\"true\""}>${prodImg(p, "ph")}</button><div><h2 id="dtitle">${esc(p.name)}</h2>
-      <div class="sub">${esc(p.brand)} · en ${p.offers.length} ${p.offers.length === 1 ? "comercio" : "comercios"}</div></div>
+      <div class="sub">${MARCA_NO.has(nrm(p.brand || "").trim()) ? "" : esc(p.brand) + " · "}en ${p.offers.length} ${p.offers.length === 1 ? "comercio" : "comercios"}</div></div>
       <button class="x" id="dclose" aria-label="Cerrar">✕</button></div>
     <div class="db">
       <div class="box best">
         <div><div class="sub">Más barato hoy ${tip("sindto")}</div><div class="big">${money(b.v)}</div><div class="sub">${where(b)}${b.c === "online" ? ` · ${((ST[b.o.s] || {}).online || {}).envio ? `más envío ${money(ST[b.o.s].online.envio)} (${money(b.v + ST[b.o.s].online.envio)} en total)` : "envío según la tienda"}` : ` · <a data-mapa="${b.o.s}" href="${esc(mapaUrl(b.o.s))}" target="_blank" rel="noopener" title="Sucursal más cercana en Google Maps">${ic("navigation")} Cómo llegar</a>`}</div><div class="sub">${unitTxt(p, b.v)} ${unitTxt(p, b.v) ? tip("kg") : ""}</div></div>
+        ${(() => {   // revisión 16/12/2026: más de 40% por debajo del siguiente comercio suele ser un error de carga; se avisa, no se esconde
+          const sig = p.offers.filter(o => o.s !== b.o.s && !o.anom).map(clave).sort((x, y) => x - y)[0];
+          return sig && b.v < sig * 0.6 && !promoOf(b.o, b.c) ? `<div class="note raro">⚠️ Es mucho más barato que en los demás comercios (el siguiente sale ${money(sig)}). Puede ser una oferta o un error: confirmalo en la tienda antes de ir.</div>` : ""; })()}
         ${(() => { const mb = p.offers.filter(o => bultoDe(o, "tienda") && !o.anom && price1(o, "tienda") < b.v).sort((x, y) => price1(x, "tienda") - price1(y, "tienda"))[0]; return mb ? `<div class="sub bultonote">📦 En ${esc(ST[mb.s].name)}: ${money(price1(mb, "tienda"))} c/u, pero llevando el bulto de ${mb.bulto}.</div>` : ""; })()}
         ${bp && bp.v < b.v ? `<div class="bestpay"><div class="sub">Pagando hoy con descuento ${tip("condto")}</div><div class="big">${money(bp.v)}</div><div class="sub">${storeChip(bp.o.s, bp.c)} con <b>${esc(medioName(bp.pay.promo))}</b></div><div class="sub">${pagoIcon(bp.pay.promo)} ${esc(pagoTxt(bp.pay.promo))}</div></div>` : ""}
         ${pq.length ? `<div class="qnote">🏷️ ${esc(hint || qtyHint(p, 1))}</div>` : ""}

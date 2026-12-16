@@ -527,3 +527,41 @@ test("la búsqueda queda en la dirección y cada búsqueda nueva arranca arriba"
   await expect(page.locator("h1")).toContainText(/yerba/i);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(80);
 });
+
+// Revisión del 16/12/2026: Coto Digital pide $30.000 y Día Online $12.000 de compra mínima; el comparador elegía igual esas tiendas.
+test("¿Dónde conviene? no elige una tienda online si la compra no llega a su mínimo", async ({ page }) => {
+  await page.goto("#conviene"); await listo(page);
+  const r = await page.evaluate(`(() => {
+    ST.dia.online = Object.assign({}, ST.dia.online, { minimo: 12000 });
+    const p = D.products.find(x => { const o = offerAt(x, "dia"); return o && usable(o, "online", 1) && lineCost(o, "online", 1).total < 5000; });
+    if (!p) return { sin: true };
+    const items = [{ p, qty: 1 }], b = basketAt("dia", "online", items, 0);
+    const rk = rankAll(items, 0), primeroBajo = rk.findIndex(x => x.bajoMin), ultimoBien = rk.map(x => !x.bajoMin).lastIndexOf(true);
+    const sp = bestSplit(D.products.slice(0, 6).map(p => ({ p, qty: 1 })), 0);
+    return { bajo: b.bajoMin, orden: primeroBajo < 0 || ultimoBien < primeroBajo || rk[ultimoBien].miss.length > rk[primeroBajo].miss.length, split: !sp || sp.parts.every(x => !x.bajoMin) };
+  })()`);
+  test.skip(!!r.sin, "sin producto barato en Día online en estos datos");
+  expect(r.bajo).toBe(12000);
+  expect(r.orden).toBe(true);
+  expect(r.split).toBe(true);
+});
+
+// Revisión del 16/12/2026: el carrito decía 7 y el comparador seguía con 6 si no tocabas «Traer mi carrito».
+test("si el carrito cambia, ¿Dónde conviene? se actualiza solo (o avisa si ya cambiaste la lista)", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  const ids = await page.evaluate(`D.products.slice(0, 3).map(p => p.id)`);
+  await page.evaluate(`LISTA[${JSON.stringify(ids[0])}] = 1; saveLista();`);
+  await page.goto("#carrito"); await page.locator("#tocalc").click();
+  await expect(page).toHaveURL(/#conviene/);
+  await expect(page.locator("#view")).toContainText("Productos a comparar · 1");
+  await page.evaluate(`LISTA[${JSON.stringify(ids[1])}] = 1; saveLista(); location.hash = "carrito";`);
+  await page.evaluate(`location.hash = "conviene"`);
+  await expect(page.locator("#view")).toContainText("Productos a comparar · 2");
+  // si cambiaste la lista del comparador, no se pisa: avisa y deja elegir
+  await page.evaluate(`PLAN[${JSON.stringify(ids[2])}] = 1; savePlan(); LISTA[${JSON.stringify(ids[0])}] = 4; saveLista(); location.hash = "carrito";`);
+  await page.evaluate(`location.hash = "conviene"`);
+  await expect(page.locator("#ccambio")).toBeVisible();
+  await page.locator("#ccact").click();
+  await expect(page.locator("#view")).toContainText("Productos a comparar · 2");
+  await expect(page.locator("#ccambio")).toHaveCount(0);
+});

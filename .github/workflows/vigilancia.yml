@@ -9,13 +9,23 @@ permissions: { contents: write }   # write: solo para guardar el estado del moni
 jobs:
   vigilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: node scripts/vigilancia.mjs
         env: { VIGILANCIA_TXT: "${{ runner.temp }}/vigilancia.txt" }
+      # Robot de coherencia (revisión 16/12/2026): que la lista, la ficha, los rubros y los contadores de descuentos
+      # de la web publicada digan lo mismo. Si no, falla y llega el correo con el detalle.
+      - name: Robot de coherencia
+        if: always()
+        env: { BASE: "https://superbarato.com.ar/" }
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test tests/coherencia.spec.js --project=pc --retries=1 2>&1 | tee -a "$RUNNER_TEMP/coherencia.txt"
+          exit "${PIPESTATUS[0]}"
       # ¿la actualización diaria dejó de correr? (tarea programada que no se ejecutó en 30 h)
       - name: Tareas programadas al día
         if: always()
@@ -27,4 +37,6 @@ jobs:
       - name: Aviso con el detalle
         if: failure()
         env: { BREVO_API_KEY: "${{ secrets.BREVO_API_KEY }}" }
-        run: python3 scripts/alerta.py "la vigilancia diaria de la web" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ runner.temp }}/vigilancia.txt"
+        run: |
+          [ -s "${{ runner.temp }}/coherencia.txt" ] && { echo; echo "Robot de coherencia:"; tail -40 "${{ runner.temp }}/coherencia.txt"; } >> "${{ runner.temp }}/vigilancia.txt"
+          python3 scripts/alerta.py "la vigilancia diaria de la web" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ runner.temp }}/vigilancia.txt"

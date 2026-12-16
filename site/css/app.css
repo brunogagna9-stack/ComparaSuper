@@ -1670,8 +1670,8 @@ section.blk{margin-top:34px}
 .srow .sa .linkbtn{font-size:14px;color:var(--mut);padding:8px 0;margin:0}.srow .sa .linkbtn:disabled{text-decoration:none;cursor:default}
 .avm{border:0;padding:0;margin:10px 0}.avm legend{font-weight:700;margin-bottom:4px}.avm label{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:16px}.avm input{width:20px;height:20px;flex:none}.avl{display:block;font-size:14px;margin-top:4px}#avc{width:100%;box-sizing:border-box;margin:6px 0 10px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 /* Electro y hogar: aparte del súper, con otro color */
-.eband{display:flex;align-items:center;gap:16px;margin:8px 0 26px;padding:18px 20px;border-radius:var(--rad);background:linear-gradient(120deg,#1e3a5f,#2b5c8a);color:#fff;text-decoration:none}
-.eband .ee{font-size:34px;letter-spacing:4px;flex:none}.eband .et{display:flex;flex-direction:column;gap:4px;flex:1}.eband b{font-size:20px}.eband small{font-size:15px;opacity:.92}.eband .btn{flex:none;background:#fff;color:#1e3a5f}
-.ehero{background:linear-gradient(120deg,#1e3a5f,#2b5c8a);color:#fff;padding:22px 0}.ehero a{color:#fff;font-weight:600}.ehero h1{margin:8px 0 4px;font-size:clamp(26px,3.6vw,38px)}.ehero p{margin:0;font-size:17px;opacity:.92}
+.eband{display:flex;align-items:center;gap:16px;margin:8px 0 26px;padding:18px 20px;border-radius:var(--rad);background:linear-gradient(120deg,var(--g2),var(--g));color:#fff;text-decoration:none}
+.eband .ee{font-size:34px;letter-spacing:4px;flex:none}.eband .et{display:flex;flex-direction:column;gap:4px;flex:1}.eband b{font-size:20px}.eband small{font-size:15px;opacity:.92}.eband .btn{flex:none;background:#fff;color:#0b6346}
+.ehero{background:linear-gradient(120deg,var(--g2),var(--g));color:#fff;padding:22px 0}.ehero a{color:#fff;font-weight:600}.ehero h1{margin:8px 0 4px;font-size:clamp(26px,3.6vw,38px)}.ehero p{margin:0;font-size:17px;opacity:.92}
 .ehero+.wrap>.note{margin:16px 0 4px;font-size:15px}.icat small{font-weight:500}.fel{display:block;margin:10px 0 4px;font-weight:700}
 @media (max-width:640px){.eband{flex-wrap:wrap;padding:16px}.eband .ee{font-size:28px}.eband .btn{width:100%;text-align:center}}
