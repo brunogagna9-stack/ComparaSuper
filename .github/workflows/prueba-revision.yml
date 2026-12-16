@@ -1,0 +1,87 @@
+name: Prueba de rama revisión 16/12 (temporal)
+# Prueba los cambios de la revisión del 16/12/2026 antes de pasarlos a main. Se borra al terminar.
+on:
+  push:
+    branches: [prueba-revision-2026-12-16]
+permissions:
+  contents: write
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      # Precios del día: rama "datos" (la arma "Actualizar precios").
+      - name: Precios del día
+        run: |
+          if git fetch --depth=1 origin datos 2>/dev/null; then
+            git worktree add ../datos FETCH_HEAD && cp -r ../datos/site/data/. site/data/
+            echo "Precios: $(python3 -c 'import json;print(json.load(open("site/data/meta.json"))["updated"])')"
+          else echo "AVISO: no hay rama de datos, se usan los precios guardados en main"; fi
+      # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
+      - name: Separar electro y hogar
+        run: python3 scripts/electro.py site/data
+      - name: Descuentos de cada provincia y unificados (como al publicar)
+        run: |
+          if git fetch --depth=1 origin beta-datos 2>/dev/null && git worktree add ../datos_prov FETCH_HEAD; then
+            cp ../datos_prov/promos_modo.json data/promos_modo.json 2>/dev/null || true
+            cp site/data/meta.json ../datos_prov/meta.json
+            python3 scripts/promos_prov.py ../datos_prov || echo "AVISO: no se pudieron rearmar los descuentos por provincia"
+            for d in ../datos_prov/p/*/; do x=$(basename "$d"); mkdir -p "site/data/p/$x" && cp "$d/promos.json" "site/data/p/$x/" || true; done
+          fi
+          python3 scripts/unificar_promos.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instalar las herramientas de prueba
+        run: npm ci || npm install --no-audit --no-fund
+      - name: Instalar el navegador de prueba
+        run: npx playwright install --with-deps chromium
+      - name: Armar las páginas de descuentos (para probarlas)
+        run: python3 scripts/make_descuentos.py
+      - name: Armar las guías de precios (para probarlas)
+        run: python3 scripts/make_guias.py
+      - name: Revisar el código (Biome)
+        run: npx --yes @biomejs/biome@2 lint
+      - name: Probar la web (PC y celular)
+        run: npx playwright test
+      - name: Capturas para revisar a ojo (temporal)
+        if: always()
+        run: |
+          (cd site && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
+          cat > cap-prueba.mjs <<'JS'
+          import { chromium } from "@playwright/test";
+          const b = await chromium.launch();
+          for (const [n, w, h, m] of [["cel", 390, 844, true], ["pc1280", 1280, 800, false], ["pc1440", 1440, 900, false]]) {
+            const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: m, hasTouch: m, deviceScaleFactor: 1 });
+            const p = await c.newPage();
+            await p.goto("http://localhost:8123/#inicio"); await p.waitForTimeout(6000);
+            await p.screenshot({ path: `capturas-prueba/${n}-inicio.png` });
+            for (let i = 0; i < 5; i++) { await p.mouse.wheel(0, 400); await p.waitForTimeout(150); }
+            await p.waitForTimeout(600); await p.screenshot({ path: `capturas-prueba/${n}-bajando.png` });
+            for (const g of ["precios/yerba.html", "como-calculamos.html"]) { await p.goto(`http://localhost:8123/${g}`); await p.waitForTimeout(800); await p.screenshot({ path: `capturas-prueba/${n}-${g.replace(/\W/g, "_")}.png`, fullPage: true }); }
+            await c.close();
+          }
+          await b.close();
+          JS
+          mkdir -p capturas-prueba && node cap-prueba.mjs
+      - name: Subir las capturas a una rama aparte (temporal)
+        if: always()
+        run: |
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan capturas-tmp && git rm -rqf --cached . && git add -f capturas-prueba
+          git commit -qm "Capturas de prueba [skip ci]" && git push -f origin HEAD:refs/heads/capturas-prueba-revision
+      - name: Guardar el informe si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-pruebas
+          path: test-results
+          retention-days: 7
+      - name: Pruebas de Python
+        run: python3 tests/run_tests.py
+      - name: Peso (achicado, como al publicar)
+        run: |
+          npx --yes esbuild@0.25 site/js/app.js site/js/mapa.js site/js/provincias.js site/js/cuenta.js site/js/legal.js site/js/datos.js site/js/buscador.js site/js/motor.js site/js/asistente.js site/js/ticket.js site/js/aviso.js site/js/secciones.js --minify --target=es2020 --outdir=site/js --allow-overwrite
+          npx --yes --package=lightningcss-cli@1 lightningcss --minify --targets '>= 0.25%' site/css/app.css -o site/css/app.css
+          npx size-limit
