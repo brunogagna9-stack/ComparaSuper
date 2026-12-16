@@ -8,7 +8,7 @@ Salida:   site/data/products.json, site/data/history.json, site/data/promos.json
 Uso: python scripts/build_data.py
 """
 from zoneinfo import ZoneInfo
-import json, re, datetime as dt, unicodedata
+import json, re, datetime as dt, statistics, unicodedata
 from collections import Counter
 from pathlib import Path
 import acumulable
@@ -353,6 +353,23 @@ def hist_expandir(h):
     return {"dates": h["dates"], "series": series}
 
 
+def habitual(ser, n, bulto, known):
+    """Precio habitual de un producto: mediana del precio más barato de cada día (entre todos los comercios), en los
+    últimos 30 días con precio, sin contar el último. Hacen falta 14 días. No cuentan los mayoristas que venden por
+    bulto (su precio no es por unidad). Devuelve [mediana, días] (más un 1 si subió hace poco y volvió) o None.
+    La web lo usa igual en la lista y en la ficha (site/js/app.js, veredicto), así nunca se contradicen."""
+    serie = []
+    for i in range(n):
+        m = min((l[i] for s, l in ser.items() if s in known and s not in bulto and i < len(l) and l[i]), default=None)
+        if m:
+            serie.append(m)
+    ult = serie[-31:-1]
+    if len(ult) < 14:
+        return None
+    med = round(statistics.median(ult), 2)
+    return [int(med) if med == int(med) else med, len(ult)] + ([1] if max(serie[-8:-1]) > med * 1.05 else [])
+
+
 def build(snap, hist, stores, min_offers=1):
     known = {s["id"] for s in stores}
     groups = {}
@@ -429,8 +446,9 @@ def build(snap, hist, stores, min_offers=1):
         cat = next((c for c in (classify(i["name"]) for i in its) if c != OTROS[0]), OTROS[0])
         cat = electro.rubro(name, min((o.get("p") or o.get("po") for o in offers if o.get("p") or o.get("po")), default=None)) or cat   # Electro y hogar: apartado propio
         img = pack_img(IMGS.get(ean) or IMGS.get(ean.lstrip("0")))
+        hab = habitual(hist["series"].get(ean, {}), n, {o["s"] for o in offers if (o.get("bulto") or 0) > 1}, known)
         products.append({"id": ean, **({"img": img} if img else {}), "name": name, "brand": (first.get("brand") or "").title(), "cat": cat,
-                         "bq": round(bq, 4), "bu": bu, "offers": offers})
+                         "bq": round(bq, 4), "bu": bu, **({"hab": hab} if hab else {}), "offers": offers})
     products.sort(key=lambda p: p["name"])
     return products
 
@@ -480,7 +498,7 @@ def columnas(meta, products):
     sin comprimir y la web lo lee ~2,5 veces más rápido. Lo decodifica site/js/datos.js.
     Si aparece un campo que este formato no conoce, se guarda en el formato de siempre."""
     if any(k not in OFERTA_K and k != "s" for p in products for o in p["offers"] for k in o) or \
-       any(k not in ("id", "name", "brand", "cat", "bq", "bu", "img", "offers") for p in products for k in p):
+       any(k not in ("id", "name", "brand", "cat", "bq", "bu", "img", "hab", "offers") for p in products for k in p):
         return dict(meta, products=products)
     sids = sorted({o["s"] for p in products for o in p["offers"]})
     si = {s: i for i, s in enumerate(sids)}
@@ -501,7 +519,8 @@ def columnas(meta, products):
     return dict(meta, v=2, sids=sids, cats_i=cats, bus=bus,
                 P={"id": [p["id"] for p in products], "name": [p["name"] for p in products], "brand": [p.get("brand", "") for p in products],
                    "cat": [ci.get(p.get("cat"), -1) for p in products], "bq": [p.get("bq") for p in products],
-                   "bu": [bi[p["bu"]] if p.get("bu") else -1 for p in products], "img": [p.get("img") or 0 for p in products]},
+                   "bu": [bi[p["bu"]] if p.get("bu") else -1 for p in products], "img": [p.get("img") or 0 for p in products],
+                   **({"hab": [p.get("hab") or 0 for p in products]} if any(p.get("hab") for p in products) else {})},
                 O=[[oferta(o) for o in p["offers"]] for p in products])
 
 
@@ -523,6 +542,8 @@ def descolumnar(d):
              "bq": P["bq"][i], "bu": d["bus"][P["bu"][i]] if P["bu"][i] >= 0 else None, "offers": offers}
         if P["img"][i]:
             x["img"] = P["img"][i]
+        if P.get("hab") and P["hab"][i]:
+            x["hab"] = P["hab"][i]
         out.append(x)
     return out
 

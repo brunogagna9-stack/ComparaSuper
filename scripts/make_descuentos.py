@@ -26,6 +26,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 CANAL = {"tienda": "En el local", "online": "Online", "ambos": "En el local y online"}
 FUENTE = {"oficial": "página oficial", "relevamiento": "relevamiento de sitios oficiales", "prensa": "nota periodística"}
 ORDEN_TIPO = ["banco", "billetera", "tarjeta", "programa"]
+ZONA = {"AR-C": "en CABA", "AR-B": "en la provincia de Buenos Aires"}
 e = html.escape
 
 
@@ -152,6 +153,22 @@ class Armado:
         return sorted((p for p in self.promos if d in p.get("dias", [])),
                       key=lambda p: (bool(p.get("requiere")), -(p.get("pct") or 0), -(p.get("cuotas") or 0), p["id"]))
 
+    @staticmethod
+    def cuenta(ps):
+        """«22 descuentos (20 sin requisitos y 2 con requisitos o en cuotas)», con la misma regla que la web
+        (site/js/app.js, cuentaTxt): sin requisitos = con porcentaje y sin pedir nada más."""
+        a = sum(1 for p in ps if p.get("pct") and not p.get("requiere"))
+        b = len(ps) - a
+        t = f"{len(ps)} {'descuento' if len(ps) == 1 else 'descuentos'}"
+        return t + (f" ({a} sin requisitos" + (f" y {b} con requisitos o en cuotas" if b else "") + ")" if ps else "")
+
+    def por_zona(self, ps):
+        """Cuántos valen en CABA y cuántos en la provincia de Buenos Aires (lo que ve la web al elegir provincia)."""
+        if not any(p.get("provincias") for p in ps):
+            return ""
+        n = {k: sum(1 for p in ps if not p.get("provincias") or k in p["provincias"]) for k in ZONA}
+        return f" En CABA valen {n['AR-C']} y en la provincia de Buenos Aires {n['AR-B']}."
+
     def corto(self, p):
         """«25% en Coto», con el requisito si lo tiene (por ejemplo, solo jubilados)."""
         req = " y ".join(self.nombre(r) for r in p.get("requiere") or [])
@@ -181,6 +198,8 @@ class Armado:
             filas.append(("Solo para", f"<mark>{e(', '.join(req))}</mark>"))
         if para and p["medio"] != para:
             filas.append(("Cómo", f"Con tu cuenta o tarjeta de {e(self.nombre(para))}, pagando con {self.link_medio(p['medio'], prefijo)}"))
+        if p.get("provincias") and len(p["provincias"]) == 1 and p["provincias"][0] in ZONA:
+            filas.append(("Vale en", f"<mark>Solo {e(ZONA[p['provincias'][0]])}</mark>"))
         filas.append(("Días", e(self.dias_txt(p))))
         if p.get("pct"):
             t = f"{money(p['tope'])}" + (f" por {e(p['periodo_tope'])}" if p.get("periodo_tope") else "") if p.get("tope") else "Sin tope"
@@ -271,7 +290,7 @@ class Armado:
                          f'{"descuento" if len(ps) == 1 else "descuentos"}</small></summary>'
                          + ("".join(self.tarjeta(p) for p in ps) or '<p class="vacio">No hay descuentos cargados para ese día.</p>') + "</details>")
         cuerpo = f"""<h1>Descuentos de hoy en supermercados</h1>
-<p class="intro"><b>{e(cab)}</b>: {len(hoy)} {"descuento" if len(hoy) == 1 else "descuentos"} con bancos, billeteras y tarjetas en supermercados de CABA y GBA, de mayor a menor.</p>
+<p class="intro" id="cuenta-hoy"><b>{e(cab)}</b>: hay {self.cuenta(hoy)} con bancos, billeteras y tarjetas en supermercados de CABA y GBA, de mayor a menor.{self.por_zona(hoy)}</p>
 <p class="cambio" id="otrodia" hidden></p>
 <section id="dia-{d}" data-dia="{d}" class="hoy" aria-labelledby="th"><h2 id="th">Hoy, {e(DIAS[d])}</h2>
 {"".join(self.tarjeta(p) for p in hoy) or '<p class="vacio">Hoy no hay descuentos cargados.</p>'}</section>

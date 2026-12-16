@@ -310,10 +310,18 @@ test("en el celular, «¿Dónde conviene?» está en la barra de abajo", async (
 test("en CABA, los bancos de otras provincias van aparte y plegados en «Mis medios de pago»", async ({ page }) => {
   await page.goto("#inicio"); await listo(page);
   // P y modalMedios son de la página: se evalúan como texto, igual que en las otras pruebas
-  await page.evaluate(`(() => { P.medios.push({ id: "bchubut", name: "Banco del Chubut", tipo: "banco" }, { id: "bsantafe", name: "Banco Santa Fe", tipo: "banco" }); modalMedios(); })()`);
+  // Desde el 16/12/2026 los descuentos de MODO ya traen bancos de otras provincias: se agregan solo si faltan, y se
+  // cuentan todos los que hay (antes eran siempre 2).
+  const n = await page.evaluate(`(() => {
+    for (const m of [{ id: "bchubut", name: "Banco del Chubut", tipo: "banco" }, { id: "bsantafe", name: "Banco Santa Fe", tipo: "banco" }])
+      if (!P.medios.some(x => x.id === m.id)) P.medios.push(m);
+    modalMedios();
+    return P.medios.filter(m => BANCO_PROV[m.id] && BANCO_PROV[m.id] !== "AR-C").length;
+  })()`);
+  expect(n).toBeGreaterThanOrEqual(2);
   const otras = page.locator("#modal details.motras");
   await expect(otras).toHaveCount(1);
-  await expect(otras.locator("summary")).toContainText("Bancos de otras provincias (2)");
+  await expect(otras.locator("summary")).toContainText(`Bancos de otras provincias (${n})`);
   // aparece una sola vez, dentro de la parte plegada, y no se ve hasta abrirla
   const chubut = page.locator("#modal .mopt", { hasText: "Banco del Chubut" });
   await expect(chubut).toHaveCount(1);
@@ -461,4 +469,51 @@ test("electro y hogar va aparte: banner en el inicio, su propio apartado, y no s
   await expect(page.locator("#res .prod").first()).toContainText(/heladera|freezer/i);
   const enSuper = await page.evaluate('S.cat = ""; S.q = ""; results().filter(esE).length + destacadasTodas().filter(x => esE(x.p)).length');
   expect(enSuper).toBe(0);   // «Todos los productos» y las ofertas del inicio siguen siendo del súper
+});
+
+// Revisión del 16/12/2026: la lista decía «Precio más bajo en 60 días» o mostraba una flecha verde, y la ficha del
+// mismo producto decía «Precio normal». Ahora las dos usan la misma regla (veredicto). Se prueba con un precio
+// habitual armado a mano: 20% más barato, igual y 25% más caro.
+test("la tarjeta de la lista y la ficha dicen lo mismo del precio", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  const id = await page.evaluate(() => D.products.find(p => p.offers.length >= 2 && !p.offers.some(o => o.anom)).id);
+  for (const [f, buen, ficha] of [[0.8, true, /Buen precio/], [1, false, /Precio normal/], [1.25, false, /Más caro que lo habitual/]]) {
+    // como texto: BY, best, stFilter y card son de la web (igual que la prueba de las fichas)
+    const r = await page.evaluate(`(() => {
+      const p = BY[${JSON.stringify(id)}], b = best(p, stFilter()); p.hab = [b.v / ${f}, 30];
+      const c = card(p); return { buen: c.includes("Buen precio"), flecha: c.includes("▼"), igual: best(p).v === b.v };
+    })()`);
+    expect(r.igual).toBe(true);
+    expect(r.buen).toBe(buen);
+    if (!buen) expect(r.flecha).toBe(false);
+    await page.evaluate(`openProduct(${JSON.stringify(id)})`);
+    await expect(page.locator("#pbueno")).toContainText(ficha);
+    await page.evaluate("closeDrawer()");
+  }
+});
+
+// Revisión del 16/12/2026: el mismo día la portada decía 15 descuentos, «Descuentos por día» 19 y /descuentos/ 12.
+test("la portada y Descuentos por día cuentan los mismos descuentos de hoy", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  const enInicio = page.locator("#icuenta b");
+  await expect(enInicio).toContainText(/descuento/);
+  const n1 = await enInicio.textContent();
+  await page.goto("#pagos");
+  const enPagos = page.locator("#pcuenta b").first();
+  await expect(enPagos).toContainText(/descuento/);
+  expect(await enPagos.textContent()).toBe(n1);
+});
+
+// Revisión del 16/12/2026: al buscar otra cosa la lista quedaba a mitad de página, y la búsqueda no quedaba en la dirección.
+test("la búsqueda queda en la dirección y cada búsqueda nueva arranca arriba", async ({ page }) => {
+  await page.goto("#buscar?q=arroz"); await listo(page);
+  await expect(page.locator("#q")).toHaveValue("arroz");
+  await expect(page.locator("#rcount")).toContainText(/producto/);
+  await page.evaluate(() => scrollTo(0, 1500));
+  await page.locator("#q").click();
+  await page.locator("#q").fill("yerba");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#buscar\?q=yerba/);
+  await expect(page.locator("h1")).toContainText(/yerba/i);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(80);
 });

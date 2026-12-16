@@ -339,6 +339,61 @@ def test_paginas_de_descuentos():
     assert not ok and 'content="noindex, follow"' in p and "canonical" not in p
 
 
+def test_precio_habitual():
+    """Revisión del 16/12/2026: la lista decía «Precio más bajo en 60 días» y la ficha «Precio normal». Ahora las dos
+    usan el mismo precio habitual (build_data.habitual + app.js veredicto)."""
+    known = {"coto", "dia", "makro"}
+    # 20 días: el más barato de cada día es Día a 1000 (Makro vende por bulto y no cuenta); hoy, 800
+    ser = {"dia": [1000] * 19 + [800], "coto": [1100] * 20, "makro": [500] * 20, "otra": [10] * 20}
+    hab = bd.habitual(ser, 20, {"makro"}, known)
+    assert hab == [1000, 19], hab
+    assert bd.habitual({"dia": [1000] * 10}, 10, set(), known) is None       # menos de 14 días: no se sabe
+    sube = {"dia": [1000] * 15 + [1300, 1300, 1000, 1000, 1000]}                 # subió hace poco y volvió
+    assert bd.habitual(sube, 20, set(), known) == [1000, 19, 1]
+    prods = [{"id": "E1", "name": "A", "brand": "", "cat": "almacen", "bq": 1, "bu": "u", "hab": [1000, 19], "offers": [{"s": "dia", "p": 800}]},
+             {"id": "E2", "name": "B", "brand": "", "cat": "almacen", "bq": 1, "bu": "u", "offers": [{"s": "dia", "p": 900}]}]
+    d = bd.columnas({}, prods)
+    assert d.get("v") == 2 and d["P"]["hab"] == [[1000, 19], 0]
+    vuelta = bd.descolumnar(d)
+    assert vuelta[0]["hab"] == [1000, 19] and "hab" not in vuelta[1]
+    # build() lo calcula con el mismo historial que lee la web
+    hist = {"dates": [], "series": {}}
+    base = {"store": "dia", "ean": "E9", "name": "Arroz 1 kg", "brand": "N", "qty": 1, "unit": "kg"}
+    for i in range(16):
+        snap = {"date": f"2026-11-{i + 1:02d}", "items": [dict(base, price=1000 if i < 15 else 900)]}
+        bd.update_history(hist, snap)
+    assert bd.build(snap, hist, STORES)[0]["hab"] == [1000, 15]
+
+
+def test_descuentos_unificados():
+    """Revisión del 16/12/2026: la web, «Descuentos por día» y /descuentos/ mostraban 3 números distintos el mismo día.
+    Ahora los tres salen del mismo archivo: los de CABA y los de la provincia de Buenos Aires, juntos."""
+    import unificar_promos as up, make_descuentos as md
+    pr = lambda i, **k: dict({"id": i, "medio": "bna", "stores": ["dia"], "dias": [3], "pct": 20, "desde": "2026-12-01", "hasta": "2026-12-31"}, **k)
+    c = {"promos": [pr("a"), pr("c", stores=["coto"])], "relevado": "2026-12-15"}
+    b = {"promos": [pr("a", stores=["dia", "coto"]), pr("b", pct=10, requiere=["x"])], "relevado": "2026-12-16"}
+    u = up.sumar_amba(c, b)
+    ids = {p["id"]: p for p in u["promos"]}
+    assert set(ids) == {"a", "b", "c"} and sorted(ids["a"]["stores"]) == ["coto", "dia"] and "provincias" not in ids["a"]
+    assert ids["b"]["provincias"] == ["AR-B"] and ids["c"]["provincias"] == ["AR-C"]
+    assert md.Armado.cuenta(u["promos"]) == "3 descuentos (2 sin requisitos y 1 con requisitos o en cuotas)"
+    with tempfile.TemporaryDirectory() as tmp:
+        dd = Path(tmp)
+        for x, doc in (("c", c), ("b", b)):
+            (dd / "p" / x).mkdir(parents=True)
+            (dd / "p" / x / "promos.json").write_text(json.dumps(doc), encoding="utf-8")
+        up.main(dd)
+        assert {p["id"] for p in json.loads((dd / "promos.json").read_text(encoding="utf-8"))["promos"]} == {"a", "b", "c"}
+    # MODO solo reemplaza a la manual del mismo banco o billetera, y solo los días que cubre
+    import promos_prov as pp
+    modo = [dict(pr("m1", medio="modo", bancos=["bna"]), dias=[5, 6])]
+    man = [dict(pr("x1", medio="bna"), dias=[5, 6]), dict(pr("x2", medio="cuentadni"), dias=[1, 6]), dict(pr("x3", medio="bna"), dias=[1, 5])]
+    assert [(q["id"], q["dias"]) for q in pp.sacar_repetidas(man, modo)] == [("x2", [1, 6]), ("x3", [1])]
+    # la web usa la misma regla para contar (sin requisitos = con porcentaje y sin pedir nada más)
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    assert "const sinReq = pr => pr.pct > 0 && !needs(pr).length;" in app and "con requisitos o en cuotas" in app
+
+
 def test_inicio_con_canonica():
     s = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     assert '<link rel="canonical" href="https://superbarato.com.ar/">' in s

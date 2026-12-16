@@ -39,6 +39,15 @@ jobs:
       # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
       - name: Separar electro y hogar
         run: python3 scripts/electro.py site/data
+      - name: Descuentos de cada provincia y unificados (como al publicar)
+        run: |
+          if git fetch --depth=1 origin beta-datos 2>/dev/null && git worktree add ../datos_prov FETCH_HEAD; then
+            cp ../datos_prov/promos_modo.json data/promos_modo.json 2>/dev/null || true
+            cp site/data/meta.json ../datos_prov/meta.json
+            python3 scripts/promos_prov.py ../datos_prov || echo "AVISO: no se pudieron rearmar los descuentos por provincia"
+            for d in ../datos_prov/p/*/; do x=$(basename "$d"); mkdir -p "site/data/p/$x" && cp "$d/promos.json" "site/data/p/$x/" || true; done
+          fi
+          python3 scripts/unificar_promos.py
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -75,6 +84,15 @@ jobs:
       # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
       - name: Separar electro y hogar
         run: python3 scripts/electro.py site/data
+      - name: Descuentos de cada provincia y unificados (como al publicar)
+        run: |
+          if git fetch --depth=1 origin beta-datos 2>/dev/null && git worktree add ../datos_prov FETCH_HEAD; then
+            cp ../datos_prov/promos_modo.json data/promos_modo.json 2>/dev/null || true
+            cp site/data/meta.json ../datos_prov/meta.json
+            python3 scripts/promos_prov.py ../datos_prov || echo "AVISO: no se pudieron rearmar los descuentos por provincia"
+            for d in ../datos_prov/p/*/; do x=$(basename "$d"); mkdir -p "site/data/p/$x" && cp "$d/promos.json" "site/data/p/$x/" || true; done
+          fi
+          python3 scripts/unificar_promos.py
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -127,9 +145,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Páginas para compartir productos (vista previa en WhatsApp y Google)
-        continue-on-error: true
-        run: python scripts/make_pages.py
       # Precios y descuentos de cada provincia (los arma "Precios por provincia" y los guarda en la rama "beta-datos").
       - name: Datos de cada provincia
         continue-on-error: true
@@ -142,10 +157,23 @@ jobs:
           if [ -d _datos_prov/p ]; then
             rm -rf site/data/p && cp -r _datos_prov/p site/data/p
             echo "Datos de provincias: $(ls site/data/p | wc -l) carpetas"
+            cp _datos_prov/promos_modo.json data/promos_modo.json 2>/dev/null || true
           else
             echo "AVISO: no se encontraron los datos de las provincias (rama beta-datos)"
           fi
           rm -rf _datos_prov
+      # Los descuentos de cada provincia se rearman con los cargados a mano en main (si se corrige uno, se ve al publicar,
+      # sin esperar a "Precios por provincia") y con los de MODO del último día. Si falla, quedan los de la rama beta-datos.
+      - name: Descuentos de cada provincia (con los cargados a mano de hoy)
+        continue-on-error: true
+        run: '[ -d site/data/p ] && python scripts/promos_prov.py || true'
+      # Un solo juego de descuentos para la web y /descuentos/ (antes la portada, «Descuentos por día» y /descuentos/ daban 3 números).
+      - name: Unificar los descuentos (web y páginas /descuentos/)
+        continue-on-error: true
+        run: python scripts/unificar_promos.py
+      - name: Páginas para compartir productos (vista previa en WhatsApp y Google)
+        continue-on-error: true
+        run: python scripts/make_pages.py
       # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
       - name: Separar electro y hogar
         run: python3 scripts/electro.py site/data

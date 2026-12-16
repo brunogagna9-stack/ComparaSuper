@@ -366,6 +366,14 @@ function best(p, filter = null) {
   if (!b) for (const o of p.offers) for (const c of chans(o)) { if (filter && !filter.has(o.s)) continue; const v = price1(o, c); if (!b || v < b.v) b = { o, c, v }; }   // solo hay precios por bulto
   return b || { o: p.offers[0], c: allChans(p.offers[0])[0], v: price1(p.offers[0], allChans(p.offers[0])[0]) };
 }
+/* ¿el precio de hoy es bueno? Una sola regla para la lista y la ficha, así nunca se contradicen.
+   p.hab = [precio habitual, días, subió hace poco y volvió] (scripts/build_data.py, habitual):
+   ±5% del habitual es "normal"; más abajo, "Buen precio"; más arriba, "Más caro que lo habitual". */
+function veredicto(p, ahora) {
+  if (!p.hab || !(ahora > 0)) return null;
+  const [med, dias, sube] = p.hab, d = (ahora - med) / med;
+  return { med, dias, sube: !!sube, q: Math.round(Math.abs(d) * 100), k: d <= -0.05 ? "dn" : d >= 0.05 ? "up" : "" };
+}
 const hasPromo = p => p.offers.some(o => o.promo || o.promoo);
 const refPrice = o => o.p || o.po;
 function lineCost(o, c, qty) {
@@ -382,6 +390,13 @@ const offerAt = (p, sid) => p.offers.find(o => o.s === sid && !o.anom);   // los
 /* una promo cuenta para los cálculos si la persona tiene el medio (y lo que la promo además requiera, p. ej. ser jubilado).
    Sin "Mis medios" elegidos se usan todas, salvo las que piden una condición especial. */
 const needs = pr => (pr.requiere || []);
+/* UN SOLO CONTADOR de descuentos (revisión 16/12/2026): la portada, «Descuentos por día» y las páginas /descuentos/
+   cuentan lo mismo: los vigentes del día con % o cuotas. «Sin requisitos» = con % y sin pedir nada más (jubilados,
+   un plan del banco). Las páginas /descuentos/ usan la misma regla (scripts/make_descuentos.py, del_dia). */
+const promosDia = (d, ok = () => true) => P.promos.filter(pr => pr.dias.includes(d) && (pr.pct > 0 || pr.cuotas > 0) && ok(pr));
+const sinReq = pr => pr.pct > 0 && !needs(pr).length;
+const zonaPromos = () => (!PROV ? "CABA y GBA" : PROV === "AR-B" ? "provincia de Buenos Aires" : provNombre(PROV) || "tu provincia");
+const cuentaTxt = (l, cerca, mios) => { const a = l.filter(sinReq).length, b = l.length - a; return `<b>${l.length} ${l.length === 1 ? "descuento" : "descuentos"}</b> en ${mios ? "tus comercios de " : ""}${esc(zonaPromos())}${cerca ? " cerca tuyo" : ""}${l.length ? ` (${a} sin requisitos${b ? ` y ${b} con requisitos o en cuotas` : ""})` : ""}`; };
 const mineOk = pr => {
   if (pr.medio === "todos") return !MEDIOS || needs(pr).every(r => MEDIOS.includes(r));
   return MEDIOS ? (MEDIOS.includes(pr.medio) || (pr.bancos || []).some(b => MEDIOS.includes(b))) && needs(pr).every(r => MEDIOS.includes(r)) : !needs(pr).length;
@@ -695,13 +710,16 @@ function card(p) {
   const b = best(p, stFilter()), n = p.offers.length;
   /* la insignia de oferta es la del comercio cuyo precio se muestra; si la oferta es de otro, se dice de cuál
      (antes "20% de descuento" aparecía sobre "Más barato en Carrefour Maxi" cuando el 20% era de Día) */
-  const ptb = promoOf(b.o, b.c), otra = !ptb && p.offers.find(x => !x.anom && (x.promo || x.promoo));
+  const ptb = promoOf(b.o, b.c), v = veredicto(p, b.v);
+  /* una sola insignia (no tapan la foto). "Buen precio" sale de la misma regla que la ficha (veredicto). Ya no se
+     muestra "Oferta en otro comercio" (el precio de la tarjeta era de otro) ni "Precio más bajo en 60 días", que a
+     veces aparecía cuando la ficha decía "Precio normal" */
   const tags = [];
-  if (ptb) tags.push(`<span class="tag">🏷️ ${esc(ptb.txt)}</span>`);
-  else if (otra && ST[otra.s]) tags.push(`<span class="tag">🏷️ Oferta en ${esc(ST[otra.s].name)}</span>`);
-  else if (b.c === "online" && b.o.p && b.v < b.o.p) tags.push(`<span class="tag b">Más barato online</span>`);   // una sola insignia: no tapan la foto
-  else if (b.o.low) tags.push(`<span class="tag g">Precio más bajo en 60 días</span>`);
-  const dn = p.offers.find(x => x.chg && x.chg.pct < 0 && !x.anom);
+  if (v && v.k === "dn") tags.push(`<span class="tag g">Buen precio</span>`);
+  else if (ptb) tags.push(`<span class="tag">🏷️ ${esc(ptb.txt)}</span>`);
+  else if (b.c === "online" && b.o.p && b.v < b.o.p) tags.push(`<span class="tag b">Más barato online</span>`);
+  /* la flecha verde de "bajó" solo si la ficha no dice que está normal o caro */
+  const dn = (!v || v.k === "dn") && p.offers.find(x => x.chg && x.chg.pct < 0 && !x.anom);
   return `<article class="prod" data-open="${p.id}" tabindex="0" aria-label="${esc(p.name)}: desde ${money(b.v)} en ${esc(chanName(b.o.s, b.c))}">
     ${prodImg(p, "ph")}
     <div class="tags">${tags.join("")}</div>
@@ -864,7 +882,8 @@ function canasta() {
 function vInicio() {
   setTab("inicio");
   const day = S.iday ?? HOY;
-  const delDia = d => P.promos.filter(pr => pr.dias.includes(d) && pr.pct > 0 && (!needs(pr).length || mineOk(pr)) && promoCerca(pr) && pr.stores.some(mio));
+  const delDia = d => promosDia(d, pr => pr.pct > 0 && (!needs(pr).length || mineOk(pr)) && promoCerca(pr) && pr.stores.some(mio));
+  const cuenta = d => promosDia(d, pr => promoCerca(pr) && pr.stores.some(mio));
   const fv = pr => pr.stores.some(x => FAV.has(x)) ? 1 : 0;
   const promos = delDia(day).sort((a, b) => (mineOk(b) - mineOk(a)) || (fv(b) - fv(a)) || b.pct - a.pct);
   const pcard = pr => `<div class="pcard${MEDIOS && mineOk(pr) ? " mine" : ""}"><div class="ptop"><div class="pct">${pr.pct}%<small>${topeTxt(pr)}${pr.tope ? " " + tip("tope") : ""}</small></div>
@@ -874,7 +893,7 @@ function vInicio() {
         ${pr.tope ? `<div class="tline">Ahorrás el máximo si comprás hasta <b>${money(pr.tope / pr.pct * 100)}</b></div>` : ""}</div>
         <div class="pbtns"><button class="linkbtn agl" data-agendar="${pr.id}">${ic("calendar")} Agendar</button> ${basesBtns(pr, true)}</div></div>`;
   const tile = st => { const src = (CFG.logos || {})[st.id]; return `<a class="stile" href="#buscar" data-tienda="${st.id}" title="Ver productos de ${esc(st.name)}">${src ? `<img src="${esc(src)}" alt="${esc(st.name)}" loading="lazy">` : `<span class="stn" style="color:${esc(st.color || "var(--ink)")}">${esc(st.name)}</span>`}</a>`; };
-  const nTodos = P.promos.filter(pr => pr.dias.includes(day) && promoCerca(pr)).length, diaTxt = day === HOY ? "hoy" : `el ${DIAS[day].toLowerCase()}`;
+  const todosDia = cuenta(day), diaTxt = day === HOY ? "hoy" : `el ${DIAS[day].toLowerCase()}`;
   const cats = catsS().filter(c => c.id !== "otros"), ecats = catsE();
   $("#view").innerHTML = `
   <section class="hero2"><div class="wrap">
@@ -897,8 +916,8 @@ function vInicio() {
       <nav class="icats" aria-label="Categorías">${cats.map(c => `<a class="icat" href="#c-${c.id}"><span class="e" aria-hidden="true">${c.emoji}</span><span>${esc(c.name)}</span></a>`).join("")}</nav></section>
     <section class="blk" id="ifil-ofertas"><div class="blk-h"><h2>Ofertas destacadas de hoy</h2><a href="#ofertas">Ver todas las ofertas →</a></div><div class="ifila"></div></section>
     <section class="blk"><div class="blk-h"><h2>${ic("credit-card")} Descuentos con tu banco o billetera · ${day === HOY ? `hoy ${DIAS[day].toLowerCase()}` : DIAS[day].toLowerCase()}</h2><a href="#pagos" data-semana>Ver todos los beneficios →</a></div>
-      <div class="week">${DIAS.map((d, i) => `<button class="day${i === day ? " on" : ""}" data-iday="${i}" aria-pressed="${i === day}">${DCORTO[i]}${i === HOY ? '<span class="hoy">HOY</span>' : ""}<small>${delDia(i).length} desc.</small></button>`).join("")}</div>
-      <p class="sub isub">Estos descuentos se usan ${diaTxt} sin trámites extra. En <a href="#pagos" data-semana>Descuentos por día</a> están los ${nTodos}, con cuotas sin interés y promos con requisitos.</p>
+      <div class="week">${DIAS.map((d, i) => `<button class="day${i === day ? " on" : ""}" data-iday="${i}" aria-pressed="${i === day}">${DCORTO[i]}${i === HOY ? '<span class="hoy">HOY</span>' : ""}<small>${cuenta(i).length} desc.</small></button>`).join("")}</div>
+      <p class="sub isub" id="icuenta">${diaTxt === "hoy" ? "Hoy hay" : `El ${DIAS[day].toLowerCase()} hay`} ${cuentaTxt(todosDia, CERCA, misOn())}. Abajo están los que se usan sin trámites extra${todosDia.length > promos.length ? `; los demás, en <a href="#pagos" data-semana>Descuentos por día</a>` : ""}.</p>
       ${P.promos.length < 10 ? `<div class="note warn">🔄 Estamos actualizando los descuentos de este mes. En los próximos días vas a ver todos los nuevos.</div>` : ""}
       ${MEDIOS ? "" : `<p class="sub isub">¿Querés ver solo los de tus tarjetas? <a href="#" data-medios>Elegí tus medios de pago</a>.</p>`}
       <div class="chips" style="margin:0 0 10px">${misChip()}</div>
@@ -1115,7 +1134,7 @@ function results() {
   const memo = f => { const m = new Map(); return p => { let v = m.get(p); if (v === undefined) { v = f(p); m.set(p, v); } return v; }; };
   const pr = memo(p => best(p, flt).v);
   const spread = p => { const vs = p.offers.flatMap(o => allChans(o).map(c => price1(o, c))); return vs.length < 2 ? 0 : (Math.max(...vs) - Math.min(...vs)) / Math.max(...vs); };
-  const drop = p => Math.min(0, ...p.offers.map(o => (o.chg && !o.anom ? o.chg.pct : 0)));
+  const drop = p => ((v => v && v.k !== "dn")(veredicto(p, pr(p))) ? 0 : Math.min(0, ...p.offers.map(o => (o.chg && !o.anom ? o.chg.pct : 0))));   // "Más bajaron": no si la ficha dice normal o más caro
   const un = memo(p => perUnit(p, pr(p)) ?? 1e12), sp = memo(spread), dr = memo(drop);
   const sorters = { relev: (a, b) => (orden ? orden.get(a.id) - orden.get(b.id) : 0) || (b.offers.length - a.offers.length) || ((b.img ? 1 : 0) - (a.img ? 1 : 0)) || (pr(a) - pr(b)), precio: (a, b) => pr(a) - pr(b), unidad: (a, b) => un(a) - un(b),
     ahorro: (a, b) => sp(b) - sp(a), baja: (a, b) => dr(a) - dr(b), nombre: (a, b) => a.name.localeCompare(b.name, "es") };
@@ -1138,7 +1157,7 @@ function pager(total, page, id, per = PAGE) {
 const VISTAS = { m: { t: "Íconos grandes", d: "3 columnas", i: "▦", per: 15 }, s: { t: "Íconos chicos", d: "5 columnas", i: "▪", per: 35 }, l: { t: "Lista", d: "50 por página", i: "☰", per: 50 } };
 S.vista = VISTAS[LS.get("cs_vista", "m")] ? LS.get("cs_vista", "m") : "m";
 function lrow(p) {
-  const b = best(p, stFilter()), pr = p.offers.find(x => x.promo || x.promoo), pt = pr && (pr.promo || pr.promoo);
+  const b = best(p, stFilter()), pt = promoOf(b.o, b.c);   // la oferta del comercio del precio que se muestra, como en la tarjeta
   return `<div class="lrow" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}">${prodImg(p, "li")}
     <div class="ln"><b>${conTam(p)}</b>${pt ? ` <span class="tag sm">🏷️ ${esc(pt.txt)}</span>` : ""}</div>
     <div class="lw">${where(b)}</div>
@@ -1202,7 +1221,7 @@ function vBuscar() {
     $("#fopen").textContent = nf ? `Filtros (${nf})` : "Filtros";
     $("#fclose").textContent = r.length ? `Ver ${r.length.toLocaleString("es-AR")} ${r.length === 1 ? "producto" : "productos"}` : "Sin resultados";
   };
-  $$("input[name=cat]").forEach(i => i.onchange = () => { S.bpage = 1; S.cat = i.value; setHash(S.cat ? "#c-" + S.cat : "#buscar"); const st = $("#filters").scrollTop; vBuscar(); $("#filters").scrollTop = st; });
+  $$("input[name=cat]").forEach(i => i.onchange = () => { S.bpage = 1; S.cat = i.value; setHash(S.cat ? "#c-" + S.cat : qHash()); const st = $("#filters").scrollTop; vBuscar(); $("#filters").scrollTop = st; });
   $$("input[name=can]").forEach(i => i.onchange = () => { S.bpage = 1; S.canal = i.value; draw(); });
   $$("input[name=st]").forEach(i => i.onchange = () => { S.bpage = 1; i.checked ? S.stores.add(i.value) : S.stores.delete(i.value); draw(); });
   $("#stall").onclick = () => { S.stores.clear(); $$("input[name=st]").forEach(i => (i.checked = false)); draw(); };
@@ -1221,7 +1240,7 @@ function vBuscar() {
   $("#fclose").onclick = () => { setF(false); $("#view").scrollIntoView(); };
   $("#fx").onclick = () => setF(false);
   $("#fback").onclick = () => setF(false);
-  $("#freset").onclick = () => { S.cat = ""; S.stores.clear(); S.onlyPromo = false; S.sintacc = S.propia = S.cerca = false; S.canal = "ambos"; S.bpage = 1; setHash("#buscar"); vBuscar(); };
+  $("#freset").onclick = () => { S.cat = ""; S.stores.clear(); S.onlyPromo = false; S.sintacc = S.propia = S.cerca = false; S.canal = "ambos"; S.bpage = 1; setHash(qHash()); vBuscar(); };
   document.body.classList.toggle("noscroll", !!S.fopen);
   draw();
 }
@@ -1242,10 +1261,11 @@ function destacadas() {   // las 8 primeras, de «mis comercios» si están acti
 }
 function destacadasTodas() {
   if (destacadasTodas.de === D.products) return destacadasTodas.xs;   // mismos datos: mismo resultado
+  /* una oferta del comercio cuyo precio la ficha llamaría "normal" o "más caro" (veredicto) no se destaca */
   const vistos = new Set();   // un producto una sola vez (antes se buscaba repetido en toda la lista: muy lento)
   destacadasTodas.xs = D.products.filter(p => p.img && p.offers.length >= 2 && !esE(p)).flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]]
     .filter(([c, pr]) => pr && base(o, c)).map(([c, pr]) => ({ p, o, c, pr, off: 1 - pr.pu / base(o, c) }))))
-    .filter(x => x.off >= 0.15 && x.off <= 0.7).sort((a, b) => b.p.offers.length - a.p.offers.length || b.off - a.off)
+    .filter(x => x.off >= 0.15 && x.off <= 0.7 && (v => !v || v.k === "dn")(veredicto(x.p, x.pr.pu))).sort((a, b) => b.p.offers.length - a.p.offers.length || b.off - a.off)
     .filter(x => !vistos.has(x.p.id) && vistos.add(x.p.id));
   destacadasTodas.de = D.products;
   return destacadasTodas.xs;
@@ -1386,7 +1406,7 @@ function vPagos() {
   setTab("pagos");
   const day = S.pday;
   const okF = pr => (S.pstore ? pr.stores.includes(S.pstore) : pr.stores.some(mio)) && (!S.pmine || mineOk(pr)) && (!S.ptipo || medio(pr).tipo === S.ptipo) && promoCerca(pr);
-  const list = P.promos.filter(pr => pr.dias.includes(day) && okF(pr)).sort((a, b) => b.pct - a.pct || (b.cuotas || 0) - (a.cuotas || 0));
+  const list = promosDia(day, okF).sort((a, b) => b.pct - a.pct || (b.cuotas || 0) - (a.cuotas || 0));
   const cellPct = (sid, d) => Math.max(0, ...P.promos.filter(pr => pr.stores.includes(sid) && pr.dias.includes(d) && (S.pmine ? mineOk(pr) : (!needs(pr).length || mineOk(pr))) && (!S.ptipo || medio(pr).tipo === S.ptipo)).map(pr => pr.pct));
   const ej = P.promos.some(p => p.ejemplo);
   $("#view").innerHTML = `<div class="wrap"><section class="blk">
@@ -1398,13 +1418,14 @@ function vPagos() {
     <details class="box legend-pay"><summary><b>¿QR, tarjeta física, MODO o celular? Cómo no confundirse</b> <span class="sub">— tocá para ver</span></summary>
       <p class="sub">Muchas promos aplican solo con una forma de pago. Pagar con la misma tarjeta pero de otra manera (por ejemplo, con QR en vez del plástico) puede dejarte sin el descuento.</p>
       <div class="hpgrid">${Object.values(P.formas_pago).map(f => `<div class="hp"><span class="i">${f.i}</span><div><b>${esc(f.t)}</b><div class="sub">${esc(f.d)}</div></div></div>`).join("")}</div></details>
-    <div class="week">${DIAS.map((d, i) => `<button class="day${i === day ? " on" : ""}" data-day="${i}">${DCORTO[i]}${i === HOY ? '<span class="hoy">HOY</span>' : ""}<small>${P.promos.filter(pr => pr.dias.includes(i) && okF(pr)).length} desc.</small></button>`).join("")}</div>
+    <div class="week">${DIAS.map((d, i) => `<button class="day${i === day ? " on" : ""}" data-day="${i}">${DCORTO[i]}${i === HOY ? '<span class="hoy">HOY</span>' : ""}<small>${promosDia(i, okF).length} desc.</small></button>`).join("")}</div>
     <div class="fbar">
       <div class="chips"><button class="chip${S.ptipo ? "" : " on"}" data-pt="">Todos</button>${Object.entries(P.tipos).map(([k, v]) => `<button class="chip${S.ptipo === k ? " on" : ""}" data-pt="${k}">${esc(v)}</button>`).join("")}</div>
       ${storeSelect("pstore", S.pstore)}
       <label class="chip" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="pmine" ${S.pmine ? "checked" : ""} ${MEDIOS ? "" : "disabled"}> Solo mis medios</label>
     </div>
-    <h2 style="font-size:18px;margin:18px 0 10px">${DIAS[day]}${day === HOY ? " (hoy)" : ""}: ${list.length} ${list.length === 1 ? "beneficio" : "beneficios"}</h2>
+    <h2 style="font-size:18px;margin:18px 0 10px">${DIAS[day]}${day === HOY ? " (hoy)" : ""}: ${list.length} ${list.length === 1 ? "descuento" : "descuentos"}</h2>
+    <p class="sub" id="pcuenta">${S.pstore || S.pmine || S.ptipo || misOn() ? `Con los filtros que elegiste. Sin filtros hay ${cuentaTxt(promosDia(day, promoCerca), CERCA)}.` : `${cuentaTxt(list, CERCA)}.`}</p>
     ${list.length ? `<details class="acumleg"><summary><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> ¿Qué significa «se acumula»?</summary><p>Indica si el descuento del banco o la billetera <b>se suma a las ofertas del propio súper</b> (2x1, 2.ª unidad al 70%, precios rebajados). Si <b>no se acumula</b>, en los productos que ya están en oferta pagás el precio de oferta o el de lista con el descuento, no las dos cosas. En «¿Dónde conviene mi compra?» ya lo tenemos en cuenta.</p><p>«Se suma a otros descuentos de bancos» quiere decir que las bases solo hablan de otros descuentos bancarios o de MODO, sin aclarar nada sobre las ofertas del súper. Debajo de cada aviso figura la frase de las bases en que nos basamos y el enlace para leerlas. Si dice «sin datos», conviene mirar las bases antes de pagar.</p><p>Aparte de eso, <b>dos descuentos por medio de pago nunca se suman</b> en una misma compra: pagás con un solo medio.</p></details>` : ""}
     <div class="plist">${list.map(promoCard).join("") || `<div class="empty">No hay beneficios para ese día con esos filtros.</div>`}</div>
 
@@ -1855,7 +1876,7 @@ async function openProduct(id) {
       <button class="x" id="dclose" aria-label="Cerrar">✕</button></div>
     <div class="db">
       <div class="box best">
-        <div><div class="sub">Más barato sin descuentos ${tip("sindto")}</div><div class="big">${money(b.v)}</div><div class="sub">${where(b)}${b.c === "online" ? ` · ${((ST[b.o.s] || {}).online || {}).envio ? `más envío ${money(ST[b.o.s].online.envio)} (${money(b.v + ST[b.o.s].online.envio)} en total)` : "envío según la tienda"}` : ` · <a data-mapa="${b.o.s}" href="${esc(mapaUrl(b.o.s))}" target="_blank" rel="noopener" title="Sucursal más cercana en Google Maps">${ic("navigation")} Cómo llegar</a>`}</div><div class="sub">${unitTxt(p, b.v)} ${unitTxt(p, b.v) ? tip("kg") : ""}</div></div>
+        <div><div class="sub">Más barato hoy ${tip("sindto")}</div><div class="big">${money(b.v)}</div><div class="sub">${where(b)}${b.c === "online" ? ` · ${((ST[b.o.s] || {}).online || {}).envio ? `más envío ${money(ST[b.o.s].online.envio)} (${money(b.v + ST[b.o.s].online.envio)} en total)` : "envío según la tienda"}` : ` · <a data-mapa="${b.o.s}" href="${esc(mapaUrl(b.o.s))}" target="_blank" rel="noopener" title="Sucursal más cercana en Google Maps">${ic("navigation")} Cómo llegar</a>`}</div><div class="sub">${unitTxt(p, b.v)} ${unitTxt(p, b.v) ? tip("kg") : ""}</div></div>
         ${(() => { const mb = p.offers.filter(o => bultoDe(o, "tienda") && !o.anom && price1(o, "tienda") < b.v).sort((x, y) => price1(x, "tienda") - price1(y, "tienda"))[0]; return mb ? `<div class="sub bultonote">📦 En ${esc(ST[mb.s].name)}: ${money(price1(mb, "tienda"))} c/u, pero llevando el bulto de ${mb.bulto}.</div>` : ""; })()}
         ${bp && bp.v < b.v ? `<div class="bestpay"><div class="sub">Pagando hoy con descuento ${tip("condto")}</div><div class="big">${money(bp.v)}</div><div class="sub">${storeChip(bp.o.s, bp.c)} con <b>${esc(medioName(bp.pay.promo))}</b></div><div class="sub">${pagoIcon(bp.pay.promo)} ${esc(pagoTxt(bp.pay.promo))}</div></div>` : ""}
         ${pq.length ? `<div class="qnote">🏷️ ${esc(hint || qtyHint(p, 1))}</div>` : ""}
@@ -1889,7 +1910,7 @@ async function openProduct(id) {
   $("#pmasb").onclick = e => { e.stopPropagation(); openProduct.menu = !openProduct.menu; $("#pmenu").hidden = !openProduct.menu; $("#pmasb").setAttribute("aria-expanded", openProduct.menu);
     if (openProduct.fin) { openProduct.fin(); openProduct.fin = null; }
     if (openProduct.menu) openProduct.fin = flotar($("#pmasb"), $("#pmenu"), "bottom-end"); };
-  buenPrecio(p, b.v);
+  buenPrecio(p, b.v, !!promoOf(b.o, b.c));
   /* «¿Precio mal?»: el formulario está en js/aviso.js y se baja solo al tocarlo */
   $$("[data-aviso]", dr).forEach(x => x.onclick = () => lib("js/aviso.js").then(() => window.avisoPrecio(p, x.dataset.aviso, x), () => toast("No se pudo cargar. Revisá tu conexión y probá de nuevo.")));
   $("#phist").ontoggle = () => { openProduct.hist = $("#phist").open; if (openProduct.hist) chartU(p, openProduct.dias ?? 30); };
@@ -1931,8 +1952,20 @@ function closeDrawer() {
 }
 
 /* una línea con lo que pasó con el precio más bajo desde que lo seguimos (sin gráficos) */
-async function buenPrecio(p, ahora) {
-  const h = await hist([p.id]), el = $("#pbueno"); if (!el || openProduct.id !== p.id) return;
+async function buenPrecio(p, ahora, oferta) {
+  const el = $("#pbueno"); if (!el) return;
+  /* el veredicto (Buen precio / normal / más caro) usa la misma regla que la tarjeta de la lista: veredicto() */
+  const v = veredicto(p, ahora);
+  if (v) {
+    const hab = `su precio habitual de los últimos ${v.dias} días (${money(v.med)})`;
+    const [t, c] = v.k === "dn" ? [`${ic("trending-down")} <b>Buen precio:</b> ${v.q}% por debajo de ${hab}`, "dn"]
+      : v.k === "up" ? [`${ic("trending-up")} <b>Más caro que lo habitual:</b> ${v.q}% por encima de ${hab}`, "up"]
+      : [`${ic("minus")} <b>Precio normal:</b> está en ${hab}${oferta ? ". El comercio lo anuncia como oferta, pero es lo que suele costar" : v.sube ? ". Subió hace poco y volvió: si lo anuncian como oferta, no lo es" : ""}`, ""];
+    el.innerHTML = `<span class="chg ${c}">${t}</span>`;
+    return;
+  }
+  /* sin historial suficiente para saber el precio habitual: solo cómo se movió desde que lo seguimos */
+  const h = await hist([p.id]); if (openProduct.id !== p.id || !$("#pbueno")) return;
   const ser = histSer(h, p.id), n = h.dates.length; if (!ser || n < 3) return;
   const blt = s => (o => o && bultoDe(o, "tienda"))(p.offers.find(x => x.s === s));   // precio por bulto (mayoristas): no cuenta
   const minDia = i => { let m = null; for (const [s, l] of Object.entries(ser)) if (ST[s] && !FUERA.has(s) && !blt(s) && l[i]) m = m == null ? l[i] : Math.min(m, l[i]); return m; };
@@ -1941,20 +1974,11 @@ async function buenPrecio(p, ahora) {
   const min = Math.min(...serie), ini = serie[0], dias = n === 1 ? "" : `desde el ${desde}`;
   const pct = Math.round((ahora - ini) / ini * 100);
   let t = "", c = "";
-  /* ¿oferta real o inflada? Precio habitual = mediana del más barato de cada día de los últimos 30 (sin hoy); hacen
-     falta 14 días. Sin precios por bulto de mayoristas, para no comparar contra un precio que no es por unidad. */
-  const ult = serie.slice(-31, -1);
-  if (ult.length >= 14) {
-    const med = mediana(ult), d = (ahora - med) / med, q = Math.round(Math.abs(d) * 100), hab = `su precio habitual de los últimos ${ult.length} días (${money(med)})`;
-    [t, c] = d <= -.05 ? [`${ic("trending-down")} <b>Buen precio:</b> ${q}% por debajo de ${hab}`, "dn"]
-      : d >= .05 ? [`${ic("trending-up")} <b>Más caro que lo habitual:</b> ${q}% por encima de ${hab}`, "up"]
-      : [`${ic("minus")} <b>Precio normal:</b> está en ${hab}${Math.max(...serie.slice(-8, -1)) > med * 1.05 ? ". Subió hace poco y volvió: si lo anuncian como oferta, no lo es" : ""}`, ""];
-  }
-  else if (ahora <= min && ahora < Math.max(...serie)) { t = `${ic("trending-down")} Es el precio más bajo ${dias}`; c = "dn"; }
+  if (ahora <= min && ahora < Math.max(...serie)) { t = `${ic("trending-down")} Es el precio más bajo ${dias}`; c = "dn"; }
   else if (pct <= -3) { t = `${ic("trending-down")} Bajó ${Math.abs(pct)}% ${dias} (falta historial para saber si es una oferta real)`; c = "dn"; }
   else if (pct >= 3) { t = `${ic("trending-up")} Subió ${pct}% ${dias}` + (min < ahora ? ` · llegó a estar a ${money(min)}` : ""); c = "up"; }
   else { t = `${ic("minus")} Precio estable ${dias}`; c = ""; }
-  el.innerHTML = `<span class="chg ${c}">${t}</span>`;
+  $("#pbueno").innerHTML = `<span class="chg ${c}">${t}</span>`;
 }
 /* historial de precios con uPlot (licencia MIT): liviano, se puede tocar para ver el precio de cada día */
 let UP_P = null;
@@ -2184,6 +2208,14 @@ if (history.state && history.state.ov && history.state.ov !== "drawer") { OV.sal
 /* ir a otra sección justo después de cerrar una ventana (espera a que termine el "atrás" de la ventana) */
 function irA(h) { if (OV.saltar) OV.ir = "#" + h; else location.hash = h; }
 function setHash(h) { history.replaceState(history.state, "", h); OV.h = location.hash; }
+/* la búsqueda queda en la dirección (#buscar?q=yerba): se puede compartir, guardar o volver con «atrás» */
+const qHash = () => (S.q ? `#buscar?q=${encodeURIComponent(S.q)}` : "#buscar");
+const enBuscar = () => /^#buscar(\?|$)/.test(location.hash);
+/* mostrar los resultados de S.q: cada búsqueda nueva arranca arriba de todo (antes quedaba a mitad de página) */
+function irBuscar() {
+  if (enBuscar()) { setHash(qHash()); vBuscar(); scrollTo({ top: 0, left: 0, behavior: "instant" }); }
+  else { route.arriba = true; location.hash = qHash().slice(1); }
+}
 
 /* ---------- navegación ---------- */
 function route() {
@@ -2201,6 +2233,11 @@ function route() {
   if (h.startsWith("p-")) { if (!$("#view").dataset.v) { closeDrawer.under = "inicio"; vInicio(); $("#view").dataset.v = "inicio"; openProduct.fresh = true; } openProduct(h.slice(2)); return; }
   if (!$("#drawer").hidden) { $("#drawer").hidden = true; $("#scrim").hidden = $("#modal").hidden; document.body.style.overflow = ""; ovForget("drawer"); }
   let v = h;
+  if (h.startsWith("buscar?")) {   // #buscar?q=… (link compartido, «atrás» o recarga)
+    const q = (new URLSearchParams(h.slice(7)).get("q") || "").trim();
+    if (q !== S.q) { S.q = q; S.cat = ""; S.bpage = 1; }
+    $("#q").value = q; v = "buscar";
+  }
   if (h.startsWith("c-")) { S.cat = h.slice(2); S.q = ""; $("#q").value = ""; v = "buscar"; }
   if (v === "lista") v = "carrito";   // enlaces viejos
   const [v0, sec] = v.split("-");
@@ -2210,7 +2247,8 @@ function route() {
   ({ mapa: vMapa, inicio: vInicio, buscar: vBuscar, ofertas: vOfertas, pagos: vPagos, carrito: vCarrito, cuenta: vCuenta, conviene: vConviene, como: vComo, legal: vLegal, sugerencias: vSugerencias, super: vSuper, comparar: vComparar, electro: vElectro }[v] || vInicio)();
   /* al pasar a otra sección, arrancar arriba (antes quedaba a mitad de página, en la altura de la sección anterior).
      No se toca al redibujar la misma (búsqueda, filtros) ni al abrir o cerrar una ficha, para no perder el lugar. */
-  if (antes && antes !== v && v0 !== "nosotros" && v0 !== "legal") scrollTo({ top: 0, left: 0, behavior: "instant" });
+  if ((route.arriba || (antes && antes !== v)) && v0 !== "nosotros" && v0 !== "legal") scrollTo({ top: 0, left: 0, behavior: "instant" });
+  route.arriba = false;
   $("#view").dataset.v = v; closeDrawer.under = h;
   contar(v); cmpBar();
 }
@@ -2251,9 +2289,9 @@ $("#abtn").onclick = modalAvisos;
 $("#themebtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; LS.set("cs_tema", t); applyTheme(t); if (!$("#drawer").hidden && location.hash.startsWith("#p-")) openProduct.hist && chartU(BY[location.hash.slice(3)], openProduct.dias ?? 30); };
 // si alguien buscó antes de que cargara el programa (el formulario ya no recarga la página), se hace la búsqueda ahora
 if (window.__qpend && $("#q").value.trim()) setTimeout(() => $("#hform").requestSubmit(), 0);
-$("#hform").onsubmit = e => { e.preventDefault(); clearTimeout(qsugDraw.t); qsugShow(false); guardarBusq($("#q").value); $("#q").blur(); S.q = $("#q").value.trim(); S.cat = ""; location.hash === "#buscar" ? vBuscar() : (location.hash = "buscar"); };
-$("#q").addEventListener("input", () => { clearTimeout(route.t); if (location.hash !== "#buscar") return;   // fuera de Productos: solo se abre la lista; se pasa con Enter o al elegir
-  route.t = setTimeout(() => { S.bpage = 1; S.q = $("#q").value.trim(); S.cat = ""; vBuscar(); }, 250); });
+$("#hform").onsubmit = e => { e.preventDefault(); clearTimeout(qsugDraw.t); qsugShow(false); guardarBusq($("#q").value); $("#q").blur(); S.q = $("#q").value.trim(); S.cat = ""; S.bpage = 1; irBuscar(); };
+$("#q").addEventListener("input", () => { clearTimeout(route.t); if (!enBuscar()) return;   // fuera de Productos: solo se abre la lista; se pasa con Enter o al elegir
+  route.t = setTimeout(() => { const q = $("#q").value.trim(), nueva = q !== S.q; S.bpage = 1; S.q = q; S.cat = ""; setHash(qHash()); vBuscar(); if (nueva) scrollTo({ top: 0, left: 0, behavior: "instant" }); }, 250); });
 /* cambio de sección con una transición suave (función nativa del navegador; si no la tiene, cambia como siempre) */
 /* una transición que se corta porque empezó otra (navegar rápido) no es un error: se descarta en silencio */
 function sinAviso(t) { for (const k of ["ready", "finished", "updateCallbackDone"]) t[k] && t[k].catch(() => {}); return t; }
@@ -2340,12 +2378,12 @@ $("#qsug").addEventListener("keydown", e => {
 $("#qsug").addEventListener("click", e => {
   const t = e.target.closest("[data-qs]");
   if (e.target.closest("[data-borrarbusq]")) { e.stopPropagation(); BUSQ = []; LS.set("cs_busq", BUSQ); recientesDraw(); $("#q").focus(); return; }
-  if (t) { guardarBusq(t.dataset.qs); $("#q").value = t.dataset.qs; S.q = t.dataset.qs; S.cat = ""; S.bpage = 1; qsugShow(false); $("#q").blur(); location.hash === "#buscar" ? vBuscar() : (location.hash = "buscar"); return; }
+  if (t) { guardarBusq(t.dataset.qs); $("#q").value = t.dataset.qs; S.q = t.dataset.qs; S.cat = ""; S.bpage = 1; qsugShow(false); $("#q").blur(); irBuscar(); return; }
   const op = e.target.closest("[data-open]");
   if (op) {   // producto de la lista: pasa a Productos con esa búsqueda y abre el producto
     e.stopPropagation(); qsugShow(false); $("#q").blur();
     S.q = $("#q").value.trim(); S.cat = ""; S.bpage = 1; guardarBusq(S.q);
-    if (location.hash !== "#buscar") { location.hash = "buscar"; setTimeout(() => openProduct(op.dataset.open), 60); } else { vBuscar(); openProduct(op.dataset.open); }
+    if (!enBuscar()) { route.arriba = true; location.hash = qHash().slice(1); setTimeout(() => openProduct(op.dataset.open), 60); } else { setHash(qHash()); vBuscar(); openProduct(op.dataset.open); }
     return;
   }
   if (e.target.closest("a")) { qsugShow(false); $("#q").blur(); }
@@ -2382,7 +2420,7 @@ document.addEventListener("click", e => { const sh = $("#bsheet"); if (!sh.hidde
 /* ---------- explicaciones con la "i" ---------- */
 const GLOS = {
   kg: ["Precio por kilo, litro o unidad", "Cuánto sale 1 kg, 1 litro o 1 unidad de ese producto. Sirve para comparar paquetes de distinto tamaño. Solo se puede comparar entre productos que se miden igual (kilos con kilos, litros con litros), y no dice nada de la calidad."],
-  sindto: ["Precio sin descuentos", "El precio de góndola, sin contar promos de bancos ni billeteras. Ya incluye las ofertas del propio comercio, si hay."],
+  sindto: ["Más barato hoy", "El precio de góndola de hoy, sin contar promos de bancos ni billeteras. Ya incluye las ofertas del propio comercio, si hay."],
   condto: ["Pagando con descuento", "Lo que te queda pagando hoy con un banco, billetera o tarjeta que tenga promo en ese comercio. Tenés que pagar como dice «Cómo pagar»."],
   oferta: ["Oferta del comercio", "Una rebaja que pone el propio súper (2x1, 2da al 70%, % de descuento). La tenés pagues como pagues."],
   bancaria: ["Descuento con medio de pago", "Una promo de un banco, billetera o tarjeta: solo vale si pagás con ese medio, ese día y de la forma indicada."],

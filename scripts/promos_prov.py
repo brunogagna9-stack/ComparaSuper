@@ -9,10 +9,11 @@ Dónde vale cada promo:
   - si trae "provincias", solo ahí;
   - si no, en las provincias donde está alguna de sus cadenas (según los precios de esa provincia).
   Cuenta DNI solo en Buenos Aires y Ciudadanía Porteña solo en CABA.
-Si una promo de MODO repite una cargada a mano (misma cadena, mismo día y mismo porcentaje), queda la de MODO,
-que es la que se actualiza sola.
+Si una promo de MODO repite una cargada a mano (misma cadena, mismo día, mismo porcentaje y el mismo banco o
+billetera), queda la de MODO, que es la que se actualiza sola. Si la manual vale otros días más, esos días quedan.
+(Hasta el 16/12/2026 no se miraba el banco: una de Cuenta DNI en Día se perdía porque MODO tenía otra del 20% en Día.)
 
-Uso: python scripts/promos_prov.py
+Uso: python scripts/promos_prov.py [carpeta_de_datos_de_la_web]   (por defecto site/data)
 """
 import json, sys, datetime as dt
 from pathlib import Path
@@ -42,7 +43,30 @@ def clave(pr):
     return (tuple(sorted(pr["stores"])), pr["pct"], pr.get("cuotas") or 0)
 
 
-def main():
+def mismo_medio(manual, modo):
+    """¿La de MODO es del mismo banco o billetera que la manual? (MODO trae los bancos que participan)."""
+    return manual["medio"] in ({modo["medio"], "modo"} | set(modo.get("bancos") or []))
+
+
+def sacar_repetidas(manual, modo_promos):
+    """Las manuales que MODO ya trae se descartan; si la manual vale más días, se queda con los que MODO no cubre."""
+    out = []
+    for pr in manual:
+        cubre = set()
+        for m in modo_promos:
+            if clave(m) == clave(pr) and mismo_medio(pr, m):
+                cubre |= set(m["dias"])
+        dias = [d for d in pr["dias"] if d not in cubre]
+        if not dias:
+            continue
+        out.append(pr if len(dias) == len(pr["dias"]) else dict(pr, dias=dias))
+    return out
+
+
+def main(site=None):
+    global SITE
+    if site:
+        SITE = Path(site)
     hoy = dt.date.today().isoformat()
     amba = load(DATA / "promos_pago.json")
     reg = load(DATA / "promos_regionales.json", {"medios": [], "comercios": {}, "promos": []})
@@ -68,36 +92,37 @@ def main():
         pr.setdefault("provincias", SOLO.get(pr["medio"]))
         manual.append(pr)
     manual += reg["promos"]
-    # MODO manda: se descartan las manuales que repite (misma cadena, %, cuotas y algún día en común)
-    vistos = {}
-    for pr in modo["promos"]:
-        vistos.setdefault(clave(pr), []).append(set(pr["dias"]))
-    todas = [pr for pr in manual if not any(set(pr["dias"]) & d for d in vistos.get(clave(pr), []))] + modo["promos"]
+    # MODO manda: se descartan las manuales que repite (misma cadena, %, cuotas, banco y día)
+    todas = sacar_repetidas(manual, modo["promos"]) + modo["promos"]
     todas = [pr for pr in todas if (pr.get("hasta") or "9999") >= hoy]
     acumulable.aplicar(todas, modo["promos"])      # ¿se acumula con otras promos?
     exclusiones.aplicar(todas, modo["promos"])      # para qué productos no vale
     resumen = []
+    # en CABA y GBA, las cadenas que seguimos aunque hoy no tengan precios (ej. Josimar): sus descuentos se muestran igual
+    # (antes salían en /descuentos/ y no en la web al elegir CABA o Buenos Aires)
+    nuestras = {st["id"]: st["name"] for st in (load(DATA / "stores.json", {}) or {}).get("stores", [])}
     for code, nombre in PROVS:
         hay = cadenas_de(code)
+        sin_precios = {sid: nm for sid, nm in nuestras.items() if sid not in hay} if code in AMBA else {}
         out_p, usados_c = [], set()
         for pr in todas:
             provs = pr.get("provincias")
             if provs is not None:
                 if code not in provs:
                     continue
-            elif not any(s in hay for s in pr["stores"]):
+            elif not any(s in hay or s in sin_precios for s in pr["stores"]):
                 continue
             q = {k: v for k, v in pr.items() if k not in ("provincias", "comercio")}
-            q["stores"] = [s for s in pr["stores"] if s in hay or s in comercios]
+            q["stores"] = [s for s in pr["stores"] if s in hay or s in comercios or s in sin_precios]
             if not q["stores"]:
                 continue
             for s in q["stores"]:
-                if s in comercios:
+                if s in comercios or s in sin_precios:
                     usados_c.add(s)
             out_p.append(q)
         com = {}
         for cid in usados_c:
-            c = comercios[cid]
+            c = comercios.get(cid) or {"name": sin_precios[cid]}
             com[cid] = {"name": c["name"]}
             lista = (c.get("lista") or {}).get(code)
             if lista:
@@ -114,4 +139,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

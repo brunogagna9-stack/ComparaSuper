@@ -32,6 +32,7 @@
         });
         const x = { id: P.id[i], name: P.name[i], brand: P.brand[i], cat: P.cat[i] >= 0 ? d.cats_i[P.cat[i]] : "", bq: P.bq[i], bu: P.bu[i] >= 0 ? d.bus[P.bu[i]] : null, offers };
         if (P.img[i]) x.img = P.img[i];
+        if (P.hab && P.hab[i]) x.hab = P.hab[i];   // precio habitual [mediana, días, subió hace poco] (scripts/build_data.py, habitual)
         L[i] = x;
       }
     }
