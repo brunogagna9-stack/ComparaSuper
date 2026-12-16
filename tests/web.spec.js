@@ -211,7 +211,8 @@ test("asistente: entiende preguntas naturales, usa la ficha abierta y no inventa
   expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de las sucursales del");
   const hel = await pregunta("¿Cuánto sale una heladera?");
   expect(hel).toContain("#c-e-heladeras"); expect(hel).not.toMatch(/[Dd]esodorante/);
-  expect(await pregunta("¿Qué descuentos hay con Cuenta DNI?")).toContain('href="descuentos/cuenta-dni.html"');
+  expect(await pregunta("¿Qué descuentos hay con Mercado Pago?")).toContain('href="descuentos/mercado-pago.html"');
+  expect(await pregunta("¿Qué descuentos hay con Cuenta DNI?")).toMatch(/descuentos\/cuenta-dni\.html|no tengo descuentos cargados con/);   // en CABA no hay
   expect(await pregunta("¿Qué es el tope de reintegro?")).toContain("lo máximo que te devuelven");
   expect(await pregunta("¿Los precios son de hoy?")).toContain("SEPA");
   expect(await pregunta("¿Cuánto cuesta el kilo de asado?")).toContain("no tenemos precios de cortes de carne fresca");

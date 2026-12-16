@@ -73,6 +73,9 @@ function botPromos(q, mios) {
   // «ofertas en Carrefour» habla del súper, no de la Tarjeta Carrefour (salvo que diga «tarjeta»)
   const meds = P.medios.filter(m => m.id !== "todos" && m.id !== "credito" && (w(corto(m)) || (m.id.length > 3 && w(m.id))) && (/tarjeta/.test(n) || !sts.some(st => nrm(st.name) === corto(m))));
   if (sts.length && !meds.length && /oferta/.test(n) && !/descuent|banco|billetera|tarjeta/.test(n)) return botTienda(sts[0]);
+  // un banco o billetera conocido que no tiene descuentos en esta zona (Cuenta DNI en CABA): decirlo, no mostrar todos
+  const falta = !meds.length && !sts.length && (n.match(/cuenta dni|banco provincia|bapro|uala|brubank|naranja x|personal pay|mercado pago|galicia|santander|bbva|macro|nacion|banco ciudad|icbc|patagonia|supervielle|credicoop|hipotecario|comafi|prex|lemon|openbank|reba/) || [])[0];
+  if (falta) return `En ${esc(zonaPromos())} no tengo descuentos cargados con «${esc(falta)}». <a href="descuentos/">Ver los descuentos que sí hay →</a>`;
   const queDia = day < 0 && /que dia|cuando|mejor dia|dia conviene/.test(n);
   if (day < 0 && !meds.length && !sts.length) day = HOY;
   const filtro = d => P.promos.filter(pr => pr.pct > 0 && (!mios || mineOk(pr)) && (d < 0 || pr.dias.includes(d)) && (!meds.length || meds.some(m => pr.medio === m.id || (pr.bancos || []).includes(m.id))) && (!sts.length || sts.some(st => pr.stores.includes(st.id))));
