@@ -1,0 +1,47 @@
+name: Prueba de rama (temporal)
+on:
+  push:
+    branches: [prueba-mejoras-2026-12-12]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      # Precios del día: rama "datos" (la arma "Actualizar precios").
+      - name: Precios del día
+        run: |
+          if git fetch --depth=1 origin datos 2>/dev/null; then
+            git worktree add ../datos FETCH_HEAD && cp -r ../datos/site/data/. site/data/
+            echo "Precios: $(python3 -c 'import json;print(json.load(open("site/data/meta.json"))["updated"])')"
+          else echo "AVISO: no hay rama de datos, se usan los precios guardados en main"; fi
+      # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
+      - name: Separar electro y hogar
+        run: python3 scripts/electro.py site/data
+      - name: Descuentos de cada provincia y unificados (como al publicar)
+        run: |
+          if git fetch --depth=1 origin beta-datos 2>/dev/null && git worktree add ../datos_prov FETCH_HEAD; then
+            cp ../datos_prov/promos_modo.json data/promos_modo.json 2>/dev/null || true
+            cp site/data/meta.json ../datos_prov/meta.json
+            python3 scripts/promos_prov.py ../datos_prov || echo "AVISO: no se pudieron rearmar los descuentos por provincia"
+            for d in ../datos_prov/p/*/; do x=$(basename "$d"); mkdir -p "site/data/p/$x" && cp "$d/promos.json" "site/data/p/$x/" || true; done
+          fi
+          python3 scripts/unificar_promos.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instalar las herramientas de prueba
+        run: npm ci || npm install --no-audit --no-fund
+      - name: Instalar el navegador de prueba
+        run: npx playwright install --with-deps chromium
+      - name: Armar las páginas de descuentos (para probarlas)
+        run: python3 scripts/make_descuentos.py
+      - name: Revisar el código (Biome)
+        run: npx --yes @biomejs/biome@2 lint
+      - name: Probar la web (PC y celular)
+        run: npx playwright test
+      - name: Peso (achicado, como al publicar)
+        run: |
+          npx --yes esbuild@0.25 site/js/app.js site/js/mapa.js site/js/provincias.js site/js/cuenta.js site/js/legal.js site/js/datos.js site/js/buscador.js site/js/motor.js site/js/asistente.js site/js/ticket.js site/js/aviso.js site/js/secciones.js --minify --target=es2020 --outdir=site/js --allow-overwrite
+          npx --yes --package=lightningcss-cli@1 lightningcss --minify --targets '>= 0.25%' site/css/app.css -o site/css/app.css
+          npx size-limit
