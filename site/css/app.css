@@ -1353,7 +1353,7 @@ table.rk-t thead th{font-size:12px;text-transform:uppercase;letter-spacing:.03em
 /* celular: el botón de ayuda se corre al bajar (no tapa precios) y vuelve al subir, junto con el encabezado */
 @media (max-width:640px){
   .fabs{transition:transform .2s ease}
-  header.site.min ~ .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% + 16px))}
+  html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% + 16px))}
 }
 @media (prefers-reduced-motion:reduce){.fabs{transition:none}}
 /* inicio: accesos rápidos a las herramientas principales */

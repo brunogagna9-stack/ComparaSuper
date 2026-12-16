@@ -121,11 +121,11 @@ test("sin medios de pago elegidos, ¿Dónde conviene? no resta descuentos de tar
 });
 
 
-test("en el celular, modo oscuro y tamaño de letra están en el menú Más y el encabezado es bajo", async ({ page }) => {
+test("en el celular, modo oscuro está en el menú Más y el encabezado es bajo (la letra quedó a la vista arriba)", async ({ page }) => {
   test.skip(!esCelular(page), "solo en el celular");
   await page.goto("#inicio"); await listo(page);
   await expect(page.locator("#themebtn")).toBeHidden();
-  expect(await page.locator("header.site").evaluate(e => e.offsetHeight)).toBeLessThan(170);
+  expect(await page.locator("header.site").evaluate(e => e.offsetHeight)).toBeLessThanOrEqual(180);
   await page.locator("#bmore").click();
   await page.locator("#bsheet [data-tema]").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -363,7 +363,7 @@ test.describe("enlaces a las tiendas", () => {
   });
 });
 
-test("en PC, los botones de arriba quedan solo con ícono y el buscador se agranda al tocarlo, sin cambiar de fila", async ({ page }) => {
+test("en PC, los botones de arriba tienen ícono y una palabra, y el buscador se agranda al tocarlo, sin cambiar de fila", async ({ page }) => {
   test.skip(esCelular(page), "en el celular el encabezado es otro");
   for (const ancho of [1024, 1180, 1280, 1440]) {
     await page.setViewportSize({ width: ancho, height: 800 });
@@ -373,7 +373,7 @@ test("en PC, los botones de arriba quedan solo con ícono y el buscador se agran
     expect(n).toBeGreaterThanOrEqual(3);
     for (let i = 0; i < n; i++) {
       const b = botones.nth(i), caja = await b.boundingBox();
-      expect(caja.width, `botón ${i} a ${ancho}px`).toBeLessThanOrEqual(46);   // solo el ícono
+      expect(caja.width, `botón ${i} a ${ancho}px`).toBeLessThanOrEqual(96);   // ícono con su palabra debajo (revisión 16/12)
       expect((await b.getAttribute("aria-label")) || (await b.innerText()) || (await b.getAttribute("title"))).toBeTruthy();   // con nombre accesible
     }
     await expect(page.locator("#themebtn")).toHaveAccessibleName(/Modo (oscuro|claro)/);
@@ -577,9 +577,9 @@ test("el botón de letra está a la vista arriba, cada ícono del encabezado tie
   await expect(page.locator("#hsize")).toHaveText("Aa");
   // al bajar, el botón de ayuda se corre fuera de la pantalla; al subir vuelve
   const fuera = () => page.locator("#fabs").evaluate(e => e.getBoundingClientRect().left >= innerWidth);
-  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(120); }
+  for (let i = 1; i <= 6; i++) { await page.evaluate(`scrollTo(0, ${i * 400})`); await page.waitForTimeout(150); }
   await expect.poll(fuera).toBe(true);
-  for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(120); }
+  for (let i = 1; i <= 3; i++) { await page.evaluate(`scrollTo(0, ${2400 - i * 300})`); await page.waitForTimeout(150); }
   await expect.poll(fuera).toBe(false);
 });
 
