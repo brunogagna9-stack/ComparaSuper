@@ -389,7 +389,8 @@ test("en PC, los botones de arriba tienen ícono y una palabra, y el buscador se
     expect(await page.evaluate(`[...document.querySelectorAll("#qsug svg")].every(s => getComputedStyle(s).position === "static")`), "íconos de sugerencias al lado del texto").toBe(true);
     // todo en una fila y nada se sale de la pantalla
     const tops = await page.evaluate(`[...document.querySelectorAll(".hin .hbtn")].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().top))`);
-    expect(new Set(tops).size, `botones en una fila a ${ancho}px`).toBe(1);
+    const cajas = await page.evaluate(`JSON.stringify([...document.querySelectorAll(".hin > *")].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return [b.id || b.className, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }))`);
+    expect(new Set(tops).size, `botones en una fila a ${ancho}px: ${cajas}`).toBe(1);
     const sobra = await page.evaluate(`(() => { const h = document.querySelector(".hin"); const r = [...h.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().right); return Math.max(...r) - document.documentElement.clientWidth; })()`);
     expect(sobra, `encabezado a ${ancho}px`).toBeLessThanOrEqual(0);
     // al terminar de escribir (Escape) vuelve a su tamaño; los botones siguen en su fila
