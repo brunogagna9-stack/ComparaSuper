@@ -565,3 +565,20 @@ test("si el carrito cambia, ¿Dónde conviene? se actualiza solo (o avisa si ya 
   await expect(page.locator("#view")).toContainText("Productos a comparar · 2");
   await expect(page.locator("#ccambio")).toHaveCount(0);
 });
+
+// Revisión del 16/12/2026, tanda 3: letra y botones para todas las edades.
+test("el botón de letra está a la vista arriba, cada ícono del encabezado tiene su palabra y «Ayuda» no tapa al bajar", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  await expect(page.locator("#hsize")).toBeVisible();
+  for (const t of ["Mis medios", "Mi carrito"]) await expect(page.locator("header.site .hin .hbtn .hl", { hasText: t })).toBeVisible();
+  await page.locator("#hsize").click();
+  await expect(page.locator("#hsize")).toHaveText("Aa+");
+  await page.locator("#hsize").click(); await page.locator("#hsize").click();
+  await expect(page.locator("#hsize")).toHaveText("Aa");
+  // al bajar, el botón de ayuda se corre fuera de la pantalla; al subir vuelve
+  const fuera = () => page.locator("#fabs").evaluate(e => e.getBoundingClientRect().left >= innerWidth);
+  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 400); await page.waitForTimeout(120); }
+  await expect.poll(fuera).toBe(true);
+  for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(120); }
+  await expect.poll(fuera).toBe(false);
+});

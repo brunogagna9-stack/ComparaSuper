@@ -2177,7 +2177,9 @@ new MutationObserver(() => { clearTimeout(fadeAll.t); fadeAll.t = setTimeout(fad
   addEventListener("scroll", () => {
     if (tick) return; tick = true;
     requestAnimationFrame(() => {
-      tick = false; const y = scrollY;
+      tick = false; const y = scrollY, H = document.documentElement;
+      /* «baja»: se está bajando la página; el botón «Ayuda» se corre para no tapar «Agregar» (css/app.css) */
+      if (y < 90 || y < lastY - 10) H.classList.remove("baja"); else if (y > lastY + 6) H.classList.add("baja");
       if (!cel.matches || y < 90 || !$("#qsug").hidden || document.activeElement === $("#q")) set(false);
       else if (y > lastY + 6) set(true);
       else if (y < lastY - 10) set(false);

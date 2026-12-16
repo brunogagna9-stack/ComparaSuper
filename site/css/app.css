@@ -1343,7 +1343,7 @@ table.rk-t thead th{font-size:12px;text-transform:uppercase;letter-spacing:.03em
 
 /* celular: encabezado más bajo; modo oscuro y tamaño de letra pasan al menú "Más" */
 @media (max-width:640px){
-  #themebtn,#hsize{display:none}
+  #themebtn{display:none}
   #mbtn .hl{display:none}
   .hin{row-gap:8px}
   .logo{flex-basis:auto}
@@ -1675,3 +1675,28 @@ section.blk{margin-top:34px}
 .ehero{background:linear-gradient(120deg,var(--g2),var(--g));color:#fff;padding:22px 0}.ehero a{color:#fff;font-weight:600}.ehero h1{margin:8px 0 4px;font-size:clamp(26px,3.6vw,38px)}.ehero p{margin:0;font-size:17px;opacity:.92}
 .ehero+.wrap>.note{margin:16px 0 4px;font-size:15px}.icat small{font-weight:500}.fel{display:block;margin:10px 0 4px;font-weight:700}
 @media (max-width:640px){.eband{flex-wrap:wrap;padding:16px}.eband .ee{font-size:28px}.eband .btn{width:100%;text-align:center}}
+
+/* ---- revisión 16/12, tanda 3: letra y botones para todas las edades ----
+   1) Una palabra debajo de cada ícono del encabezado, en PC y en el celular (el dibujo queda en su círculo).
+   2) En el celular el botón de letra «Aa» queda a la vista arriba, al lado de la ubicación (antes estaba en «Más»).
+   3) El botón «Ayuda» se corre al bajar la página (no tapa «Agregar») y vuelve al subir, en todas las pantallas. */
+header.site .hin .hbtn{flex-direction:column;justify-content:flex-start;align-items:center;width:auto;height:auto;min-width:50px;min-height:0;padding:0 2px;gap:3px;border-radius:12px;background:none!important;color:#fff}
+header.site .hin .hbtn .ic,header.site .hin .hbtn .cart-ic{box-sizing:content-box;width:20px;height:20px;padding:9px;border-radius:50%;background:rgba(0,0,0,.2);flex:none;transition:background-color .15s}
+header.site .hin .hbtn:hover .ic{background:rgba(0,0,0,.32)}
+header.site .hin .hbtn.theme .ic{background:rgba(255,255,255,.95);color:#14201b}
+[data-theme="dark"] header.site .hin .hbtn.theme .ic{background:#26352e;color:#ffd77a}
+header.site .hin .hbtn.cart{color:#fff}
+header.site .hin .hbtn.cart .cart-ic{background:var(--y);color:#2b1d00}
+header.site .hin .hbtn .hl{display:block!important;position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;clip-path:none!important;font-size:11.5px;font-weight:600;line-height:1.1;white-space:nowrap}
+header.site .hin .hbtn .badge{position:absolute;top:-4px;right:0}
+header.site .hin .hbtn .dot{top:2px;right:6px}
+@media (max-width:640px){
+  header.site .hin .hbtn{min-width:46px}
+  header.site .hin .hbtn .ic,header.site .hin .hbtn .cart-ic{width:19px;height:19px;padding:8px}
+  header.site .hin .hbtn .hl{font-size:11px}
+  .hrow2 #hsize{display:inline-flex;align-items:center;min-height:36px;flex:none}
+}
+html.letra1 header.site .hin .hbtn .hl{font-size:12.5px}html.letra2 header.site .hin .hbtn .hl{font-size:13.5px}
+.fabs{transition:transform .2s ease}
+html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% + 24px))}
+@media (prefers-reduced-motion:reduce){.fabs{transition:none}}
