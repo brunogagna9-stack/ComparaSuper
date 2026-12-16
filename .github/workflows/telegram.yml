@@ -1,0 +1,73 @@
+name: Canal de Telegram (bajas del día)
+
+# Una vez por día, cuando termina la actualización de precios (14:00 de Argentina), arma el mensaje con las bajas
+# reales del día (scripts/telegram_bajas.py: el mismo criterio del cartel «¿Es buen momento para comprar?»).
+# NO MANDA NADA hasta que estén las tres cosas: el secreto TELEGRAM_BOT_TOKEN, el secreto TELEGRAM_CHAT_ID y la
+# variable TELEGRAM_ENVIAR con el valor 1. Mientras tanto, cada corrida deja la vista previa del mensaje en su resumen.
+# Para apagarlo: borrar la variable TELEGRAM_ENVIAR (o ponerle 0).
+on:
+  workflow_run:
+    workflows: ["Actualizar precios"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      vista_previa:
+        description: "Solo mostrar el mensaje, sin mandarlo (true/false)"
+        default: "true"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram
+  cancel-in-progress: false
+
+jobs:
+  canal:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: ¿Es hora? (el mensaje del día sale desde las 9 de Argentina)
+        id: hora
+        run: |
+          h=$(TZ=America/Argentina/Buenos_Aires date +%-H)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$h" -ge 9 ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "Todavía es temprano: el mensaje del día sale después de las 9."; fi
+      - uses: actions/checkout@v7
+        if: steps.hora.outputs.ok == '1'
+        with: { ref: main }
+      - name: Traer los precios del día (rama «datos»)
+        if: steps.hora.outputs.ok == '1'
+        run: |
+          git fetch --depth=1 origin datos
+          git checkout FETCH_HEAD -- site/data/products.json site/data/meta.json site/data/hist
+      - name: Traer qué productos ya salieron en el canal
+        if: steps.hora.outputs.ok == '1'
+        uses: actions/cache/restore@v6
+        with:
+          path: telegram_estado.json
+          key: telegram-estado-${{ github.run_id }}
+          restore-keys: telegram-estado-
+      - uses: actions/setup-python@v7
+        if: steps.hora.outputs.ok == '1'
+        with:
+          python-version: "3.12"
+      - name: Armar el mensaje (y mandarlo solo si está todo listo)
+        if: steps.hora.outputs.ok == '1'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ENVIAR: ${{ vars.TELEGRAM_ENVIAR }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.vista_previa }}" != "false" ]; then
+            python scripts/telegram_bajas.py
+          else
+            python scripts/telegram_bajas.py --enviar
+          fi
+      - name: Guardar qué productos ya salieron
+        if: steps.hora.outputs.ok == '1' && hashFiles('telegram_estado.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: telegram_estado.json
+          key: telegram-estado-${{ github.run_id }}

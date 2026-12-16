@@ -344,6 +344,54 @@ def test_inicio_con_canonica():
     assert '<link rel="canonical" href="https://superbarato.com.ar/">' in s
 
 
+def test_telegram_bajas():
+    """Canal de Telegram (16/12/2026): solo bajas reales contra la mediana de 30 días, sin electro ni mayoristas por bulto,
+    sin repetir, y sin mandar nada si falta el bot, el canal o la variable TELEGRAM_ENVIAR=1."""
+    import telegram_bajas as tg
+    n = 20
+    dates = [f"2026-11-{d:02d}" for d in range(10, 10 + n)]
+    d = {"stores": [{"id": "coto", "name": "Coto"}, {"id": "dia", "name": "Día"}, {"id": "may", "name": "Mayorista"}],
+         "sids": ["coto", "dia", "may"], "cats_i": ["almacen", "e-heladeras"],
+         "P": {"id": ["1", "2", "3", "4"], "name": ["Yerba 1 Kg", "Arroz 1 Kg", "Heladera Gafa 282l", "Aceite 1,5 L"], "brand": ["", "", "", ""],
+               "cat": [0, 0, 0, 0], "bq": [None] * 4, "bu": [-1] * 4, "img": [0] * 4},
+         "O": [[[0, 800], [1, 1000]], [[0, 800], [1, 900]], [[0, 400000], [1, 500000]], [[2, 500, None, None, None, 12], [0, 1500]]]}
+    series = {"1": {"coto": [0, 1000, n - 1, 800], "dia": [0, 1000]},          # bajó hoy 20 %: entra
+              "2": {"coto": [0, 800], "dia": [0, 900]},                         # siempre igual: no entra
+              "3": {"coto": [0, 500000, n - 1, 400000], "dia": [0, 500000]},    # heladera: no entra
+              "4": {"may": [0, 1500, n - 1, 500], "coto": [0, 1500]}}           # solo bajó el mayorista por bulto: no entra
+    nombres = {s["id"]: s["name"] for s in d["stores"]}
+    rows = tg.candidatos(tg.descolumnar(d), dates, series, nombres)
+    assert [r["id"] for r in rows] == ["1"] and rows[0]["tienda"] == "Coto" and rows[0]["precio"] == 800 and round(rows[0]["bajo"], 2) == -0.2
+    m = tg.mensaje(rows, dates[-1])
+    assert "Yerba 1 Kg" in m and "$800 en Coto (antes $1.000)" in m and "20% menos" in m and "#p-1" in m and "29/11" in m
+    assert tg.filtrar_repetidos(rows, {"enviados": {"1": ["2026-11-27", 800]}}, "2026-11-29") == []        # ya salió hace 2 días
+    assert len(tg.filtrar_repetidos(rows, {"enviados": {"1": ["2026-11-27", 900]}}, "2026-11-29")) == 1   # salvo que bajó otro 3 %
+    assert len(tg.filtrar_repetidos(rows, {"enviados": {"1": ["2026-11-10", 800]}}, "2026-11-29")) == 1   # o pasó una semana
+    pedidos = []
+    class R:
+        def __init__(self, req): pedidos.append(req)
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"ok": true}'
+    tg.enviar(m, "TOKEN", "@canal", abrir=lambda req, timeout: R(req))
+    assert "sendMessage" in pedidos[0].full_url and b"chat_id=%40canal" in pedidos[0].data and b"parse_mode=HTML" in pedidos[0].data
+    with tempfile.TemporaryDirectory() as tmp:   # sin la variable TELEGRAM_ENVIAR=1 no se manda, aunque estén el bot y el canal
+        dd = Path(tmp) / "data"; (dd / "hist").mkdir(parents=True)
+        hoy = tg.dt.datetime.now(tg.ZoneInfo("America/Argentina/Buenos_Aires")).date()
+        fechas = [(hoy - tg.dt.timedelta(days=n - 1 - i)).isoformat() for i in range(n)]
+        (dd / "products.json").write_text(json.dumps(d), encoding="utf-8")
+        (dd / "hist" / "01.json").write_text(json.dumps({"v": 2, "dates": fechas, "series": series}), encoding="utf-8")
+        enviados = []
+        viejo, tg.enviar = tg.enviar, lambda *a, **k: enviados.append(a)
+        try:
+            env = {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "@c"}
+            assert tg.main(["--enviar", "--datos", str(dd), "--estado", str(Path(tmp) / "e.json")], env=env) == 0 and not enviados
+            assert tg.main(["--enviar", "--datos", str(dd), "--estado", str(Path(tmp) / "e.json")], env=dict(env, TELEGRAM_ENVIAR="1")) == 0 and len(enviados) == 1
+            assert tg.main(["--enviar", "--datos", str(dd), "--estado", str(Path(tmp) / "e.json")], env=dict(env, TELEGRAM_ENVIAR="1")) == 0 and len(enviados) == 1   # una vez por día
+        finally:
+            tg.enviar = viejo
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
