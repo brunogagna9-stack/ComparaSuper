@@ -1700,3 +1700,11 @@ html.letra1 header.site .hin .hbtn .hl{font-size:12.5px}html.letra2 header.site 
 .fabs{transition:transform .2s ease}
 html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% + 24px))}
 @media (prefers-reduced-motion:reduce){.fabs{transition:none}}
+
+/* revisión 16/12, tanda 3 · primera pantalla del celular: qué es y el botón del día con tu banco */
+.hmov{display:none}
+@media (max-width:640px){
+  .hmov{display:block;text-align:center;margin:14px 0 2px}
+  .hmov p{margin:0 0 10px;font-weight:700;font-size:16px;line-height:1.35;color:var(--ink)}
+  .hmov-b{width:100%;justify-content:center;min-height:48px;font-size:16px}
+}

@@ -906,7 +906,7 @@ function vInicio() {
   $("#view").innerHTML = `
   <section class="hero2"><div class="wrap">
     <h1>Encontrá los mejores precios <span class="l2">en un solo lugar</span></h1>
-    <p>Buscá, compará y ahorrá en el súper</p>
+    <p>Compará el súper antes de salir</p>
     <ul class="hpills" aria-label="Por qué usar SuperBarato">
       <li>${ic("store")} ${D.stores.length} comercios comparados</li>
       <li>${ic("check")} Precios oficiales del ${fechaDM(D.updated)}</li>
@@ -914,6 +914,7 @@ function vInicio() {
     </ul>
   </div></section>
   <div class="wrap">
+    <div class="hmov"><p>Compará el súper antes de salir · ${D.stores.length} comercios · Gratis</p><a class="btn hmov-b" href="#pagos" data-semana>${ic("credit-card")} ¿Qué día me conviene con mi banco?</a></div>
     <nav class="atajos" aria-label="Accesos rápidos">
       <a href="#conviene">${ic("chart-column")}<span><b>¿Dónde conviene?</b><small>Tu compra completa, más barata</small></span></a>
       <a href="#" data-scan>${ic("scan-barcode")}<span><b>Escanear</b><small>El código de barras, en el súper</small></span></a>

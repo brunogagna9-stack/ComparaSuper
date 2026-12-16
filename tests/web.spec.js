@@ -582,3 +582,14 @@ test("el botón de letra está a la vista arriba, cada ícono del encabezado tie
   for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(120); }
   await expect.poll(fuera).toBe(false);
 });
+
+test("en el celular, la primera pantalla dice qué es la web y ofrece el día que conviene con tu banco", async ({ page }) => {
+  test.skip(!esCelular(page), "solo en el celular");
+  await page.goto("#inicio"); await listo(page);
+  const b = page.locator(".hmov-b");
+  await expect(page.locator(".hmov p")).toContainText("Compará el súper antes de salir");
+  await expect(b).toBeVisible();
+  expect(await b.evaluate(e => e.getBoundingClientRect().bottom)).toBeLessThan(page.viewportSize().height);
+  await b.click();
+  await expect(page).toHaveURL(/#pagos/);
+});
