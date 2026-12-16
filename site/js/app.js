@@ -1584,6 +1584,9 @@ function shareText(items, bst, day) {
     t += `\n\n💡 Lo más barato el ${DIAS[day].toLowerCase()}: todo en ${optName(bst)}, ${money(bst.total).replace(" ", " ")}`;
     if (bst.pay.promo) t += `\n💳 Pagando con ${medioName(bst.pay.promo)} (${bst.pay.promo.pct}%) — cómo pagar: ${pagoTxt(bst.pay.promo)}`;
   }
+  // revisión 16/12, tanda 3: cuánto sale todo en un mismo comercio (los 3 más baratos que tienen todo)
+  if (!bst) { const tot = Object.keys(ST).map(sid => { let x = 0; for (const { p, qty } of items) { const o = offerAt(p, sid); if (!o || !allChans(o).length) return null; x += Math.min(...allChans(o).map(c => lineCost(o, c, qty).total)); } return [sid, x]; }).filter(Boolean).sort((a, b) => a[1] - b[1]).slice(0, 3);
+    if (tot.length) t += `\n\n🏪 Todo en un mismo comercio (sin envío ni descuentos):\n${tot.map(([sid, x]) => `• ${ST[sid].name}: ${money(x)}`).join("\n")}`; }
   return t + `\n\nPrecios de SuperBarato del ${D.updated.split("-").reverse().join("/")}; pueden cambiar.`;
 }
 function siteBase() { if (CFG.sitio_url) return CFG.sitio_url.replace(/#.*$/, ""); return location.href.replace(/#.*$/, ""); }
@@ -1906,6 +1909,7 @@ async function openProduct(id) {
           <button type="button" data-plan="${id}">${ic("chart-column")} Sumar a ¿Dónde conviene?</button>
           <button type="button" id="watch">${ic("bell")} ${watching ? "Avisando si baja (tocá para quitar)" : "Avisarme si baja"}</button>
           <button type="button" data-cmp="${id}">${CMP.includes(id) ? ic("check") + " En comparación" : ic("scale") + " Comparar"}</button>
+          <a id="pwa" target="_blank" rel="noopener" href="#">${ic("message-circle")} Mandar por WhatsApp</a>
           <button type="button" id="pshare">${ic("share-2")} Compartir</button></div></div></div>
         <div class="pbueno" id="pbueno"></div>
       </div>
@@ -1937,13 +1941,17 @@ async function openProduct(id) {
   nutriFicha(id);
   if (openProduct.hist) chartU(p, openProduct.dias ?? 30);
   $$("[data-hdias]").forEach(bt => bt.onclick = () => { openProduct.dias = +bt.dataset.hdias; $$("[data-hdias]").forEach(x => x.classList.toggle("on", x === bt)); chartU(p, openProduct.dias); });
+  const site = (CFG.sitio_url || location.href.split("#")[0]).replace(/\/?$/, "/");
+  const shUrl = p.offers.length >= 6 ? `${site}p/${id}.html` : `${site}#p-${id}`;   // con 6+ comercios hay página con vista previa
+  // revisión 16/12, tanda 3: el texto ya armado para WhatsApp y el nombre del producto en la pestaña
+  const waTxt = `Mirá: ${p.name} está a ${money(b.v)} en ${ST[b.o.s].name}${p.offers.length > 1 ? `, el más barato de ${p.offers.length} comercios` : ""}. Lo vi en SuperBarato: ${shUrl}`;
+  $("#pwa").href = "https://wa.me/?text=" + encodeURIComponent(waTxt);
+  document.title = `${p.name} · SuperBarato`;
   $("#pshare").onclick = async () => {
-    const site = (CFG.sitio_url || location.href.split("#")[0]).replace(/\/?$/, "/");
-    const url = p.offers.length >= 6 ? `${site}p/${id}.html` : `${site}#p-${id}`;   // con 6+ comercios hay página con vista previa
     const text = `${p.name}: desde ${money(b.v)} en ${ST[b.o.s].name} (comparado en ${p.offers.length} comercios)`;
-    if (navigator.share) { try { await navigator.share({ title: p.name, text, url }); } catch {} return; }
-    openModal(`<h2>📤 Compartir</h2><p>${esc(text)}</p><div class="sharebtns"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text + " " + url)}">WhatsApp</a><a class="btn sec" href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(text + "\n" + url)}">Correo</a><button class="btn sec" id="pcopy">Copiar link</button></div>`);
-    $("#pcopy").onclick = () => navigator.clipboard.writeText(url).then(() => toast("Link copiado"));
+    if (navigator.share) { try { await navigator.share({ title: p.name, text, url: shUrl }); } catch {} return; }
+    openModal(`<h2>📤 Compartir</h2><p>${esc(text)}</p><div class="sharebtns"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text + " " + shUrl)}">WhatsApp</a><a class="btn sec" href="mailto:?subject=${encodeURIComponent(p.name)}&body=${encodeURIComponent(text + "\n" + shUrl)}">Correo</a><button class="btn sec" id="pcopy">Copiar link</button></div>`);
+    $("#pcopy").onclick = () => navigator.clipboard.writeText(shUrl).then(() => toast("Link copiado"));
   };
   if ($("#vermas")) $("#vermas").onclick = () => { openProduct.mas = !openProduct.mas; const st = dr.scrollTop; openProduct(id); dr.scrollTop = st; };
   $("#watch").onclick = async () => {
@@ -1967,6 +1975,7 @@ async function openProduct(id) {
 function closeDrawer() {
   $("#drawer").hidden = true; if ($("#modal").hidden) $("#scrim").hidden = true; document.body.style.overflow = "";
   if (!ovDone("drawer") && location.hash.startsWith("#p-")) setHash("#" + (closeDrawer.under || "inicio"));
+  anunciarVista(false);   // la pestaña vuelve al nombre de la sección
   if (openProduct.back) openProduct.back.focus?.();
 }
 

@@ -593,3 +593,18 @@ test("en el celular, la primera pantalla dice qué es la web y ofrece el día qu
   await b.click();
   await expect(page).toHaveURL(/#pagos/);
 });
+
+test("la ficha se manda por WhatsApp con el texto armado, la pestaña dice el producto y el carrito compartido trae el total por comercio", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cs_lista", JSON.stringify({ "7791293049595": 1 })));
+  await page.goto("#inicio"); await listo(page);
+  await page.evaluate(`(() => { const p = D.products.find(x => x.offers.length >= 2); location.hash = "#p-" + p.id; })()`);
+  await expect(page.locator("#drawer")).toBeVisible();
+  await expect(page).toHaveTitle(/· SuperBarato$/);
+  expect(await page.title()).not.toBe("SuperBarato");
+  const wa = await page.locator("#pwa").getAttribute("href");
+  expect(decodeURIComponent(wa)).toMatch(/^https:\/\/wa\.me\/\?text=Mirá: .+ está a \$.+ Lo vi en SuperBarato: https?:\/\//);
+  await page.goto("#carrito"); await listo(page);
+  const cwa = decodeURIComponent(await page.locator(".share a.wa").getAttribute("href"));
+  expect(cwa).toContain("Mi carrito del súper");
+  expect(cwa).toContain("Todo en un mismo comercio");
+});

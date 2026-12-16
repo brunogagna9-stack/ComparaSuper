@@ -1708,3 +1708,6 @@ html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% 
   .hmov p{margin:0 0 10px;font-weight:700;font-size:16px;line-height:1.35;color:var(--ink)}
   .hmov-b{width:100%;justify-content:center;min-height:48px;font-size:16px}
 }
+/* revisión 16/12, tanda 3: «Mandar por WhatsApp» en el menú de la ficha, igual que los otros botones */
+.pmenu a{all:unset;cursor:pointer;padding:11px 12px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.pmenu a:hover,.pmenu a:focus-visible{background:var(--soft)}
