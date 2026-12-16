@@ -194,7 +194,7 @@ function iniciarFondo() {
     };
     BUSC.w.onerror = () => { if (READY) return; BUSC.w = false; PROD_P = null; loadProducts().then(ok, mal); };
   });
-  BUSC.w.postMessage({ t: "cargar", full: abs("products.json"), top: abs("products-top.json"), fuera: [...FUERA], clave: D && D.updated ? `${D.updated}|${PROV || ""}` : "" });
+  BUSC.w.postMessage({ t: "cargar", full: abs("products.json"), top: abs("products-top.json"), fuera: [...FUERA], clave: D && D.updated ? `${D.updated}|${PROV || ""}|${(D.cats || []).length}` : "" });
   return true;
 }
 /* pregunta al proceso de fondo qué productos coinciden; devuelve lo guardado si ya se preguntó */
