@@ -107,7 +107,7 @@ function partirLista(t) {
 function modalLista(texto, auto) {
   openModal(`<h2>${ic("receipt")} ${auto ? "Recibimos tu lista" : "Pegá tu lista de compras"}</h2>
     <p class="sub">Un producto por renglón (por ejemplo «2 leche», «yerba 1kg», «aceite»). Te mostramos qué producto es cada uno y después calculamos dónde te conviene comprar todo.</p>
-    <textarea class="ta" id="lstxt" rows="7" placeholder="leche&#10;2 yerba&#10;aceite girasol&#10;galletitas">${esc(texto || "")}</textarea>
+    <textarea class="ta" id="lstxt" rows="7" aria-label="Tu lista de compras, un producto por renglón" placeholder="leche&#10;2 yerba&#10;aceite girasol&#10;galletitas">${esc(texto || "")}</textarea>
     <div class="mfoot"><span></span><button class="btn" id="lsgo">Buscar los productos</button></div><div id="tkres" role="status"></div>`);
   const go = async () => {
     const lineas = partirLista($("#lstxt").value);
