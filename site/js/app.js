@@ -7,7 +7,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const money = n => "$ " + Math.round(n).toLocaleString("es-AR");
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const DCORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-const HOY = new Date().getDay();
+const HOY = new Date(Date.now() - 3 * 3600e3).getUTCDay();   // día de Argentina (como hoyIso y /descuentos/), aunque el aparato tenga otra hora
 const UNIT = { kg: "kg", l: "litro", un: "unidad" };
 const CANAL = { tienda: "En el local", online: "Online", ambos: "En el local y online" };
 const TIPO_ST = { mayorista: "Mayorista", app: "App de delivery" };
