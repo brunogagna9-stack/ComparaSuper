@@ -84,7 +84,10 @@
       "vLegalPagina",
       "PROV",
       "provNombre",
-      "Motor"
+      "Motor",
+      "PLAN",
+      "vConviene",
+      "canasta"
     ]
   },
   "overrides": [
@@ -177,7 +180,10 @@
           "unitTxt",
           "vLegalPagina",
           "$$",
-          "alternativas"
+          "alternativas",
+          "candidatos",
+          "bultoDe",
+          "viejo"
         ]
       }
     },
@@ -260,7 +266,8 @@
           "esc",
           "money",
           "openModal",
-          "toast"
+          "toast",
+          "envioMsg"
         ]
       }
     },
@@ -372,7 +379,8 @@
           "updUbic",
           "where",
           "zonaPicker",
-          "zonasProv"
+          "zonasProv",
+          "envioMsg"
         ]
       }
     }
