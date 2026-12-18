@@ -683,16 +683,19 @@ test("envíos a la planilla: dice la verdad según la respuesta y no deja mandar
   expect(await page.evaluate(`apiPost({ tipo: "voto", id: "x2", voto: "positivo" })`)).toBeNull();   // sin respuesta: «no pudimos confirmar»
 });
 
-test("cambiar de provincia con productos en el carrito pregunta antes y deja llevarlos", async ({ page }) => {
-  // mapa falso: elige Santa Fe sin dibujar el mapa
-  await page.route("**/js/mapa.js", r => r.fulfill({ contentType: "text/javascript", body: 'window.abrirMapa = async () => "AR-S"; window.cerrarMapa = () => {};' }));
-  await page.goto("#inicio"); await listo(page);
-  const id = await page.evaluate(`(() => { const id = D.products[0].id; LISTA[id] = 2; saveLista(); return id; })()`);
-  await page.locator("#pbtn").click();
-  await expect(page.locator("#modal")).toContainText("¿Cambiar a Santa Fe?");
-  await page.locator("#pvlleva").click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem("cs_prov") || "null") === "AR-S");
-  expect(await page.evaluate(`JSON.parse(localStorage.getItem("cs_lista_AR-S"))`)).toMatchObject({ [id]: 2 });
+test.describe("cambio de provincia", () => {
+  test.use({ serviceWorkers: "block" });   // si no, el service worker entrega el mapa real y no el de prueba
+  test("cambiar de provincia con productos en el carrito pregunta antes y deja llevarlos", async ({ page }) => {
+    // mapa falso: elige Santa Fe sin dibujar el mapa
+    await page.route("**/js/mapa.js", r => r.fulfill({ contentType: "text/javascript", body: 'window.abrirMapa = async () => "AR-S"; window.cerrarMapa = () => {};' }));
+    await page.goto("#inicio"); await listo(page);
+    const id = await page.evaluate(`(() => { const id = D.products[0].id; LISTA[id] = 2; saveLista(); return id; })()`);
+    await page.locator("#pbtn").click();
+    await expect(page.locator("#modal")).toContainText("¿Cambiar a Santa Fe?");
+    await page.locator("#pvlleva").click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("cs_prov") || "null") === "AR-S");
+    expect(await page.evaluate(`JSON.parse(localStorage.getItem("cs_lista_AR-S"))`)).toMatchObject({ [id]: 2 });
+  });
 });
 
 test("accesibilidad y maquetas: carrusel sin foco oculto, tarjetas alineadas con «Agregar» de 48 px y descuento con el resumen primero", async ({ page }) => {
