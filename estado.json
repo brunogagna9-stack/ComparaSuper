@@ -1,7 +1,20 @@
 {
- "incidentes": {},
+ "incidentes": {
+  "CONSULTA_sin_respuesta_precios": {
+   "id": "CONSULTA_sin_respuesta_precios-2026-12-18",
+   "desde": "2026-12-18T21:21:31+00:00",
+   "corridas": 1,
+   "avisado": null,
+   "nivel": null,
+   "ultima": "2026-12-18T21:21:31+00:00",
+   "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
+   "proceso": "precios",
+   "fecha_base": "2026-12-17",
+   "nivel_actual": "advertencia"
+  }
+ },
  "ultima_corrida": {
-  "precios": "2026-12-17T21:53:02+00:00",
+  "precios": "2026-12-18T21:21:31+00:00",
   "provincias": "2026-12-17T22:36:24+00:00"
  },
  "ultima_importacion": {
@@ -1544,6 +1557,32 @@
    },
    "correos": [],
    "notas": []
+  },
+  {
+   "cuando": "2026-12-18T21:21:31+00:00",
+   "proceso": "precios",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "BASE_ACTUALIZADA"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-17",
+   "fecha_web": "2026-12-17",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "success",
+    "nutricion": "success",
+    "guardar": "success"
+   },
+   "correos": [],
+   "notas": [
+    "alerta descartada: CONSULTA_sin_respuesta_precios sin confirmar (1 corrida(s), 0 h)"
+   ]
   }
  ],
  "correos": [
@@ -1562,5 +1601,9 @@
    "asunto": "SuperBarato — Actualización de precios recuperada (el portal oficial rechaza la conexión de nuestro servidor)",
    "enviado": true
   }
- ]
+ ],
+ "fecha_base": {
+  "precios": "2026-12-17"
+ },
+ "carga_manual": {}
 }
