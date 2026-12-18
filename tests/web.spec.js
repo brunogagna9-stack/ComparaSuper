@@ -424,7 +424,9 @@ test("el inicio muestra categorías y productos (ofertas y lo más buscado) cuan
 
 test("en la ficha, cada precio dice de qué día es y «¿Precio mal?» manda el aviso a la planilla sin publicarlo", async ({ page }) => {
   const avisos = [];
-  await page.route(/script\.google\.com/, r => { if (r.request().method() === "POST") avisos.push(r.request().postData() || ""); r.fulfill({ status: 200, body: "{}" }); });
+  // auditoría 18/12 · S9: la web ahora lee la respuesta del Apps Script ({ok:true} = guardado), así que la planilla falsa
+  // contesta como la real (antes "{}" sin permiso de lectura, porque el envío era a ciegas con no-cors)
+  await page.route(/script\.google\.com/, r => { if (r.request().method() === "POST") avisos.push(r.request().postData() || ""); r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }); });
   await page.goto("#inicio"); await listo(page);
   const id = await page.evaluate(`(() => { const p = D.products.find(x => x.offers.length >= 2); location.hash = "#p-" + p.id; return p.id; })()`);
   const fila = page.locator("#drawer .srow").first();
@@ -624,4 +626,67 @@ test("guías para Google: «Precio de la yerba hoy» con productos reales, «Có
   await page.goto("#inicio"); await listo(page);
   await expect(page.locator("footer.site a[href='como-calculamos.html']")).toHaveCount(1);
   await expect(page.locator("footer.site .ffam a")).toHaveAttribute("href", "https://kyranohard.com.ar/");
+});
+
+/* ---------- auditoría 18/12 (ayudante s-web) ---------- */
+test("asistente: recuerda la última búsqueda («¿y en …?»), entiende cantidades, avisa la provincia y se cierra con Escape", async ({ page }) => {
+  await page.goto("#inicio"); await listo(page);
+  await page.evaluate(`lib("js/asistente.js")`);
+  const pregunta = async q => page.evaluate(`botResponder(${JSON.stringify(q)})`);
+  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de las sucursales del");
+  const tienda = await page.evaluate(`ST[ULT.ps.flatMap(p => p.offers.map(o => o.s)).find(s => ST[s])].name`);
+  expect(await pregunta(`¿y en ${tienda}?`)).toContain(`en <b>${tienda.replace(/&/g, "&amp;")}</b>`);   // antes: la ficha de la cadena, sin la leche
+  expect(await pregunta("3 leches")).toContain("Para 3 unidades del primero");
+  const otra = await page.evaluate(`PROVINCIAS.find(x => x.code !== PROV && !/^AR-[BC]$/.test(x.code)).name`);
+  expect(await pregunta(`¿cuánto está el aceite en ${otra}?`)).toContain("data-provbot");
+  await page.evaluate("botOpen(true)");
+  await expect(page.locator("#chat")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#chat")).toBeHidden();
+});
+
+test("envíos a la planilla: dice la verdad según la respuesta y no deja mandar dos veces seguidas", async ({ page }) => {
+  let resp = '{"ok":false}';
+  await page.route(/script\.google\.com/, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: resp }));
+  await page.goto("#inicio"); await listo(page);
+  expect(await page.evaluate(`apiPost({ tipo: "voto", id: "x1", voto: "positivo" })`)).toBe(false);   // no se guardó: se puede reintentar
+  resp = '{"ok":true}';
+  expect(await page.evaluate(`apiPost({ tipo: "voto", id: "x1", voto: "positivo" })`)).toBe(true);
+  expect(await page.evaluate(`apiPost({ tipo: "voto", id: "x1", voto: "positivo" }).then(() => "mandó", e => e.aviso || "error")`)).toContain("Ya lo mandaste recién");
+  await page.unroute(/script\.google\.com/);
+  await page.route(/script\.google\.com/, r => r.abort());
+  expect(await page.evaluate(`apiPost({ tipo: "voto", id: "x2", voto: "positivo" })`)).toBeNull();   // sin respuesta: «no pudimos confirmar»
+});
+
+test("cambiar de provincia con productos en el carrito pregunta antes y deja llevarlos", async ({ page }) => {
+  // mapa falso: elige Santa Fe sin dibujar el mapa
+  await page.route("**/js/mapa.js", r => r.fulfill({ contentType: "text/javascript", body: 'window.abrirMapa = async () => "AR-S"; window.cerrarMapa = () => {};' }));
+  await page.goto("#inicio"); await listo(page);
+  const id = await page.evaluate(`(() => { const id = D.products[0].id; LISTA[id] = 2; saveLista(); return id; })()`);
+  await page.locator("#pbtn").click();
+  await expect(page.locator("#modal")).toContainText("¿Cambiar a Santa Fe?");
+  await page.locator("#pvlleva").click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("cs_prov") || "null") === "AR-S");
+  expect(await page.evaluate(`JSON.parse(localStorage.getItem("cs_lista_AR-S"))`)).toMatchObject({ [id]: 2 });
+});
+
+test("accesibilidad y maquetas: carrusel sin foco oculto, tarjetas alineadas con «Agregar» de 48 px y descuento con el resumen primero", async ({ page }) => {
+  await page.goto("#ofertas"); await listo(page);
+  await expect(page.locator(".bslide").first()).toBeAttached();
+  expect(await page.evaluate(`[...document.querySelectorAll(".bslide")].filter(x => !x.inert).length`)).toBe(1);
+  const punto = await page.locator("[data-bdot]").first().boundingBox();
+  expect(Math.min(punto.width, punto.height)).toBeGreaterThanOrEqual(24);
+  await page.goto("#buscar?q=leche"); await listo(page);
+  await expect(page.locator("#res .prod").nth(1)).toBeVisible();
+  const fila = await page.evaluate(`(() => { const ps = [...document.querySelectorAll("#res .prod")]; const t = ps[0].getBoundingClientRect().top;
+    return ps.filter(p => Math.abs(p.getBoundingClientRect().top - t) < 2).map(p => Math.round(p.querySelector(".price").getBoundingClientRect().top)); })()`);
+  expect(fila.length).toBeGreaterThan(1);
+  expect(new Set(fila).size).toBe(1);   // el precio a la misma altura en toda la fila
+  expect((await page.locator("#res .prod .add").first().boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await page.goto("#pagos"); await listo(page);
+  const tarjeta = page.locator(".promo").first();
+  await expect(tarjeta.locator("dl.presu")).toBeVisible();
+  await expect(tarjeta.locator("dl.presu")).toContainText("Cómo pagar");
+  await expect(tarjeta.locator("details.pmas")).not.toHaveAttribute("open", "");
+  await expect(tarjeta.locator("[data-agendar]")).toBeVisible();
 });
