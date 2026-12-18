@@ -131,7 +131,8 @@ def test_9_recuperacion():
     est, c, reg = M.evaluar(est, corrida(sepa_ok(publicado="2026-11-23T16:00:00", fecha="2026-11-23"), base="2026-11-23"), T("2026-11-23T22:00:00"))
     assert len(c) == 1 and "recuperada" in c[0]["asunto"] and "40000" in c[0]["html"] and "RECUPERADO" in reg["estados"]
     assert not est["incidentes"]
-    # la corrida de provincias con el mismo bloqueo no abre un incidente aparte (comparte la causa)
+    # la corrida de provincias con el mismo bloqueo no manda otro correo (desde el 18/12 tiene su propio incidente,
+    # pero se agrupa con el ya avisado: ver test_12)
     est2, _, _ = M.evaluar({}, corrida(sepa_err(), base="2026-11-15"), T("2026-11-21T22:00:00"))
     est2, c1, _ = M.evaluar(est2, corrida(sepa_err(), base="2026-11-15"), T("2026-11-22T22:00:00"))
     est2, c2, _ = M.evaluar(est2, {"proceso": "provincias", "sepa": sepa_err(), "pasos": {}}, T("2026-11-22T23:40:00"))
@@ -163,11 +164,171 @@ def test_11_tarea_no_ejecutada():
     assert len(c) == 1 and "recuperada" in c[0]["asunto"]
 
 
+# ---------------------------------------------------------------- auditoría 18/12 · S7 (INFORME-alertas-sepa.md §6)
+def blo(base="2026-11-15", proceso="precios", **pasos):
+    return corrida(sepa_err(), base=base, proceso=proceso, **pasos)
+
+
+def prov_ok(base="2026-11-23"):
+    return {"proceso": "provincias", "sepa": sepa_ok(publicado=f"{base}T16:00:00", fecha=base),
+            "pasos": {"armar_prov": "success", "guardar_prov": "success"}, "fecha_base": base}
+
+
+# 12. Escenario B: un éxito de provincias NO da por recuperado el bloqueo de precios, y el incidente no vuelve a empezar
+def test_12_un_incidente_por_proceso():
+    est, _, _ = M.evaluar({}, blo(), T("2026-11-21T22:00:00"))
+    est, c, _ = M.evaluar(est, blo(), T("2026-11-22T22:00:00"))
+    assert len(c) == 1 and "rechaza" in c[0]["asunto"] and "precios" in c[0]["asunto"], asuntos(c)
+    est, c, reg = M.evaluar(est, prov_ok(), T("2026-11-22T23:40:00"))
+    assert c == [] and "RECUPERADO" not in reg["estados"], asuntos(c)
+    assert "CONSULTA_bloqueado_waf_precios" in est["incidentes"]
+    est, c, _ = M.evaluar(est, blo(), T("2026-11-23T22:00:00"))   # sigue bloqueado: ya avisado, sin correo nuevo
+    assert c == [] and est["incidentes"]["CONSULTA_bloqueado_waf_precios"]["corridas"] == 3
+    est, c, _ = M.evaluar(est, corrida(sepa_ok(publicado="2026-11-24T16:00:00", fecha="2026-11-24"), base="2026-11-24"), T("2026-11-24T22:00:00"))
+    assert len(c) == 1 and "Actualización de precios recuperada" in c[0]["asunto"] and not est["incidentes"]
+    # los dos procesos bloqueados: un solo correo que dice a qué afecta; si se recupera uno, el correo dice que el otro sigue
+    est, _, _ = M.evaluar({}, blo(), T("2026-11-21T22:00:00"))
+    est, _, _ = M.evaluar(est, blo(proceso="provincias"), T("2026-11-21T23:30:00"))
+    est, c1, _ = M.evaluar(est, blo(), T("2026-11-22T22:00:00"))
+    est, c2, _ = M.evaluar(est, blo(proceso="provincias"), T("2026-11-22T23:30:00"))
+    assert len(c1) == 1 and c2 == [], (asuntos(c1), asuntos(c2))
+    est, c3, _ = M.evaluar(est, corrida(sepa_ok(publicado="2026-11-23T16:00:00", fecha="2026-11-23"), base="2026-11-23"), T("2026-11-23T22:00:00"))
+    assert len(c3) == 1 and "precios recuperada" in c3[0]["asunto"] and "provincias sigue con el mismo problema" in c3[0]["html"]
+    est, c4, _ = M.evaluar(est, prov_ok(), T("2026-11-23T23:30:00"))
+    assert len(c4) == 1 and "provincias recuperada" in c4[0]["asunto"] and not est["incidentes"], asuntos(c4)
+
+
+# 13. Escenario A (30/11): con la web al día por carga manual, el recordatorio no dice "pendiente", dice la fecha de la
+#     web de cada parte y la gravedad sale de esas fechas (CABA al día pero provincias con 15 días: Crítico; las dos al
+#     día: Aviso); la corrida de provincias conoce la fecha de la web y no manda un correo aparte
+def test_13_carga_manual_y_fecha_web():
+    est, _, _ = M.evaluar({}, blo(), T("2026-11-22T00:33:00"))
+    est, c, _ = M.evaluar(est, blo(), T("2026-11-23T00:33:00"))
+    assert len(c) == 1 and "Crítico" in c[0]["asunto"]                          # web con datos del 15/11: 8 días
+    est, c, reg = M.evaluar(est, blo(base="2026-11-29"), T("2026-11-29T21:49:00"))   # alguien cargó el archivo a mano
+    assert c == [] and "CARGA_MANUAL" in reg["estados"], reg["estados"]
+    p = {"proceso": "provincias", "sepa": sepa_err(), "pasos": {"armar_prov": "skipped"}, "fecha_base": "2026-11-15", "fecha_web": "2026-11-29"}
+    est, c, _ = M.evaluar(est, p, T("2026-11-29T23:15:00"))
+    est, c2, _ = M.evaluar(est, dict(p), T("2026-11-30T00:34:00"))
+    assert c == [] and c2 == [], (asuntos(c), asuntos(c2))                      # mismo problema ya avisado: agrupado
+    est_b = json.loads(json.dumps(est))
+    est, c, _ = M.evaluar(est, blo(base="2026-11-29"), T("2026-11-30T05:53:00"))   # recordatorio semanal
+    assert len(c) == 1 and "[Crítico] sigue" in c[0]["asunto"] and "precios y provincias" in c[0]["asunto"], asuntos(c)
+    h = c[0]["html"]
+    assert "pendiente" not in h and "cargados a mano" in h and "29/11/2026" in h and "Afecta a" in h, h
+    assert "Las provincias muestran precios del 15/11/2026 (hace 15 días)" in h, h
+    # si las provincias también estuvieran al día, el recordatorio baja a Aviso
+    est_b["incidentes"]["CONSULTA_bloqueado_waf_provincias"].update(nivel_actual="advertencia", fecha_base="2026-11-29")
+    _, c, _ = M.evaluar(est_b, blo(base="2026-11-29"), T("2026-11-30T05:53:00"))
+    assert len(c) == 1 and "[Aviso] sigue" in c[0]["asunto"], asuntos(c)
+    # el correo de provincias, cuando sale, dice de qué fecha son las provincias y CABA/GBA
+    est3, _, _ = M.evaluar({}, p, T("2026-11-22T00:00:00"))
+    _, c, _ = M.evaluar(est3, dict(p), T("2026-11-23T00:00:00"))
+    assert len(c) == 1 and "Crítico" in c[0]["asunto"] and "Las provincias muestran precios del 15/11/2026" in c[0]["html"]
+    assert "CABA y GBA muestran precios de sucursal del 29/11/2026" in c[0]["html"]
+
+
+# 14. Escenario C: un 403 SIN la firma del firewall no se presenta como firewall ni como "no es una caída"
+def test_14_403_sin_firma():
+    sin = lambda: corrida(sepa_err("acceso_denegado", 403, "HTTP 403 Forbidden"), base="2026-11-21")
+    est, _, _ = M.evaluar({}, sin(), T("2026-11-21T22:00:00"))
+    _, c, _ = M.evaluar(est, sin(), T("2026-11-22T22:00:00"))
+    assert len(c) == 1 and "sin confirmar" in c[0]["asunto"], asuntos(c)
+    assert "No es una caída" not in c[0]["html"] and "firewall" not in c[0]["html"].lower() and "navegador" in c[0]["html"]
+    # los estados viejos decían "bloqueado" para cualquier 403: sin firma en el detalle, también "sin confirmar"
+    vieja = lambda: corrida(sepa_err("bloqueado", 403, "HTTP 403 Forbidden"), base="2026-11-21")
+    est, _, _ = M.evaluar({}, vieja(), T("2026-11-21T22:00:00"))
+    _, c, _ = M.evaluar(est, vieja(), T("2026-11-22T22:00:00"))
+    assert "sin confirmar" in c[0]["asunto"]
+    # con la firma, sí
+    est, _, _ = M.evaluar({}, blo(base="2026-11-21"), T("2026-11-21T22:00:00"))
+    _, c, _ = M.evaluar(est, blo(base="2026-11-21"), T("2026-11-22T22:00:00"))
+    assert "No es una caída" in c[0]["html"] and "[Aviso]" in c[0]["asunto"]
+
+
+# 15. Errores de conexión: "desde el servidor de GitHub", sin afirmar que el portal esté caído
+def test_15_conexion_desde_github():
+    for tipo in ("sin_respuesta", "dns", "error_servidor"):
+        x = lambda: corrida(sepa_err(tipo, None, "x"), base="2026-11-21")
+        est, _, _ = M.evaluar({}, x(), T("2026-11-21T22:00:00"))
+        _, c, _ = M.evaluar(est, x(), T("2026-11-22T22:00:00"))
+        assert len(c) == 1 and "GitHub" in c[0]["html"] and "no confirma que el portal esté caído" in c[0]["html"], tipo
+
+
+# 16. Precios bajados pero no publicados (lo ve la vigilancia con el meta.json de la web publicada)
+def test_16_no_publicado():
+    est, _, _ = M.evaluar({}, corrida(sepa_ok(publicado="2026-12-17T16:00:00", fecha="2026-12-17"), base="2026-12-17"), T("2026-12-17T21:53:00"))
+    _, c, nota = M.vigilar(est, T("2026-12-18T01:00:00"), {"updated": "2026-12-16"})   # 3 h: todavía puede estar publicando
+    assert c == [] and "16/12" in nota
+    est2, c, _ = M.vigilar(est, T("2026-12-18T19:41:00"), {"updated": "2026-12-16"})
+    assert len(c) == 1 and "no publicados" in c[0]["asunto"] and "Crítico" in c[0]["asunto"], asuntos(c)
+    assert "17/12/2026" in c[0]["html"] and "16/12/2026" in c[0]["html"] and "Run workflow" in c[0]["html"]
+    est2, c, _ = M.vigilar(est2, T("2026-12-19T19:41:00"), {"updated": "2026-12-16"})
+    assert not [x for x in c if "publicad" in x["asunto"]], asuntos(c)              # ya avisado (aparte, la tarea no corrió en 46 h)
+    est2, c, _ = M.vigilar(est2, T("2026-12-20T19:41:00"), {"updated": "2026-12-17"})
+    c = [x for x in c if "publicac" in x["asunto"].lower()]
+    assert len(c) == 1 and "recuperada" in c[0]["asunto"] and "NO_PUBLICADO_precios" not in est2["incidentes"], asuntos(c)
+    # si el guardado falló, ya avisó el incidente de pasos internos: no se repite como "no publicado"
+    est, _, _ = M.evaluar({}, corrida(sepa_ok(publicado="2026-12-17T16:00:00", fecha="2026-12-17"), base="2026-12-17",
+                                      armar="success", guardar="failure"), T("2026-12-17T21:53:00"))
+    _, c, _ = M.vigilar(est, T("2026-12-18T19:41:00"), {"updated": "2026-12-16"})
+    assert c == []
+    # sin poder leer la web publicada: no se inventa nada
+    _, c, nota = M.vigilar(est, T("2026-12-18T19:41:00"), None)
+    assert c == [] and "no se comprobó" in nota
+
+
+# 17. La web no avanza y no hay otra falla que lo explique: incidente propio (confirmado), no solo un código
+def test_17_datos_desactualizados():
+    x = lambda: corrida(sepa_ok(publicado="2026-12-17T16:00:00", fecha="2026-12-17"), base="2026-12-10")
+    est, c1, _ = M.evaluar({}, x(), T("2026-12-17T22:00:00"))
+    est, c2, _ = M.evaluar(est, x(), T("2026-12-18T22:00:00"))
+    assert c1 == [] and len(c2) == 1 and "desactualizados" in c2[0]["asunto"] and "cartel amarillo" in c2[0]["html"], asuntos(c2)
+    # con el portal bloqueado, el correo del bloqueo ya lo dice: no se abre otro incidente
+    est, _, _ = M.evaluar({}, blo(base="2026-12-10"), T("2026-12-17T22:00:00"))
+    est, c, _ = M.evaluar(est, blo(base="2026-12-10"), T("2026-12-18T22:00:00"))
+    assert len(c) == 1 and not any(k.startswith("DATOS_DESACTUALIZADOS") for k in est["incidentes"])
+
+
+# 18. Si fallan las pruebas del código, el correo lo dice así (no como falla de la fuente ni "pasos internos")
+def test_18_pruebas_separadas():
+    x = {"proceso": "precios", "sepa": None, "fecha_base": "2026-12-17", "pasos": {"pruebas": "failure", "armar": "skipped", "guardar": "skipped"}}
+    est, c, reg = M.evaluar({}, x, T("2026-12-18T22:00:00"))
+    assert len(c) == 1 and "pruebas" in c[0]["asunto"] and "SEPA" not in c[0]["asunto"] and "[Aviso]" in c[0]["asunto"], asuntos(c)
+    assert "PRUEBAS_precios" in est["incidentes"] and not any(k.startswith("PASOS") for k in est["incidentes"])
+    est, c, _ = M.evaluar(est, corrida(sepa_ok(publicado="2026-12-19T16:00:00", fecha="2026-12-19"), base="2026-12-19", pruebas="success",
+                                       armar="success", guardar="success"), T("2026-12-19T22:00:00"))
+    assert len(c) == 1 and "recuperada" in c[0]["asunto"] and not est["incidentes"]
+
+
+# 19. El control antes de publicar frenó los datos: el correo dice qué vio (auditoría 18/12 · S12)
+def test_19_control_freno():
+    x = corrida(sepa_ok(), pruebas="success", armar="success", control="failure", guardar="skipped")
+    x["control"] = {"ok": False, "errores": ["coto: pasó de 15445 a 0 ofertas (perdió más de la mitad en un día)"]}
+    est, c, _ = M.evaluar({}, x, T("2026-11-22T22:31:00"))
+    assert len(c) == 1 and "control de datos" in c[0]["asunto"] and "Crítico" in c[0]["asunto"], asuntos(c)
+    assert "15445 a 0" in c[0]["html"] and "Aceptar un cambio grande" in c[0]["html"]
+
+
+# 20. Todos los correos responden lo mismo y en el mismo orden
+def test_20_correos_claros():
+    est, _, _ = M.evaluar({}, blo(), T("2026-11-21T22:00:00"))
+    _, c, _ = M.evaluar(est, blo(), T("2026-11-22T22:00:00"))
+    s = sepa_ok(); s["etapas"]["procesamiento"] = {"ok": False, "detalle": "x"}; del s["etapas"]["importacion"]
+    _, c2, _ = M.evaluar({}, corrida(s), T("2026-11-22T22:31:00"))
+    for correo in c + c2:
+        h = correo["html"]
+        pos = [h.index(x) for x in ("Qué pasó:", "Desde cuándo:", "Qué hace la web mientras tanto:", "¿Tenés que hacer algo?", "Detalle técnico")]
+        assert pos == sorted(pos), correo["asunto"]
+
+
 # La consulta clasifica el error real (servidor local que imita al portal)
 class _H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         n = self.server.n = getattr(self.server, "n", 0) + 1
-        if self.path.startswith("/403"):
+        if self.path.startswith("/403b"):   # 403 sin la página del firewall
+            self.send_response(403); self.end_headers(); self.wfile.write(b"<html>Forbidden</html>")
+        elif self.path.startswith("/403"):
             self.send_response(403); self.end_headers(); self.wfile.write(b"<html>protected with BunkerWeb</html>")
         elif self.path.startswith("/503"):
             code = 503 if n < 2 else 200
@@ -187,7 +348,11 @@ def test_consulta_clasifica_errores():
         try:
             S.pedir(base + "/403"); assert False
         except S.ErrorConsulta as e:
-            assert e.tipo == "bloqueado" and e.http == 403 and "BunkerWeb" in e.detalle and e.intentos == 2
+            assert e.tipo == "bloqueado_waf" and e.http == 403 and "BunkerWeb" in e.detalle and e.intentos == 2
+        try:   # auditoría 18/12 · S7: un 403 sin la firma del firewall ya no se llama "bloqueo de firewall"
+            S.pedir(base + "/403b"); assert False
+        except S.ErrorConsulta as e:
+            assert e.tipo == "acceso_denegado" and e.http == 403 and "firewall" not in e.detalle
         srv.n = 0
         assert S.pedir(base + "/503") == b'{"ok":1}'   # error pasajero: el reintento lo resuelve
         try:

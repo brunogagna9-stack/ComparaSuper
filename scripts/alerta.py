@@ -1,7 +1,10 @@
 """Manda un correo a contacto@superbarato.com.ar cuando falla un proceso automático (precios, publicación, correos…).
 Lo usan los workflows de GitHub (solo si algo falló) y scripts/monitor.py. Usa la clave de Brevo (secreto BREVO_API_KEY).
 Uso: python3 scripts/alerta.py "<nombre del proceso>" "<enlace a la ejecución>" [archivo con el detalle]
-Sin BREVO_API_KEY (pruebas) no manda nada: muestra el correo en pantalla.
+       [--asunto "asunto claro"] [--texto "qué pasó / qué hace la web / si hay que hacer algo"]
+Sin BREVO_API_KEY (pruebas) o con MONITOR_SIN_CORREO=1 no manda nada: muestra el correo en pantalla.
+Auditoría 18/12 · S7: el asunto genérico "Falló: …" se confundía con las alertas de la fuente; los workflows ahora
+pasan --asunto y --texto con lo que pasó de verdad (p. ej. "Tu cambio no pasó las pruebas").
 """
 import html as H
 import json
@@ -31,12 +34,26 @@ def enviar(asunto, html, etiqueta="alerta"):
         return False
 
 
-if __name__ == "__main__":
-    proceso = sys.argv[1] if len(sys.argv) > 1 else "un proceso"
-    enlace = sys.argv[2] if len(sys.argv) > 2 else "https://github.com/brunogagna9-stack/ComparaSuper/actions"
+def armar(argv):
+    """(asunto, html) del aviso genérico. Separado de enviar() para poder probarlo sin mandar nada."""
+    opts, pos, i = {}, [], 0
+    while i < len(argv):
+        if argv[i] in ("--asunto", "--texto") and i + 1 < len(argv):
+            opts[argv[i][2:]] = argv[i + 1]; i += 2
+        else:
+            pos.append(argv[i]); i += 1
+    proceso = pos[0] if pos else "un proceso"
+    enlace = pos[1] if len(pos) > 1 and pos[1] else "https://github.com/brunogagna9-stack/ComparaSuper/actions"
     detalle = ""
-    if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
-        detalle = "<pre style='white-space:pre-wrap;font-size:13px'>" + H.escape(open(sys.argv[3], encoding="utf-8").read()[:6000]) + "</pre>"
-    enviar(f"⚠️ Falló: {proceso}", f"""<p>Hola Bruno:</p><p>Falló <b>{H.escape(proceso)}</b> en SuperBarato.</p>{detalle}
+    if len(pos) > 2 and os.path.exists(pos[2]):
+        detalle = "<pre style='white-space:pre-wrap;font-size:13px'>" + H.escape(open(pos[2], encoding="utf-8").read()[:6000]) + "</pre>"
+    texto = ("".join(f"<p>{H.escape(x)}</p>" for x in opts["texto"].split("\n") if x.strip()) if opts.get("texto")
+             else f"<p>Falló <b>{H.escape(proceso)}</b> en SuperBarato.</p>")
+    asunto = opts.get("asunto") or f"⚠️ Falló: {proceso}"
+    return asunto, f"""<p>Hola Bruno:</p>{texto}{detalle}
 <p>Mirá el detalle acá: <a href="{enlace}">{enlace}</a></p>
-<p style="color:#4b5a53;font-size:12px">Aviso automático de SuperBarato.</p>""")
+<p style="color:#4b5a53;font-size:12px">Aviso automático de SuperBarato.</p>"""
+
+
+if __name__ == "__main__":
+    enviar(*armar(sys.argv[1:]))

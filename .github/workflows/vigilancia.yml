@@ -14,11 +14,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: node scripts/vigilancia.mjs
+      - name: Web publicada (responde, datos al día, buscador y fotos)
+        id: web
+        run: node scripts/vigilancia.mjs
         env: { VIGILANCIA_TXT: "${{ runner.temp }}/vigilancia.txt" }
       # Robot de coherencia (revisión 16/12/2026): que la lista, la ficha, los rubros y los contadores de descuentos
       # de la web publicada digan lo mismo. Si no, falla y llega el correo con el detalle.
       - name: Robot de coherencia
+        id: coherencia
         if: always()
         env: { BASE: "https://superbarato.com.ar/" }
         run: |
@@ -27,16 +30,38 @@ jobs:
           npx playwright test tests/coherencia.spec.js --project=pc --retries=1 2>&1 | tee -a "$RUNNER_TEMP/coherencia.txt"
           exit "${PIPESTATUS[0]}"
       # ¿la actualización diaria dejó de correr? (tarea programada que no se ejecutó en 30 h)
+      # y ¿los precios que bajamos llegaron a la web publicada? (auditoría 18/12 · S7: "bajados pero no publicados")
       - name: Tareas programadas al día
+        id: tareas
         if: always()
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: bash scripts/monitor.sh vigilar
+        run: |
+          curl -fsS --max-time 30 "https://superbarato.com.ar/data/meta.json?x=$(date +%s)" -o "$RUNNER_TEMP/web_meta.json" \
+            || { echo "No se pudo leer el meta.json publicado"; rm -f "$RUNNER_TEMP/web_meta.json"; }
+          bash scripts/monitor.sh vigilar --web-meta "$RUNNER_TEMP/web_meta.json"
+      # Auditoría 18/12 · S7: el asunto nombra lo que falló (el 17/12 decía "Falló la vigilancia diaria" con todos los
+      # controles en verde y solo una contradicción de los contadores de descuentos).
       - name: Aviso con el detalle
         if: failure()
-        env: { BREVO_API_KEY: "${{ secrets.BREVO_API_KEY }}" }
+        env:
+          BREVO_API_KEY: "${{ secrets.BREVO_API_KEY }}"
+          WEB: "${{ steps.web.outcome }}"
+          COHERENCIA: "${{ steps.coherencia.outcome }}"
+          TAREAS: "${{ steps.tareas.outcome }}"
         run: |
-          [ -s "${{ runner.temp }}/coherencia.txt" ] && { echo; echo "Robot de coherencia:"; tail -40 "${{ runner.temp }}/coherencia.txt"; } >> "${{ runner.temp }}/vigilancia.txt"
-          python3 scripts/alerta.py "la vigilancia diaria de la web" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ runner.temp }}/vigilancia.txt"
+          T="${{ runner.temp }}"
+          [ -s "$T/coherencia.txt" ] && { echo; echo "Robot de coherencia:"; tail -40 "$T/coherencia.txt"; } >> "$T/vigilancia.txt"
+          que=()
+          if [ "$WEB" = "failure" ]; then
+            primera=$(grep -m1 '^- ❌' "$T/vigilancia.txt" 2>/dev/null | sed 's/^- ❌ //' | cut -c1-90)
+            que+=("${primera:-la web publicada}")
+          fi
+          [ "$COHERENCIA" = "failure" ] && que+=("la web se contradice (robot de coherencia)")
+          [ "$TAREAS" = "failure" ] && que+=("el monitoreo de tareas programadas")
+          lista=$(IFS='; '; echo "${que[*]}")
+          texto="Qué pasó: ${lista:-un control de la vigilancia diaria}. El detalle de cada control está abajo (❌ falla, ⚠️ aviso, ✅ bien)."$'\n'"¿Afecta a los precios? La vigilancia solo mira la web publicada; no cambia nada."$'\n'"¿Tenés que hacer algo? Si no lo entendés, pedile a Claude que lo revise con el enlace."
+          python3 scripts/alerta.py "la vigilancia diaria de la web" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "$T/vigilancia.txt" \
+            --asunto "SuperBarato — Vigilancia: ${lista:-revisar el detalle}" --texto "$texto"

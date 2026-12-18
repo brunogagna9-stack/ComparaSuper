@@ -50,8 +50,9 @@ ETAPA = ["consulta"]                     # etapa en curso: si algo explota, se s
 
 
 class ErrorConsulta(Exception):
-    """No se pudo obtener la información. tipo: bloqueado (el portal rechaza el acceso), error_servidor, no_encontrado,
-    error_http, sin_respuesta (tiempo agotado / conexión cortada) o dns."""
+    """No se pudo obtener la información. tipo: bloqueado_waf (403 con la página de un firewall), acceso_denegado
+    (401/403 sin esa firma: causa sin confirmar), error_servidor, no_encontrado, error_http, sin_respuesta (tiempo
+    agotado / conexión cortada) o dns."""
     def __init__(self, tipo, http, detalle, intentos):
         super().__init__(detalle); self.tipo, self.http, self.detalle, self.intentos = tipo, http, detalle, intentos
 
@@ -76,7 +77,9 @@ def pedir(url, timeout=60, destino=None):
             except Exception:
                 cuerpo = ""
             waf = "BunkerWeb" if "BunkerWeb" in cuerpo else ("Cloudflare" if "cloudflare" in cuerpo.lower() else "")
-            tipo = ("bloqueado" if e.code in (401, 403) else "no_encontrado" if e.code == 404
+            # auditoría 18/12 · S7: un 403 solo se llama "bloqueo de firewall" si la respuesta trae la firma del
+            # firewall; sin firma es "acceso denegado" y la causa queda sin confirmar (puede ser un cambio del portal)
+            tipo = (("bloqueado_waf" if waf else "acceso_denegado") if e.code in (401, 403) else "no_encontrado" if e.code == 404
                     else "error_servidor" if e.code >= 500 else "error_http")
             err = ErrorConsulta(tipo, e.code, f"HTTP {e.code} {e.reason}" + (f" (firewall {waf} del portal)" if waf else ""), intentos)
             # 403: un solo reintento, por si es un límite momentáneo; 404 y otros errores permanentes no se reintentan

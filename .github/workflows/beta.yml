@@ -27,6 +27,8 @@ jobs:
       - name: Datos anteriores de la prueba (historial)
         run: |
           git fetch --depth=1 origin beta-datos && git worktree add ../beta-datos FETCH_HEAD || mkdir -p ../beta-datos
+          # versión que se va a reemplazar: se guarda en "beta-datos-ayer" antes del push -f (auditoría 18/12 · S12)
+          git -C ../beta-datos rev-parse -q --verify HEAD > ../beta-datos-anterior.txt 2>/dev/null || true
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -65,11 +67,24 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A
           git commit -qm "Datos de prueba por provincia $(date -u +%F)"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" beta-datos
+          REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          # respaldo del día anterior (auditoría 18/12 · S12): la rama se reemplaza entera, así que antes se copia la
+          # versión que estaba publicada a "beta-datos-ayer". Para volver atrás: Actions > "Volver a los datos de ayer".
+          ANT=$(cat ../beta-datos-anterior.txt 2>/dev/null || true)
+          if [ -n "$ANT" ]; then git -C "$GITHUB_WORKSPACE" push -f origin "$ANT:refs/heads/beta-datos-ayer" && echo "Respaldo: beta-datos-ayer = $ANT" || echo "AVISO: no se pudo guardar el respaldo beta-datos-ayer"; fi
+          git push -f "$REPO" beta-datos
       - name: Resumen para el monitoreo
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/mon"; cp data/estado_sepa_prov.json "$RUNNER_TEMP/mon/" 2>/dev/null || true
+          # fecha de los precios de las provincias que quedan en la web (los nuevos si se armaron; si no, los de ayer).
+          # Auditoría 18/12 · S7: antes la corrida de provincias no sabía de qué fecha eran los datos publicados.
+          python3 - > "$RUNNER_TEMP/mon/meta.json" <<'PY' || true
+          import glob, json
+          fs = glob.glob("site/data/p/*/meta.json") or glob.glob("../beta-datos/p/*/meta.json")
+          fechas = sorted(str(json.load(open(f, encoding="utf-8")).get("updated") or "") for f in fs)
+          print(json.dumps({"updated": fechas[-1] if fechas and fechas[-1] else None, "provincias": len(fs)}))
+          PY
           printf '%s\n' "armar_prov=${{ steps.armar_prov.outcome }}" "modo=${{ steps.modo.outcome }}" "promos_prov=${{ steps.promos_prov.outcome }}" \
             "guardar_prov=${{ steps.guardar_prov.outcome }}" > "$RUNNER_TEMP/mon/pasos.txt"
       - uses: actions/upload-artifact@v4
@@ -95,4 +110,8 @@ jobs:
           M="$RUNNER_TEMP/mon"; pasos=()
           if [ -f "$M/pasos.txt" ]; then while read -r l; do [ -n "$l" ] && pasos+=(--paso "$l"); done < "$M/pasos.txt"
           else pasos+=(--paso "actualizar=failure"); fi
-          bash scripts/monitor.sh corrida provincias --sepa "$M/estado_sepa_prov.json" "${pasos[@]}" --enlace "$ENLACE"
+          # fecha de los precios de sucursal de CABA y GBA (rama "datos"), para que el correo diga qué muestra la web
+          # aunque se hayan cargado a mano (auditoría 18/12 · S7; antes este correo decía "pendiente")
+          git fetch -q --depth=1 origin datos && git show FETCH_HEAD:site/data/meta.json > "$M/meta_web.json" || echo "No se pudo leer la fecha de la rama datos"
+          bash scripts/monitor.sh corrida provincias --sepa "$M/estado_sepa_prov.json" --meta "$M/meta.json" --meta-web "$M/meta_web.json" \
+            "${pasos[@]}" --enlace "$ENLACE"
