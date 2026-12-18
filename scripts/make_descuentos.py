@@ -315,7 +315,7 @@ class Armado:
         cuerpo = f"""<h1>Descuentos de hoy en supermercados</h1>
 <p class="intro" id="cuenta-hoy"><b>{e(cab)}</b>: hay {self.cuenta(hoy)} con bancos, billeteras y tarjetas en supermercados de CABA y GBA, de mayor a menor.{self.por_zona(hoy)}</p>
 <p class="cambio" id="otrodia" hidden></p>
-<section id="dia-{d}" data-dia="{d}" class="hoy" aria-labelledby="th"><h2 id="th">{e(cab)}</h2>
+<section id="dia-{d}" data-dia="{d}" class="hoy" aria-labelledby="th"><h2 id="th">Hoy, {e(DIAS[d])} {fecha_dm(self.hoy_iso)[:5]}</h2>
 {"".join(self.tarjeta(p) for p in hoy) or '<p class="vacio">No hay descuentos cargados para ese día.</p>'}</section>
 <a class="btn" href="../#conviene">Ver en qué súper te conviene comprar hoy »</a>
 <section aria-labelledby="ts"><h2 id="ts">El resto de la semana</h2>{"".join(otros)}</section>
@@ -385,10 +385,11 @@ footer a{display:inline-block;padding:8px 4px}@media(max-width:480px){h1{font-si
 
 # Si la página se abre otro día (fecha de Argentina): oculta los descuentos vencidos y pone primero los del día de hoy,
 # con su cuenta arriba (auditoría 18/12 · S5: se arma a la tarde, y de 0 a 19 h mostraba los del día anterior como «hoy»).
-# Sin código (buscadores), la página dice la fecha en que se armó y no «hoy».
+# El título de la sección dice «Hoy, jueves 17/12» (con la fecha, para quien la vea sin código); otro día pasa a «Jueves 17/12».
 JS = """(function(){var D=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],t=new Date(Date.now()-108e5),h=t.toISOString().slice(0,10),b=document.body.dataset.hoy;
 if(!b||h<=b)return;document.querySelectorAll(".promo[data-hasta]").forEach(function(p){if(p.dataset.hasta&&p.dataset.hasta<h)p.hidden=true});
 var d=t.getUTCDay(),x=document.getElementById("dia-"+d),c=document.getElementById("otrodia"),s=document.querySelector("section.hoy"),q=document.getElementById("cuenta-hoy"),f=h.slice(8)+"/"+h.slice(5,7);if(!c)return;
+var th=document.getElementById("th"),bd=new Date(b+"T12:00:00Z").getUTCDay();if(th)th.textContent=D[bd].charAt(0).toUpperCase()+D[bd].slice(1)+" "+b.slice(8)+"/"+b.slice(5,7);
 if(x&&x.tagName==="DETAILS"&&s){x.open=true;s.parentNode.insertBefore(x,s);var n=x.querySelectorAll(".promo:not([hidden])").length;
 if(q)q.innerHTML="<b>"+D[d].charAt(0).toUpperCase()+D[d].slice(1)+" "+f+"</b>: hay "+n+(n===1?" descuento":" descuentos")+" con bancos, billeteras y tarjetas en supermercados de CABA y GBA.";}
 c.textContent="Hoy es "+D[d]+" "+f+": sus descuentos van primero. Esta lista se armó el "+b.split("-").reverse().join("/")+" y los de ese día quedan más abajo.";c.hidden=false;if(x&&x.tagName==="DETAILS")x.open=true})();"""
