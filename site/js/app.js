@@ -1726,35 +1726,45 @@ function vConviene() {
   const rmz = bst ? [] : reemplazos(items, rk);
   const reempHtml = rmz.length ? `<div class="reemp"><b>💡 Lo que más falta:</b>${rmz.map(r => `<div class="rz"><span>${esc(r.p.name)} <span class="sub">(en ${r.p.offers.length} ${r.p.offers.length === 1 ? "comercio" : "comercios"})</span></span>${r.alts.map(a => `<button class="btn sec sm" type="button" data-reemp="${esc(r.p.id)}|${esc(a.id)}">Cambiar por ${esc(a.name)} · en ${a.offers.length} comercios</button>`).join("")}<button class="btn sec sm" type="button" data-sacar="${esc(r.p.id)}">Sacarlo de la lista</button></div>`).join("")}</div>` : "";
   const comp = bst ? null : completar(items, rk);
-  const card1 = bst ? `<div class="sumc win"><div class="k">① Todo en un solo comercio</div><div class="t">${esc(optName(bst))}</div><div class="big">${money(bst.total)}</div>
+  /* Auditoría 18/12 · S3: las tres opciones consiguen todos los productos, así que se comparan entre sí.
+     Solo la más barata va destacada (si empatan, la de menos comercios) y los textos dicen la verdad frente a las otras. */
+  const nC = parts => new Set(parts.map(b => b.sid)).size, nm = multi ? nC(multi.parts) : 0;
+  const ops = [bst ? { n: 1, tot: bst.total, k: 1 } : comp && { n: nC([comp.b, ...comp.resto.map(x => x.m.b)]), tot: comp.tot, k: 1 },
+    split && { n: 2, tot: split.total, k: 2, parts: split.parts }, multi && { n: nm, tot: multi.total, k: 3, parts: multi.parts }].filter(Boolean);
+  const gana = ops.reduce((a, o) => (!a || o.tot < a.tot - 1 || (Math.abs(o.tot - a.tot) <= 1 && o.n < a.n) ? o : a), null), cls = k => (gana && gana.k === k ? "sumc win" : "sumc box");
+  const o1 = ops.find(o => o.k === 1), lugares = o => (o.n === 1 ? "todo en un solo comercio" : `yendo a ${o.n} comercios`);
+  const card1 = bst ? `<div class="${cls(1)}"><div class="k">① Todo en un solo comercio</div><div class="t">${esc(optName(bst))}</div><div class="big">${money(bst.total)}</div>
       ${bst.pay.promo ? `<div class="sv">💳 Pagando con <b>${esc(medioName(bst.pay.promo))}</b> (−${money(bst.pay.disc)})<br>${pagoIcon(bst.pay.promo)} ${esc(pagoTxt(bst.pay.promo))} ${acumBadge(bst.pay.promo, true)}</div>`
         : bst.posible && bst.posible.promo ? `<div class="sv">Precio sin descuentos de pago. 💳 Si tenés <b>${esc(medioName(bst.posible.promo))}</b>, quedaría en <b>${money(bst.total - bst.posible.disc)}</b> (−${money(bst.posible.disc)}). <a href="#" data-medios>Elegí tus medios</a> para calcularlo con los tuyos.</div>`
         : `<div class="sv">Sin descuentos de medio de pago este día</div>`}
       ${bst.c === "online" ? `<div class="sv">🚚 ${bst.env ? `Incluye envío ${money(bst.env)}` : "Envío gratis con esta compra"}${envLinea(bst.sid)}</div>` : ""}${minNota(bst)}
       ${cartBtn(bst) ? `<div style="margin-top:10px">${cartBtn(bst)}</div>` : ""}</div>`
-    : comp ? `<div class="sumc win"><div class="k">① Casi todo en un comercio</div><div class="t">${esc(optName(comp.b))}</div><div class="big">${money(comp.tot)}</div>
+    : comp ? `<div class="${cls(1)}"><div class="k">① Casi todo en un comercio, lo demás en otro${o1.n > 2 ? "s" : ""}</div><div class="t">${esc(optName(comp.b))}</div><div class="big">${money(comp.tot)}</div>
       <div class="sv">${money(comp.b.total)} en ${esc(optName(comp.b))}${comp.b.pay.promo ? ` (con ${esc(medioName(comp.b.pay.promo))}, −${money(comp.b.pay.disc)})` : ""} + ${money(comp.extra)} de lo que no tiene:</div>
       <ul class="faltan">${comp.resto.map(x => `<li>${esc(shortName(x.p))} → <b>${esc(optName(x.m.b))}</b> ${money(x.m.t)}</li>`).join("")}</ul>
-      <div class="sub">Ningún comercio tiene los ${items.length} productos: esta es la forma más barata yendo a ${new Set([comp.b.sid, ...comp.resto.map(x => x.m.b.sid)]).size} lugares.</div>${reempHtml}</div>`
+      <div class="sub">Ningún comercio tiene los ${items.length} productos: así los conseguís yendo a ${o1.n} lugares, con la mayor parte en ${esc(optName(comp.b))}.</div>${reempHtml}</div>`
     : `<div class="sumc box"><div class="k">① Todo en un solo comercio</div><p>${misOn() ? "Ninguno de <b>tus comercios</b>" : "Ningún comercio"} tiene todos los productos. Mirá abajo cuáles faltan en cada uno, o probá mezclando dos.${misOn() ? ` <a href="#" data-solomios>Ver todos los comercios</a>` : ""}</p>${reempHtml}</div>`;
-  const card2 = split ? `<div class="sumc box ${splitGain > 0 ? "good" : ""}"><div class="k">② Mezclando dos comercios</div><div class="t">${split.parts.map(b => esc(optName(b))).join(" + ")}</div><div class="big">${money(split.total)}</div>
-      <div class="sub">${bst ? (splitGain > 0 ? `<b class="okc">Ahorrás ${money(splitGain)} (${pct(splitGain, bst.total)}%)</b> frente a todo en ${esc(optName(bst))}, pero tenés que ir a dos lugares. ${pagoDe(split.parts)}` : `No conviene: sale ${money(-splitGain)} más que todo en ${esc(optName(bst))}.`) : "Es la única forma de conseguir todo."}</div></div>`
+  const card2 = split ? `<div class="${cls(2)}"><div class="k">② Mezclando dos comercios</div><div class="t">${split.parts.map(b => esc(optName(b))).join(" + ")}</div><div class="big">${money(split.total)}</div>
+      <div class="sub">${bst ? (splitGain > 0 ? `<b class="okc">Ahorrás ${money(splitGain)} (${pct(splitGain, bst.total)}%)</b> frente a todo en ${esc(optName(bst))}, pero tenés que ir a dos lugares. ${pagoDe(split.parts)}` : `No conviene: sale ${money(-splitGain)} más que todo en ${esc(optName(bst))}.`)
+        : o1 ? (split.total < o1.tot - 1 ? `<b class="okc">${money(o1.tot - split.total)} menos</b> que la opción ①. ${pagoDe(split.parts)}` : `Sale ${money(Math.max(0, split.total - o1.tot))} más que la opción ①.`)
+        : `Ningún comercio tiene todo: así lo conseguís yendo a dos lugares. ${pagoDe(split.parts)}`}</div></div>`
     : `<div class="sumc box"><div class="k">② Mezclando dos comercios</div><p class="sub">No hay una combinación de dos comercios que tenga todo.</p></div>`;
-  const mismos = multi && split && multi.total >= split.total - 1, nm = multi ? new Set(multi.parts.map(b => b.sid)).size : 0;
-  const card3 = multi ? `<div class="sumc box"><div class="k">③ Cada producto en su lugar más barato</div><div class="t">${nm === 1 ? esc(optName(multi.parts[0])) : `${nm} comercios`}</div><div class="big">${money(multi.total)}</div>
-      <div class="sub">${mismos || nm <= 2 ? `Ir a más comercios no baja el total: lo más barato ya se consigue ${nm === 1 ? "en un solo lugar" : "con la opción ②"}.`
+  const mismos = multi && split && multi.total >= split.total - 1;
+  const card3 = multi ? `<div class="${cls(3)}"><div class="k">③ Cada producto en su lugar más barato</div><div class="t">${nm === 1 ? esc(optName(multi.parts[0])) : `${nm} comercios`}</div><div class="big">${money(multi.total)}</div>
+      <div class="sub">${mismos || nm === 1 ? `Ir a más comercios no baja el total: lo más barato ya se consigue ${nm === 1 ? "en un solo lugar" : "con la opción ②"}.`
         : `${split ? `<b class="okc">${money(split.total - multi.total)} menos</b> que mezclando dos, pero` : "Pero"} hay que ir a ${[...new Set(multi.parts.map(b => ST[b.sid].name))].map(esc).join(", ")}. ${pagoDe(multi.parts)}`}</div></div>` : "";
   const card4 = bd ? `<div class="sumc box ${bst && bd.d !== day && bst.total - bd.b.total > 100 ? "good" : ""}"><div class="k">④ El mejor día de la semana</div><div class="t">${DIAS[bd.d]} en ${esc(optName(bd.b))}</div><div class="big">${money(bd.b.total)}</div>
       <div class="sub">${bd.b.pay.promo ? `con ${esc(medioName(bd.b.pay.promo))} (${esc(pagoTxt(bd.b.pay.promo))})` : "sin descuento de pago"}${bst && bd.d !== day ? ` · ${money(bst.total - bd.b.total)} menos que el ${DIAS[day].toLowerCase()}` : bd.d === day ? " · ningún otro día de la semana sale menos" : ""}</div>
       ${bd.d !== day ? `<button class="btn sec sm" data-ld="${bd.d}" style="margin-top:8px">Ver el ${DIAS[bd.d].toLowerCase()}</button>` : ""}</div>` : "";
 
-  const splitTable = split ? `<section class="box"><h3>Detalle: cómo repartir la compra entre ${split.parts.map(b => esc(optName(b))).join(" y ")}</h3>
-      <div class="tscroll"><table class="cmp split"><thead><tr><th>Producto</th><th>Dónde</th><th class="r">Precio</th><th class="r">En ${esc(optName(bst || split.parts[0]))}</th></tr></thead><tbody>
-      ${split.parts.flatMap(b => b.lines.map(l => {
+  const det = gana && gana.parts && gana.parts.length > 1 ? gana : null, dn = det ? det.parts.map(b => esc(optName(b))) : [];   // S3
+  const splitTable = det ? `<section class="box"><h3>Detalle: cómo repartir la compra entre ${dn.slice(0, -1).join(", ")} y ${dn[dn.length - 1]}</h3>
+      <div class="tscroll"><table class="cmp split"><thead><tr><th>Producto</th><th>Dónde</th><th class="r">Precio</th><th class="r">En ${esc(optName(bst || det.parts[0]))}</th></tr></thead><tbody>
+      ${det.parts.flatMap(b => b.lines.map(l => {
         const alt = bst && bst.lines.find(x => x.p.id === l.p.id);
         return `<tr><td>${esc(l.p.name)}${l.qty > 1 ? ` <b>×${l.qty}</b>` : ""}${l.lc.promo ? `<div class="sub">🏷️ ${esc(l.lc.promo.txt)}</div>` : ""}</td><td>${storeChip(b.sid, b.c)}</td><td class="r"><b>${money(l.lc.total)}</b></td><td class="r sub" data-l="${alt ? "Todo en " + esc(optName(bst)) + ":" : ""}">${alt ? money(alt.lc.total) : ""}</td></tr>`;
       })).join("")}</tbody>
-      <tfoot>${split.parts.map(b => `<tr><td colspan="2">Subtotal en ${esc(optName(b))}${b.pay.promo ? ` <span class="sub">· 💳 ${esc(medioName(b.pay.promo))} −${money(b.pay.disc)} (${esc(pagoTxt(b.pay.promo))})</span>` : ""}${b.env ? ` <span class="sub">· envío ${money(b.env)}</span>${envLinea(b.sid)}` : ""}</td><td class="r"><b>${money(b.total)}</b></td><td class="r">${cartBtn(b, true)}</td></tr>`).join("")}</tfoot></table></div></section>` : "";
+      <tfoot>${det.parts.map(b => `<tr><td colspan="2">Subtotal en ${esc(optName(b))}${b.pay.promo ? ` <span class="sub">· 💳 ${esc(medioName(b.pay.promo))} −${money(b.pay.disc)} (${esc(pagoTxt(b.pay.promo))})</span>` : ""}${b.env ? ` <span class="sub">· envío ${money(b.env)}</span>${envLinea(b.sid)}` : ""}</td><td class="r"><b>${money(b.total)}</b></td><td class="r">${cartBtn(b, true)}</td></tr>`).join("")}</tfoot></table></div></section>` : "";
 
   // de un vistazo: cuánto sale todo en cada comercio que tiene todos los productos (el más barato, en verde)
   const top8 = full.slice(0, 8), maxT = top8.length ? top8[top8.length - 1].total : 0;
@@ -1763,14 +1773,13 @@ function vConviene() {
     <p class="sub" style="margin:8px 0 0">${MEDIOS ? "Con tus medios de pago." : "Sin descuentos de pago: elegí tus medios para sumarlos."} Solo comercios que tienen todos tus productos${rk.length > full.length ? `; ${rk.length - full.length} más no tienen alguno (los ves en la tabla de abajo)` : ""}.</p></section>` : "";
   const shown = rk.slice(0, 15);
   const optTable = `<section class="box"><h3>Todas las opciones comprando todo en un solo lugar · ${DIAS[day]}</h3>
-    <div class="tscroll"><table class="cmp opt"><thead><tr><th>#</th><th>Comercio</th><th class="r">Sin descuentos</th><th class="r">Ofertas</th><th>Medio de pago del día</th><th class="r">Envío</th><th class="r">Total</th><th class="r">Diferencia</th><th></th></tr></thead><tbody>
-    ${shown.map((b, i) => `<tr class="${b === bst ? "top" : ""}${b.miss.length ? " inc" : ""}"><td>${b.miss.length ? "–" : i + 1}</td><td>${storeChip(b.sid, b.c)}${b.miss.length ? `<div class="miss">Le falta${b.miss.length > 1 ? "n" : ""}: ${b.miss.map(p => esc(shortName(p))).join(", ")}</div>` : ""}</td>
-      <td class="r" data-l="Sin descuentos">${money(b.reg)}</td><td class="r okc${b.promoSave > 0 ? "" : " nil"}" data-l="Ofertas">${b.promoSave > 0 ? "−" + money(b.promoSave) : "—"}</td>
+    <div class="tscroll"><table class="cmp opt"><thead><tr><th>#</th><th>Comercio</th><th class="r">Sin descuentos</th><th>Medio de pago del día</th><th class="r">Envío</th><th class="r">Total</th><th class="r">Diferencia</th></tr></thead><tbody>
+    ${shown.map((b, i) => `<tr class="${b === bst ? "top" : ""}${b.miss.length ? " inc" : ""}"><td>${b.miss.length ? "–" : i + 1}</td><td>${storeChip(b.sid, b.c)}${b.miss.length ? `<div class="miss">Le falta${b.miss.length > 1 ? "n" : ""}: ${b.miss.map(p => esc(shortName(p))).join(", ")}</div>` : ""}${(x => (x ? `<div class="cvcb">${x}</div>` : ""))(cartBtn(b, true))}</td>
+      <td class="r" data-l="Sin descuentos">${money(b.reg)}${b.promoSave > 0 ? `<div class="okc">ofertas −${money(b.promoSave)}</div>` : ""}</td>
       <td class="${b.pay.promo ? "" : "nil"}" data-l="Medio de pago">${b.pay.promo ? `<span class="okc">−${money(b.pay.disc)}</span> ${esc(medioName(b.pay.promo))} ${b.pay.promo.pct}%<div class="sub">${esc(pagoTxt(b.pay.promo))} ${acumBadge(b.pay.promo, true)}</div>` : '<span class="sub">—</span>'}</td>
       <td class="r${b.c === "online" ? "" : " nil"}" data-l="Envío">${b.c === "online" ? `${b.env ? money(b.env) : "gratis"}<div class="sub envf">${envFuente(b.sid, true)}</div>${minNota(b)}` : "—"}</td>
       <td class="r"><b>${money(b.total)}</b>${b.miss.length ? '<div class="sub">sin lo que falta</div>' : ""}</td>
-      <td class="r" data-l="Diferencia">${b.miss.length || !bst ? "" : b === bst ? '<span class="tag g sm">la mejor</span>' : `+${money(b.total - bst.total)}<div class="sub">+${pct(b.total - bst.total, bst.total)}%</div>`}</td>
-      <td>${cartBtn(b, true)}</td></tr>`).join("")}</tbody></table></div>
+      <td class="r" data-l="Diferencia">${b.miss.length || !bst ? "" : b === bst ? '<span class="tag g sm">la mejor</span>' : `+${money(b.total - bst.total)}<div class="sub">+${pct(b.total - bst.total, bst.total)}%</div>`}</td></tr>`).join("")}</tbody></table></div>
     ${rk.length > shown.length ? `<p class="sub">${rk.length - shown.length === 1 ? "Hay 1 opción más cara." : `Hay ${rk.length - shown.length} opciones más caras.`}</p>` : ""}
     <p class="sub">El botón «Armar el carrito» abre la tienda online con los productos ya cargados; ahí elegís envío o retiro y pagás. Solo aparece en las tiendas online que lo permiten (Carrefour, ChangoMás, Día, Disco, Jumbo y Vea) y cuando tienen todos los productos.</p>
     <p class="sub">🚚 Envío a domicilio en CABA: «verificado» = lo comprobamos simulando una compra en la tienda (la fecha indica cuándo); «estimado» = la cadena no lo publica y puede cambiar según la zona. El costo final siempre lo ves en el carrito de la tienda.</p></section>`;
@@ -1788,6 +1797,7 @@ function vConviene() {
       const txt = on.map(s => `${esc(chanName(s, "online"))} (envío ${money((ST[s].online || {}).envio || 0)}, ${envFuente(s, true)}${(ST[s].online || {}).retiro ? ", o retiro en sucursal" : ""})`).join(", ");
       return `<p class="note">💡 Algunos productos tienen su precio más bajo online en ${txt}. Acá sumamos el envío, y con eso conviene otra opción. Si retirás en la sucursal, mirá su fila en la tabla sin contar el envío.</p>`;
     })()}
+    ${gana ? `<p class="note ok cvgana">✅ Lo más barato para toda tu compra: <b>${money(gana.tot)}</b>, ${lugares(gana)} (opción ${"①②③"[gana.k - 1]}).${bst && gana.k !== 1 ? ` Todo en un solo comercio sale ${money(bst.total)} en ${esc(optName(bst))}.` : ""}</p>` : ""}
     <div class="sumgrid">${card1}${card2}${card3}${card4}</div>${barras}
     ${splitTable}${optTable}${aporteLinea(bst && worst ? worst.total - bst.total : 0)}</div>`;
   bindPlanner();
