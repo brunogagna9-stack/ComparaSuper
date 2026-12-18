@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "0 17 * * *"
   workflow_dispatch:
+    inputs:
+      aceptar_cambio:
+        description: "Aceptar un cambio grande en los datos (solo si el control frenó algo que es a propósito, por ejemplo una cadena que dejó de informar)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +33,7 @@ jobs:
       - name: Traer los datos guardados
         run: |
           if git fetch --depth=1 origin datos 2>/dev/null; then
+            git rev-parse FETCH_HEAD > ../datos-anterior.txt   # para el respaldo "datos-ayer" (auditoría 18/12 · S12)
             git worktree add ../datos FETCH_HEAD
             cp -r ../datos/data/. data/ 2>/dev/null || true
             cp -r ../datos/site/data/. site/data/ 2>/dev/null || true
@@ -60,9 +66,11 @@ jobs:
       - name: Armar datos de la web
         id: armar
         run: python scripts/build_data.py
+      # Compara con los datos de ayer (rama "datos"): frena si el catálogo o un comercio caen de golpe (auditoría 18/12 · S12)
       - name: Control antes de publicar
         id: control
-        run: python scripts/check_data.py
+        env: { CONTROL_ACEPTAR_CAMBIO: "${{ inputs.aceptar_cambio && '1' || '' }}" }
+        run: python scripts/check_data.py --anterior ../datos
       # Información nutricional e ingredientes (ficha de Jumbo + Open Food Facts). Cada producto se revisa una vez
       # por mes, así que son pocos pedidos por día. Si falla, la web sigue con lo que ya tenía.
       - name: Información nutricional
@@ -89,12 +97,18 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A
           git commit -qm "Precios del $(date -u +%F)"
+          # respaldo del día anterior (auditoría 18/12 · S12): la rama "datos" se reemplaza entera cada día, así que antes
+          # se copia la versión que estaba publicada a "datos-ayer" (una sola copia, no crece). Para volver atrás:
+          # Actions > "Volver a los datos de ayer".
+          ANT=$(cat ../datos-anterior.txt 2>/dev/null || true)
+          if [ -n "$ANT" ]; then git -C "$GITHUB_WORKSPACE" push -f origin "$ANT:refs/heads/datos-ayer" && echo "Respaldo: datos-ayer = $ANT" || echo "AVISO: no se pudo guardar el respaldo datos-ayer"; fi
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
       - name: Resumen para el monitoreo
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/mon"
           cp data/estado_sepa.json site/data/meta.json "$RUNNER_TEMP/mon/" 2>/dev/null || true
+          cp data/estado_control.json "$RUNNER_TEMP/mon/" 2>/dev/null || true   # qué frenó el control (auditoría 18/12 · S12)
           printf '%s\n' "pruebas=${{ steps.pruebas.outcome }}" "online=${{ steps.online.outcome }}" "fotos=${{ steps.fotos.outcome }}" \
             "armar=${{ steps.armar.outcome }}" "control=${{ steps.control.outcome }}" "nutricion=${{ steps.nutricion.outcome }}" "guardar=${{ steps.guardar.outcome }}" > "$RUNNER_TEMP/mon/pasos.txt"
       - uses: actions/upload-artifact@v4
@@ -121,4 +135,5 @@ jobs:
           M="$RUNNER_TEMP/mon"; pasos=()
           if [ -f "$M/pasos.txt" ]; then while read -r l; do [ -n "$l" ] && pasos+=(--paso "$l"); done < "$M/pasos.txt"
           else pasos+=(--paso "actualizar=failure"); fi
-          bash scripts/monitor.sh corrida precios --sepa "$M/estado_sepa.json" --meta "$M/meta.json" "${pasos[@]}" --enlace "$ENLACE"
+          bash scripts/monitor.sh corrida precios --sepa "$M/estado_sepa.json" --meta "$M/meta.json" --control "$M/estado_control.json" \
+            "${pasos[@]}" --enlace "$ENLACE"

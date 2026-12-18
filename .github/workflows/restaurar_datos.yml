@@ -1,0 +1,45 @@
+name: Volver a los datos de ayer
+
+# Auditoría 18/12 · S12: las ramas "datos" (CABA y GBA) y "beta-datos" (provincias) se reemplazan enteras cada día.
+# Antes de cada reemplazo, "Actualizar precios" y "Precios por provincia" guardan la versión anterior en
+# "datos-ayer" y "beta-datos-ayer". Si los datos de hoy salieron mal, este botón vuelve a poner los de ayer y la web
+# se vuelve a publicar sola ("Publicar la web" corre al terminar). No borra nada: los datos que se sacan quedan en
+# "datos-descartado" (o "beta-datos-descartado") por si hace falta mirarlos.
+# Cómo se usa: GitHub > Actions > "Volver a los datos de ayer" > "Run workflow" > elegir qué datos > "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: "Qué datos volver atrás"
+        type: choice
+        options: [datos, beta-datos]
+        default: datos
+
+permissions:
+  contents: write
+
+# no se mezcla con una actualización que esté corriendo
+concurrency:
+  group: ${{ inputs.rama == 'beta-datos' && 'beta' || 'actualizar' }}
+  cancel-in-progress: false
+
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Volver a la versión anterior
+        env: { RAMA: "${{ inputs.rama }}" }
+        run: |
+          case "$RAMA" in datos|beta-datos) ;; *) echo "Rama no válida: $RAMA"; exit 1 ;; esac
+          if ! git fetch -q --depth=1 origin "$RAMA-ayer"; then
+            echo "Todavía no hay respaldo $RAMA-ayer: se crea en la próxima actualización diaria."; exit 1
+          fi
+          ayer=$(git rev-parse FETCH_HEAD)
+          git fetch -q --depth=1 origin "$RAMA"; hoy=$(git rev-parse FETCH_HEAD)
+          if [ "$ayer" = "$hoy" ]; then echo "La rama $RAMA ya tiene los datos del respaldo: no hay nada que volver atrás."; exit 0; fi
+          git push -f origin "$hoy:refs/heads/$RAMA-descartado"
+          git push -f origin "$ayer:refs/heads/$RAMA"
+          echo "Listo: $RAMA volvió a la versión anterior ($ayer)." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Los datos que se sacaron quedaron en la rama $RAMA-descartado ($hoy)." | tee -a "$GITHUB_STEP_SUMMARY"

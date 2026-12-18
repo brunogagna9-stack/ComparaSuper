@@ -249,6 +249,38 @@ import test_monitor as TM  # noqa: E402
 globals().update({k: v for k, v in vars(TM).items() if k.startswith("test_")})
 
 
+def test_control_compara_con_ayer():
+    """Auditoría 18/12 · S12: check_data.py frena una caída fuerte respecto de ayer, pero no una actualización normal."""
+    import shutil, subprocess, os
+    def prods(n, tiendas=("coto", "dia"), fecha="2026-12-17"):
+        return {"updated": fecha, "stores": [{"id": t} for t in ("coto", "dia")],
+                "products": [{"id": str(i), "name": f"Producto {i}", "brand": "X", "cat": "almacen",
+                              "offers": [{"s": t, "p": 1000 + i} for t in tiendas]} for i in range(n)]}
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        shutil.copytree(ROOT / "scripts", t / "scripts", ignore=shutil.ignore_patterns("__pycache__", "og-fuentes"))
+        (t / "data").mkdir(); (t / "site/data").mkdir(parents=True); (t / "ayer/site/data").mkdir(parents=True)
+        for f in ("stores.json", "promos_pago.json", "promos_acumulable.json", "promos_regionales.json"):
+            if (ROOT / "data" / f).exists():
+                shutil.copy(ROOT / "data" / f, t / "data" / f)
+        (t / "ayer/site/data/products.json").write_text(json.dumps(prods(300, fecha="2026-12-16")), encoding="utf-8")
+        def control(hoy, aceptar=False):
+            (t / "site/data/products.json").write_text(json.dumps(hoy), encoding="utf-8")
+            env = dict(os.environ, CONTROL_ACEPTAR_CAMBIO="1" if aceptar else "")
+            r = subprocess.run([sys.executable, str(t / "scripts/check_data.py"), "--anterior", str(t / "ayer")],
+                               capture_output=True, text=True, env=env)
+            return r.returncode, json.loads((t / "data/estado_control.json").read_text(encoding="utf-8"))
+        assert control(prods(290))[0] == 0                                   # día normal: unos productos menos
+        cod, est = control(prods(150))                                        # el catálogo cae a la mitad
+        assert cod == 1 and any("catálogo bajó de 300 a 150" in e for e in est["errores"]), est
+        cod, est = control(prods(300, tiendas=("dia",)))                      # un comercio desaparece
+        assert cod == 1 and any(e.startswith("coto: pasó de 300 a 0") for e in est["errores"]), est
+        cod, est = control(prods(300, fecha="2026-12-10"))                    # la fecha va para atrás
+        assert cod == 1 and any("va para atrás" in e for e in est["errores"]), est
+        cod, est = control(prods(300, tiendas=("dia",)), aceptar=True)        # cambio a propósito, aceptado a mano
+        assert cod == 0 and est["avisos"] and not est["errores"], est
+
+
 def test_exclusiones():
     import exclusiones
     fs = exclusiones.frases_de("Promo válida martes. Se excluyen de la promoción los vinos, las carnes y los electrodomésticos. "

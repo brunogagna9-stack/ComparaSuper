@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Actualizar precios", "Precios por provincia"]
+    workflows: ["Actualizar precios", "Precios por provincia", "Volver a los datos de ayer"]
     types: [completed]
   workflow_dispatch:
 
@@ -179,18 +179,27 @@ jobs:
       # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
       - name: Separar electro y hogar
         run: python3 scripts/electro.py site/data
+      # Los pasos de arriba rearman datos que ya habían pasado el control en "Actualizar precios": se vuelve a
+      # controlar lo que de verdad se publica (auditoría 18/12 · S12). Si algo quedó roto, no se publica.
+      - name: Control de los datos que se publican
+        run: python3 scripts/check_data.py
       # Código y estilos más livianos para la web publicada (esbuild y Lightning CSS, de código abierto).
-      # En el repositorio quedan legibles; si algo falla, se publica sin achicar.
+      # En el repositorio quedan legibles. Auditoría 18/12 · S12: antes, si esto fallaba, se publicaba el código sin
+      # achicar y SIN control de peso. Ahora se reintenta una vez (por si falló la descarga de la herramienta) y, si
+      # vuelve a fallar, no se publica: la web sigue con la versión anterior y llega el aviso.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Achicar el código (esbuild y Lightning CSS)
         id: achicar
-        continue-on-error: true
         run: |
-          npx --yes esbuild@0.25 site/js/app.js site/js/mapa.js site/js/provincias.js site/js/cuenta.js site/js/legal.js site/js/datos.js site/js/buscador.js site/js/motor.js site/js/asistente.js site/js/ticket.js site/js/aviso.js site/js/secciones.js --minify --target=es2020 --outdir=site/js --allow-overwrite
-          npx --yes --package=lightningcss-cli@1 lightningcss --minify --targets '>= 0.25%' site/css/app.css -o site/css/app.css
-          ls -la site/js/app.js site/css/app.css
+          for intento in 1 2; do
+            npx --yes esbuild@0.25 site/js/app.js site/js/mapa.js site/js/provincias.js site/js/cuenta.js site/js/legal.js site/js/datos.js site/js/buscador.js site/js/motor.js site/js/asistente.js site/js/ticket.js site/js/aviso.js site/js/secciones.js --minify --target=es2020 --outdir=site/js --allow-overwrite \
+              && npx --yes --package=lightningcss-cli@1 lightningcss --minify --targets '>= 0.25%' site/css/app.css -o site/css/app.css \
+              && { ls -la site/js/app.js site/css/app.css; exit 0; }
+            echo "No se pudo achicar el código (intento $intento)"; sleep 30
+          done
+          exit 1
       # Imagen propia para compartir de los 1.000 productos más comparados (Satori + resvg, de código abierto).
       - name: Imágenes para compartir
         continue-on-error: true
@@ -200,9 +209,8 @@ jobs:
           # si algo falló, la imagen general en lugar de una que no existe
           python3 -c "import json,shutil,os;[os.path.exists(f'site/og/{p[\"id\"]}.jpg') or shutil.copy('site/img/og.jpg',f'site/og/{p[\"id\"]}.jpg') for p in json.load(open('site/og/lista.json'))]"
           echo "Imágenes: $(ls site/og/*.jpg | wc -l) ($(du -sh site/og | cut -f1))"
-      # Si un cambio hace la web más pesada de lo permitido (.size-limit.json), no se publica.
+      # Si un cambio hace la web más pesada de lo permitido (.size-limit.json), no se publica. Corre siempre.
       - name: Controlar el peso de la web (size-limit)
-        if: steps.achicar.outcome == 'success'
         run: npx size-limit
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
@@ -236,12 +244,48 @@ jobs:
         if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v5
   alerta:
-    # si algo de arriba falla, llega un correo a contacto@superbarato.com.ar
+    # si algo de arriba falla, llega un correo a contacto@superbarato.com.ar.
+    # Auditoría 18/12 · S7: el asunto dice QUÉ falló. Que no pase una prueba de un cambio de código no es lo mismo que
+    # no poder publicar los precios del día; y los reintentos del mismo cambio no mandan otro correo.
     needs: [pruebas, visual, publicar]
     if: failure()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { ref: main, sparse-checkout: scripts/alerta.py, sparse-checkout-cone-mode: false }
-      - run: python3 scripts/alerta.py "la publicación de la web" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-        env: { BREVO_API_KEY: "${{ secrets.BREVO_API_KEY }}" }
+      - name: Aviso con la causa
+        env:
+          BREVO_API_KEY: "${{ secrets.BREVO_API_KEY }}"
+          GH_TOKEN: "${{ github.token }}"
+          EVENTO: "${{ github.event_name }}"
+          ORIGEN: "${{ github.event.workflow_run.name }}"
+          PRUEBAS: "${{ needs.pruebas.result }}"
+          VISUAL: "${{ needs.visual.result }}"
+          PUBLICAR: "${{ needs.publicar.result }}"
+          INTENTO: "${{ github.run_attempt }}"
+          SHA: "${{ github.sha }}"
+          RUN_ID: "${{ github.run_id }}"
+          REPO: "${{ github.repository }}"
+          ENLACE: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: |
+          # un solo correo por cambio: ni los reintentos de esta misma ejecución ni otra ejecución fallida del mismo
+          # commit en las últimas 24 h vuelven a avisar (el 25/11 llegaron 4 correos por la misma falla)
+          if [ "${INTENTO:-1}" -gt 1 ]; then echo "Reintento n.º $INTENTO: ya se avisó en el primer intento"; exit 0; fi
+          previas=$(gh api "repos/$REPO/actions/workflows/publicar.yml/runs?head_sha=$SHA&status=failure&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $RUN_ID and ((.created_at | fromdateiso8601) > (now - 86400)))] | length" 2>/dev/null || echo 0)
+          if [ "${previas:-0}" -gt 0 ]; then echo "Ya falló otra publicación del mismo commit en las últimas 24 h: ya avisada"; exit 0; fi
+          corto="${SHA:0:7}"
+          if [ "$PRUEBAS" = "failure" ]; then
+            asunto="SuperBarato — Tu cambio no pasó las pruebas (la web sigue con la versión anterior)"
+            texto="Qué pasó: un cambio en el código (commit $corto) no pasó las pruebas automáticas, así que no se publicó."$'\n'"¿Afecta a los precios? No: la web sigue con la versión anterior y los precios se siguen actualizando solos."$'\n'"¿Tenés que hacer algo? Pedile a Claude que lo revise con el enlace de abajo."
+          elif [ "$PUBLICAR" = "failure" ] && [ "$EVENTO" = "workflow_run" ]; then
+            asunto="SuperBarato — [Crítico] Los precios nuevos no se pudieron publicar en la web"
+            texto="Qué pasó: \"$ORIGEN\" terminó y guardó los datos, pero falló la publicación de la web (los controles antes de publicar o GitHub Pages)."$'\n'"Qué hace la web mientras tanto: sigue con la versión anterior (los precios de ayer)."$'\n'"¿Tenés que hacer algo? Sí: en GitHub, pestaña Actions, abrí \"Publicar la web\" y tocá \"Run workflow\". Si vuelve a fallar, pedile a Claude que lo revise."
+          elif [ "$PUBLICAR" = "failure" ]; then
+            asunto="SuperBarato — No se pudo publicar la web (sigue con la versión anterior)"
+            texto="Qué pasó: las pruebas pasaron, pero falló un paso de la publicación (commit $corto)."$'\n'"Qué hace la web mientras tanto: sigue con la versión anterior; los precios se siguen actualizando solos."$'\n'"¿Tenés que hacer algo? Pedile a Claude que lo revise con el enlace de abajo."
+          else
+            asunto="SuperBarato — Las capturas de la web cambiaron con tu cambio (la web se publicó igual)"
+            texto="Qué pasó: la revisión visual encontró diferencias en las capturas de pantalla (commit $corto)."$'\n'"¿Tenés que hacer algo? Si el cambio de diseño es a propósito, no. Si no, pedile a Claude que lo revise."
+          fi
+          python3 scripts/alerta.py "la publicación de la web" "$ENLACE" --asunto "$asunto" --texto "$texto"

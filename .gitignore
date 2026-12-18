@@ -19,3 +19,11 @@ revision_bases.md
 data/promos_bases.json
 correo/
 site/precios/
+# auditoría 18/12 · S12: archivos que se generan al correr los scripts y no van al repositorio
+data/estado_sepa.json
+data/estado_sepa_prov.json
+data/estado_control.json
+*-debug.log
+# lecturas crudas de SEPA (unos 50 MB por día): viven en la rama "datos", no en main.
+# Ojo: los 3 archivos de noviembre que ya están en main siguen versionados (ignorar no los borra; ver README).
+data/raw/*.json
