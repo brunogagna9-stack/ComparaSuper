@@ -130,20 +130,24 @@ async function botProductos(q, calidad) {
 /* el producto que la persona está mirando (ficha abierta): para no tener que escribir su nombre */
 const botCtx = () => (openProduct.id && !$("#drawer").hidden && BY[openProduct.id]) || null;
 function botDeProducto(p, n) {
-  const ofs = p.offers.flatMap(o => allChans(o).map(c => ({ o, c, v: price1(o, c) }))).sort((a, b) => a.v - b.v);
+  // auditoría 18/12 · S1: la misma regla que la ficha (candidatos, js/app.js): sin precios por bulto ni de más de 3 días
+  let ofs = candidatos(p);
+  if (!ofs.length) ofs = p.offers.flatMap(o => allChans(o).map(c => ({ o, c, v: price1(o, c) }))).sort((a, b) => a.v - b.v);   // solo hay precios por bulto
+  const blt = x => (bultoDe(x.o, x.c) ? ` <span class='sub'>(c/u llevando el bulto de ${x.o.bulto})</span>` : viejo(x.o, x.c) ? " <span class='sub'>(precio desactualizado)</span>" : "");
   if (!ofs.length) return `De <b>${esc(p.name)}</b> no tenemos precios ahora.`;
-  const lo = ofs[0], hi = ofs[ofs.length - 1], nom = `<b>${esc(p.name)}</b>`;
+  const lo = ofs[0], hi = ofs.reduce((a, x) => (x.v > a.v ? x : a)), nom = `<b>${esc(p.name)}</b>`;
   if (/descuent|promo|tarjeta|banco|billetera|pagando/.test(n)) {
+    if (!MEDIOS) return conFecha(`Los descuentos de bancos y billeteras los sumo solo si elegís tus medios de pago (puede que no tengas esa tarjeta). Sin descuentos, ${nom} está a ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}${blt(lo)}. <button type="button" class="linkbtn" data-medios>Elegir mis medios</button>`);   // auditoría 18/12 · S2
     let mj = null; for (const { o, c, v } of ofs) { const pay = payDiscount(o.s, HOY, c, v, true, base(o, c), [{ p, qty: 1, o, lc: { total: v } }]); if (pay.promo && (!mj || v - pay.disc < mj.v)) mj = { o, c, v: v - pay.disc, pay }; }
-    if (!mj) return conFecha(`Hoy no encontré descuentos de pago para ${nom}${MEDIOS ? " con tus medios" : ""}. Lo más barato es ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}.`);
-    return conFecha(`Pagando hoy, ${nom} te queda en <b>${money(mj.v)}</b> en ${esc(chanName(mj.o.s, mj.c))} con ${esc(medioName(mj.pay.promo))}.${MEDIOS ? "" : ` Ojo: todavía no elegiste tus medios de pago, así que puede que no tengas esa tarjeta. <button type="button" class="linkbtn" data-medios>Elegir mis medios</button>`}`);
+    if (!mj) return conFecha(`Hoy no encontré descuentos de pago para ${nom} con tus medios. Lo más barato es ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}${blt(lo)}.`);
+    return conFecha(`Pagando hoy, ${nom} te queda en <b>${money(mj.v)}</b> en ${esc(chanName(mj.o.s, mj.c))} con ${esc(medioName(mj.pay.promo))}.`);
   }
   if (/ahorr|diferencia|cuanto (me )?sale|caro/.test(n)) {
-    if (ofs.length < 2) return conFecha(`${nom} lo encontramos en un solo comercio: ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}.`);
+    if (ofs.length < 2) return conFecha(`${nom} tiene un solo precio para comparar hoy: ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}${blt(lo)}.`);
     const ah = hi.v - lo.v;
-    return conFecha(`${nom}: lo más barato es ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))} y lo más caro ${money(hi.v)} en ${esc(chanName(hi.o.s, hi.c))}. Comprándolo en el más barato ahorrás <b>${money(ah)}</b> (${Math.round(ah / hi.v * 100)}%) por unidad, sin contar descuentos de pago.`);
+    return conFecha(`${nom}: lo más barato es ${money(lo.v)} en ${esc(chanName(lo.o.s, lo.c))}${blt(lo)} y lo más caro ${money(hi.v)} en ${esc(chanName(hi.o.s, hi.c))}. Comprándolo en el más barato ahorrás <b>${money(ah)}</b> (${Math.round(ah / hi.v * 100)}%) por unidad, sin contar descuentos de pago.`);
   }
-  return conFecha(`${nom} está más barato en:<ul>${ofs.slice(0, 3).map(x => `<li><b>${money(x.v)}</b> en ${esc(chanName(x.o.s, x.c))}${ST[x.o.s] && ST[x.o.s].viejo && x.c === "tienda" ? " <span class='sub'>(precio desactualizado)</span>" : ""}</li>`).join("")}</ul>${unitTxt(p, lo.v) ? `<span class="sub">${unitTxt(p, lo.v)}</span>` : ""}`);
+  return conFecha(`${nom} está más barato en:<ul>${ofs.slice(0, 3).map(x => `<li><b>${money(x.v)}</b> en ${esc(chanName(x.o.s, x.c))}${blt(x)}</li>`).join("")}</ul>${unitTxt(p, lo.v) ? `<span class="sub">${unitTxt(p, lo.v)}</span>` : ""}`);
 }
 /* "¿qué súper me conviene para esta lista?": la de ¿Dónde conviene? si estás ahí; si no, el carrito */
 function botLista() {

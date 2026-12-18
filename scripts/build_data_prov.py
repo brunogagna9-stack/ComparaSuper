@@ -54,10 +54,14 @@ def main():
         if not hist["dates"] or snap["date"] >= hist["dates"][-1]:
             B.update_history(hist, snap)
         B.IMGHOSTS.clear()   # cada provincia lleva su propia lista de servidores de fotos
-        products = B.build(snap, hist, stores, min_offers=B.MIN_OFERTAS)
+        # auditoría 18/12 · S1: cada cadena lleva la fecha de su último cambio real de precios (una cadena «congelada»
+        # queda vieja y no cuenta como «el más barato» ni para el precio habitual), igual que en build_data.py
+        fechas = {s["id"]: B.regla_precio.fecha_real(hist["series"], s["id"], hist["dates"], snap["date"]) for s in stores}
+        viejas = B.regla_precio.viejas([{"id": k, "fecha": v} for k, v in fechas.items()], snap["date"])
+        products = B.build(snap, hist, stores, min_offers=B.MIN_OFERTAS, viejas=viejas)
         usados = {o["s"] for p in products for o in p["offers"]}
         meta = {"imghosts": list(B.IMGHOSTS), "updated": snap["date"], "source": "sepa", "region": nombre, "prov": code, "demo": False,
-                "stores": [{k: s.get(k) for k in ("id", "name", "tipo", "color", "sigla", "web", "buscar", "nota", "promos_url")} | {"online": None}
+                "stores": [{k: s.get(k) for k in ("id", "name", "tipo", "color", "sigla", "web", "buscar", "nota", "promos_url")} | {"online": None, "fecha": fechas[s["id"]]}
                            for s in stores if s["id"] in usados],
                 "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in B.CATS] + [{"id": B.OTROS[0], "name": B.OTROS[1], "emoji": B.OTROS[2]}] + B.electro.cats_meta()}
         for p in products:

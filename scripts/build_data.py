@@ -12,6 +12,7 @@ import json, re, datetime as dt, statistics, unicodedata
 from collections import Counter
 from pathlib import Path
 import acumulable
+import regla_precio
 import exclusiones
 import electro
 
@@ -354,10 +355,11 @@ def hist_expandir(h):
 
 
 def habitual(ser, n, bulto, known):
-    """Precio habitual de un producto: mediana del precio más barato de cada día (entre todos los comercios), en los
+    """Precio habitual de un producto: mediana del precio más barato de cada día (entre los comercios de known), en los
     últimos 30 días con precio, sin contar el último. Hacen falta 14 días. No cuentan los mayoristas que venden por
     bulto (su precio no es por unidad). Devuelve [mediana, días] (más un 1 si subió hace poco y volvió) o None.
-    La web lo usa igual en la lista y en la ficha (site/js/app.js, veredicto), así nunca se contradicen."""
+    La web lo usa igual en la lista y en la ficha (site/js/app.js, veredicto), así nunca se contradicen.
+    Auditoría 18/12 · S1: build() le pasa solo las cadenas que se ven (ver habitual_zona)."""
     serie = []
     for i in range(n):
         m = min((l[i] for s, l in ser.items() if s in known and s not in bulto and i < len(l) and l[i]), default=None)
@@ -370,7 +372,26 @@ def habitual(ser, n, bulto, known):
     return [int(med) if med == int(med) else med, len(ult)] + ([1] if max(serie[-8:-1]) > med * 1.05 else [])
 
 
-def build(snap, hist, stores, min_offers=1):
+def habitual_zona(ser, n, bulto, known, viejas=frozenset(), regionales=frozenset()):
+    """Auditoría 18/12 · S1 (1.445 falsos «70% más caro que lo habitual» en CABA): el habitual se calculaba con todas las
+    cadenas, también las que en CABA no se ven (Unicoop, Toledo…) y las que no actualizan sus precios.
+    Ahora: solo con las cadenas que hoy lo venden, sin cadenas viejas ni congeladas, y sin las regionales (las que no
+    están cerca de CABA, regla_precio.fuera_caba).
+    Si contando las regionales da otro valor, va como 4.º dato: [habitual, días, subió (0/1), habitual con regionales];
+    la web usa ese cuando ve alguna regional (provincia de Buenos Aires sin ubicación, por ejemplo)."""
+    base = known - set(viejas)
+    h = habitual(ser, n, bulto, base - set(regionales))
+    if not regionales:
+        return h
+    hr = habitual(ser, n, bulto, base)
+    if not hr or (h and hr[0] == h[0]):
+        return h
+    if not h:
+        return [0, hr[1], hr[2] if len(hr) > 2 else 0, hr[0]]   # sin regionales no alcanzan los días: solo para quien las ve
+    return [h[0], h[1], h[2] if len(h) > 2 else 0, hr[0]]
+
+
+def build(snap, hist, stores, min_offers=1, viejas=frozenset(), regionales=frozenset()):
     known = {s["id"] for s in stores}
     groups = {}
     for it in snap["items"]:
@@ -446,7 +467,8 @@ def build(snap, hist, stores, min_offers=1):
         cat = next((c for c in (classify(i["name"]) for i in its) if c != OTROS[0]), OTROS[0])
         cat = electro.rubro(name, min((o.get("p") or o.get("po") for o in offers if o.get("p") or o.get("po")), default=None)) or cat   # Electro y hogar: apartado propio
         img = pack_img(IMGS.get(ean) or IMGS.get(ean.lstrip("0")))
-        hab = habitual(hist["series"].get(ean, {}), n, {o["s"] for o in offers if (o.get("bulto") or 0) > 1}, known)
+        # solo las cadenas que hoy lo venden (de las otras no se sabe si su precio era por bulto: Nini a $294 un paquete de $1.839)
+        hab = habitual_zona(hist["series"].get(ean, {}), n, {o["s"] for o in offers if (o.get("bulto") or 0) > 1}, known & {o["s"] for o in offers}, viejas, regionales)
         products.append({"id": ean, **({"img": img} if img else {}), "name": name, "brand": (first.get("brand") or "").title(), "cat": cat,
                          "bq": round(bq, 4), "bu": bu, **({"hab": hab} if hab else {}), "offers": offers})
     products.sort(key=lambda p: p["name"])
@@ -566,12 +588,23 @@ def main():
     for s in snaps:
         update_history(hist, s, hoy if s is snaps[-1] and s.get("online_fecha") == hoy else None)
     last = snaps[-1]
-    products = build(last, hist, stores, min_offers=1 if last.get("source") == "demo" else MIN_OFERTAS)
+    # auditoría 18/12 · S1: la fecha de cada cadena es la de su último cambio real de precios (una cadena «congelada»
+    # que repite los mismos precios queda vieja) y las regionales (lejos de CABA) no cuentan para el habitual de CABA
+    fechas = {s["id"]: regla_precio.fecha_real(hist["series"], s["id"], hist["dates"], (last.get("fechas") or {}).get(s["id"], last["date"])) for s in stores}
+    for sid, f in fechas.items():
+        if f != (last.get("fechas") or {}).get(sid, last["date"]):
+            print(f"AVISO: {sid} repite los mismos precios desde el {f}: se marca como desactualizada")
+    viejas = regla_precio.viejas([{"id": k, "fecha": v} for k, v in fechas.items()], last["date"], last.get("online_fecha"))
+    sp, se = ROOT / "data" / "sucursales.json", ROOT / "site" / "data" / "sucursales_extra.json"
+    suc = regla_precio.sucursales_amba(json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {},
+                                       json.loads(se.read_text(encoding="utf-8")) if se.exists() else {})
+    regionales = regla_precio.fuera_caba([s["id"] for s in stores], suc)
+    products = build(last, hist, stores, min_offers=1 if last.get("source") == "demo" else MIN_OFERTAS, viejas=viejas, regionales=regionales)
     OUT.mkdir(parents=True, exist_ok=True)
     meta = {"imghosts": IMGHOSTS, "updated": last["date"], "online_updated": last.get("online_fecha"), "source": last.get("source", "sepa"), "region": last.get("region", ""),
-            "demo": last.get("source") == "demo",
+            "demo": last.get("source") == "demo", "regionales": sorted(regionales),   # auditoría 18/12 · S1 (habitual con o sin ellas)
             "stores": [{k: s.get(k) for k in ("id", "name", "tipo", "color", "sigla", "web", "buscar", "nota", "promos_url")} | {"online": public_online(s.get("online"))}
-                       | {"fecha": (last.get("fechas") or {}).get(s["id"], last["date"])}   # de cuándo son sus precios de sucursal
+                       | {"fecha": fechas[s["id"]]}   # de cuándo son sus precios de sucursal (último cambio real, ver arriba)
                        for s in stores if s["id"] in {o["s"] for p in products for o in p["offers"]}],
             "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in CATS] + [{"id": OTROS[0], "name": OTROS[1], "emoji": OTROS[2]}] + electro.cats_meta()}
     # Para que la web cargue rápido: meta.json (chico, se muestra el inicio enseguida), products.json sin los

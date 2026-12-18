@@ -474,6 +474,124 @@ def test_catalogo_sospechosos():
     assert r["n_sin_marca"] == 1 and "Para revisar: 1 posibles duplicados" in sp.resumen(r)
 
 
+# ---------- auditoría 18/12/2026 · S1: una sola regla de «el más barato» ----------
+def _regla_fixtures():
+    """Productos de prueba con todos los casos de la regla (más los de site/data, datos reales del 11/11)."""
+    stores = [{"id": "coto", "fecha": "2026-12-17", "online": {"envio": 5000}}, {"id": "dia", "fecha": "2026-12-17", "online": {"envio": 4999}},
+              {"id": "makro", "fecha": "2026-12-17"}, {"id": "nini", "fecha": "2026-12-17"},
+              {"id": "unicoop", "fecha": "2026-11-11"},          # congelada: vieja
+              {"id": "toledo", "fecha": "2026-12-17"},           # sin sucursales cargadas y lejos de CABA
+              {"id": "lejana", "fecha": "2026-12-17"}]           # sucursales solo en Mendoza
+    suc = {"coto": [[-34.60, -58.40, "Av. Siempre Viva 1", "Palermo", "AR-C"]], "dia": [[-34.62, -58.45, "Calle 2", "Flores", "AR-C"]],
+           "makro": [[-34.70, -58.50, "Ruta 3", "La Matanza", "AR-B"]], "nini": [[-34.65, -58.52, "Depósito central", "", "AR-B"], [-34.66, -58.55, "Av. 4", "Morón", "AR-B"]],
+           "unicoop": [[-34.61, -58.41, "Calle 5", "Almagro", "AR-C"]], "lejana": [[-32.89, -68.84, "San Martín 1", "Mendoza", "AR-M"]]}
+    P = lambda i, *ofs: {"id": i, "name": i, "brand": "", "cat": "almacen", "bq": 1, "bu": "u", "offers": list(ofs)}
+    prods = [
+        P("barato-lejos", {"s": "toledo", "p": 500}, {"s": "lejana", "p": 600}, {"s": "coto", "p": 1000}, {"s": "dia", "p": 1100}),
+        P("congelada", {"s": "unicoop", "p": 400}, {"s": "coto", "p": 1000}),
+        P("solo-vieja", {"s": "unicoop", "p": 400}),
+        P("bulto", {"s": "nini", "p": 300, "bulto": 6}, {"s": "coto", "p": 1000}),
+        P("solo-bulto", {"s": "nini", "p": 300, "bulto": 6}),
+        P("anom", {"s": "makro", "p": 100, "anom": True}, {"s": "coto", "p": 1000}, {"s": "dia", "p": 1050}),
+        P("envio", {"s": "coto", "po": 900}, {"s": "dia", "p": 1200}),
+        P("promo1", {"s": "coto", "p": 1000, "promo": {"txt": "Oferta", "pu": 800, "n": 1}}, {"s": "dia", "p": 900}),
+        P("promo2", {"s": "coto", "p": 1000, "promo": {"txt": "2x1", "pu": 500, "n": 2}}, {"s": "dia", "p": 900}),
+        P("segunda", {"s": "coto", "p": 1000, "promo": {"txt": "70% en la 2da", "pu": 300, "n": 1}}, {"s": "dia", "p": 900}),
+        P("rebaja-online", {"s": "dia", "po": 1000, "pon": 700}, {"s": "coto", "p": 6000}),
+        P("empate", {"s": "coto", "p": 1000}, {"s": "dia", "p": 1000}),
+    ]
+    d = json.loads((ROOT / "site/data/products.json").read_text(encoding="utf-8"))
+    reales = bd.descolumnar(d)[::7]   # una muestra de los datos reales (unos 4.000)
+    sr = json.loads((ROOT / "site/data/sucursales.json").read_text(encoding="utf-8"))
+    return stores, suc, prods, d, reales, sr
+
+
+def _comparar_regla(stores, suc, prods, updated, online_updated=None):
+    import subprocess, copy, regla_precio as RP
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "e.json"
+        f.write_text(json.dumps({"stores": stores, "updated": updated, "online_updated": online_updated, "suc": suc, "products": prods}), encoding="utf-8")
+        js = json.loads(subprocess.run(["node", str(ROOT / "tests/regla/mas_barato.mjs"), str(f)], capture_output=True, text=True, check=True).stdout)
+    fuera = RP.fuera_caba([s["id"] for s in stores], suc)
+    viejas = RP.viejas(stores, updated, online_updated)
+    envios = {s["id"]: ((s.get("online") or {}).get("envio") or 0) for s in stores}
+    assert sorted(fuera) == js["fuera"], (sorted(fuera), js["fuera"])
+    assert sorted(viejas) == js["viejas"], (sorted(viejas), js["viejas"])
+    py = {}
+    for p in copy.deepcopy(prods):
+        if not [o for o in p["offers"] if o["s"] not in fuera]:
+            continue
+        py[p["id"]] = [[e, v, s, c] for e, v, s, c in RP.candidatos(RP.preparar(p), viejas, envios, fuera)]
+    assert set(py) == set(js["productos"]), set(py) ^ set(js["productos"])
+    for i, c in py.items():
+        cj = js["productos"][i]["cand"]
+        assert len(c) == len(cj) and all(a[2:] == b[2:] and abs(a[0] - b[0]) < 0.01 and abs(a[1] - b[1]) < 0.01 for a, b in zip(c, cj)), (i, c, cj)
+        if c:   # el primero es «el más barato» de la ficha (best)
+            assert [c[0][1], c[0][2], c[0][3]] == js["productos"][i]["best"], (i, c[0], js["productos"][i]["best"])
+    return py, fuera, viejas
+
+
+def test_regla_mas_barato_igual_en_python_y_js():
+    """S1: las páginas /p/ y /precios/ (Python) y la web (app.js) eligen el mismo «más barato», con los mismos filtros."""
+    stores, suc, prods, d, reales, sr = _regla_fixtures()
+    py, fuera, viejas = _comparar_regla(stores, suc, prods, "2026-12-17", "2026-12-18")
+    assert fuera == {"toledo", "lejana"} and viejas == {"unicoop"}, (fuera, viejas)
+    assert "barato-lejos" in py and py["barato-lejos"][0][2] == "coto"          # sin cadenas que en CABA no se ven
+    assert py["congelada"][0][2] == "coto" and py["solo-vieja"][0][2] == "unicoop"   # vieja: solo si no hay otra
+    assert py["bulto"][0][2] == "coto" and py["solo-bulto"] == []                 # el bulto no compite
+    assert py["anom"][0][2] == "coto"
+    assert py["envio"][0][2] == "dia"                                             # 900 + 5000 de envío > 1200
+    assert py["promo1"][0][1] == 800 and py["promo2"][0][2] == "dia" and py["segunda"][0][2] == "dia"
+    assert py["rebaja-online"][0][1] == 700
+    assert [x[2] for x in py["empate"]] == ["coto", "dia"]
+    # con los datos reales del repositorio (muestra): mismos candidatos y mismo orden en las dos
+    st = [{"id": s["id"], "fecha": s.get("fecha"), "online": s.get("online")} for s in d["stores"]]
+    _comparar_regla(st, sr, reales, d["updated"], d.get("online_updated"))
+
+
+def test_cadena_congelada():
+    """S1: Unicoop mandaba los mismos 6.418 precios todos los días desde el 11/11 con la fecha del archivo nueva."""
+    import regla_precio as RP
+    dates = [f"2026-11-{d:02d}" for d in range(1, 31)]
+    series = {f"E{i}": {"cong": [1000 + i] * 30, "viva": [1000 + i] * 29 + ([1100 + i] if i == 3 else [1000 + i])} for i in range(150)}
+    assert RP.fecha_real(series, "cong", dates, "2026-11-30") == "2026-11-01"      # nunca cambió: «al menos desde»
+    assert RP.fecha_real(series, "viva", dates, "2026-11-30") == "2026-11-30"      # con un solo cambio ya no está congelada
+    series2 = {f"E{i}": {"x": [1000] * 20 + [1200] * 10} for i in range(120)}       # cambió el día 21 y nunca más
+    assert RP.fecha_real(series2, "x", dates, "2026-11-30") == "2026-11-21"
+    assert RP.ultimo_cambio(series2, "x", dates) == ("2026-11-21", 120)
+    pocos = {f"E{i}": {"y": [1000] * 30} for i in range(50)}                        # pocos productos: no se decide
+    assert RP.fecha_real(pocos, "y", dates, "2026-11-30") == "2026-11-30"
+    huecos = {f"E{i}": {"z": ([None, 1000] * 15)} for i in range(120)}             # días sin dato no son cambios
+    assert RP.fecha_real(huecos, "z", dates, "2026-11-30") == "2026-11-02"
+
+
+def test_habitual_por_zona():
+    """S1: el habitual no se calcula con cadenas que en CABA no se ven ni con cadenas viejas (Cindor 200 ml: «70% más
+    caro que lo habitual» por un precio de Unicoop)."""
+    known = {"coto", "dia", "unicoop", "toledo"}
+    ser = {"coto": [2900] * 20, "dia": [3000] * 20, "unicoop": [1585] * 20, "toledo": [2500] * 20}
+    assert bd.habitual(ser, 20, set(), known)[0] == 1585                                   # antes
+    assert bd.habitual_zona(ser, 20, set(), known, {"unicoop"}, {"unicoop", "toledo"}) == [2900, 19, 0, 2500]
+    assert bd.habitual_zona(ser, 20, set(), known, {"unicoop"}, set()) == [2500, 19]
+    solo_reg = {"toledo": [2500] * 20, "coto": [2900] * 5}
+    assert bd.habitual_zona(solo_reg, 20, set(), known, set(), {"toledo"}) == [0, 19, 0, 2500]   # en CABA no hay datos
+    prods = [{"id": "E1", "name": "A", "brand": "", "cat": "almacen", "bq": 1, "bu": "u", "hab": [2900, 19, 0, 2500], "offers": [{"s": "dia", "p": 800}]}]
+    assert bd.descolumnar(bd.columnas({}, prods))[0]["hab"] == [2900, 19, 0, 2500]
+
+
+def test_paginas_con_la_regla_de_la_web():
+    """S1: /p/ y /precios/ no nombran cadenas que en CABA no se ven («desde $1.585 en Unicoop») ni precios viejos."""
+    import regla_precio as RP
+    d = {"stores": [{"id": "coto", "fecha": "2026-12-17"}, {"id": "unicoop", "fecha": "2026-11-11"}, {"id": "toledo", "fecha": "2026-12-17"}],
+         "updated": "2026-12-17", "regionales": ["toledo", "unicoop"]}
+    viejas, envios, fuera = RP.contexto_caba(d)
+    p = {"offers": [{"s": "unicoop", "p": 1585}, {"s": "toledo", "p": 1600}, {"s": "coto", "p": 2700}]}
+    assert RP.por_comercio(RP.candidatos(RP.preparar(p), viejas, envios, fuera)) == [(2700, "coto")]
+    for f in ("make_pages.py", "make_guias.py"):
+        t = (ROOT / "scripts" / f).read_text(encoding="utf-8")
+        assert "RP.candidatos(" in t and "contexto_caba" in t, f
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

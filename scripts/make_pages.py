@@ -86,10 +86,12 @@ def main():
     url = (cfg.get("sitio_url") or "").rstrip("/") + "/"
     d = json.loads((SITE / "data" / "products.json").read_text(encoding="utf-8"))
     stores = {s["id"]: s["name"] for s in d["stores"]}
-    # cadenas que no informan precios de sucursal hace más de 3 días: esos precios no cuentan para "desde $X"
+    # auditoría 18/12 · S1: la misma regla de «el más barato» que la web en CABA (scripts/regla_precio.py): sin cadenas
+    # que en CABA no se ven (antes «desde $1.585 en Unicoop»), sin precios por bulto, sin cadenas que no actualizan sus
+    # precios hace más de 3 días y con la oferta del comercio y el envío online como en la ficha
     import datetime as _dt
-    hoy = _dt.date.fromisoformat(d["updated"]) if d.get("updated") else None
-    viejas = {s["id"] for s in d["stores"] if hoy and s.get("fecha") and (hoy - _dt.date.fromisoformat(s["fecha"])).days > 3}
+    import regla_precio as RP
+    viejas, envios, fuera = RP.contexto_caba(d)
     fecha = "/".join(reversed((d.get("updated") or "").split("-")))
     hosts = d.get("imghosts") or []
     out = SITE / "p"
@@ -106,9 +108,8 @@ def main():
     con_og = {p["id"] for p in sorted(todos, key=lambda p: -len(p["offers"]))[:OG_N]}
     og = []
     for p in todos:
-        sanas = [o for o in p["offers"] if not o.get("anom")] or p["offers"]   # sin precios mal cargados
-        vigente = lambda o: (None if o["s"] in viejas else o.get("p"), o.get("po"))
-        precios = sorted((min(x for x in vigente(o) if x), o["s"]) for o in sanas if any(vigente(o)) and (o.get("bulto") or 1) <= 1)
+        precios = RP.por_comercio(RP.candidatos(RP.preparar(p), viejas, envios, fuera))   # [(precio, comercio)], del más barato
+        ncaba = sum(1 for o in p["offers"] if o["s"] not in fuera)   # comercios que se ven en CABA y GBA
         if not precios:
             continue
         v, s = precios[0]
@@ -117,10 +118,10 @@ def main():
             h, iid, f = img.split("/", 2)
             img = f"https://{hosts[int(h)]}/arquivos/ids/{iid}-300-300/{f}"
         t = html.escape(f"{p['name']}: desde {money(v)} en {stores.get(s, s)}")
-        desc = html.escape(f"Compará el precio en {len(p['offers'])} supermercados de CABA y GBA, con ofertas y descuentos por banco y billetera. SuperBarato.")
+        desc = html.escape(f"Compará el precio en {ncaba} supermercados de CABA y GBA, con ofertas y descuentos por banco y billetera. SuperBarato.")
         dest = f"../#p-{p['id']}"
         if p["id"] in con_og:
-            og.append({"id": p["id"], "name": p["name"], "precio": money(v), "store": stores.get(s, s), "n": len(p["offers"]), "img": img})
+            og.append({"id": p["id"], "name": p["name"], "precio": money(v), "store": stores.get(s, s), "n": ncaba, "img": img})
             img = f"{url}og/{p['id']}.jpg"
         foto = p.get("img") or ""
         if foto and not foto.startswith("http") and hosts:
@@ -129,7 +130,7 @@ def main():
         n_name = html.escape(p["name"])
         filas = "".join(f'<tr><td>{html.escape(stores.get(st, st))}</td><td class="pr">{money(pv)}</td></tr>' for pv, st in precios[:12])
         ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "url": f"{url}p/{p['id']}.html",
-              "offers": {"@type": "AggregateOffer", "priceCurrency": "ARS", "lowPrice": round(precios[0][0], 2), "highPrice": round(precios[-1][0], 2),
+              "offers": {"@type": "AggregateOffer", "priceCurrency": "ARS", "lowPrice": round(min(x for x, _ in precios), 2), "highPrice": round(max(x for x, _ in precios), 2),
                          "offerCount": len(precios), "availability": "https://schema.org/InStock"}}
         if foto:
             ld["image"] = foto
