@@ -29,6 +29,7 @@ const linea = nombre => { const m = new RegExp(`^const .*\\b${nombre} = .*$`, "m
 const ent = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const ctx = { self: {}, Math, Set, Object, Array, Number, String, JSON, Date, RegExp, console };
 vm.createContext(ctx);
+if (ent.hoy) ctx.self.HOY = ent.hoy;   // fecha fija para las ofertas «hasta DD/MM» (S5)
 vm.runInContext(datos, ctx);   // decodificar: rebaja online como oferta y «70% en la 2da» corregido
 const codigo = [linea("DIAS_VIEJO"), linea("OBELISCO"), linea("LEJOS_SIN_DATOS"), linea("VIRTUAL"), linea("CABA_POLY"),
   sacar("enCABA"), sacar("sucValida"), sacar("dist"), sacar("fueraDe"), sacar("viejo"),

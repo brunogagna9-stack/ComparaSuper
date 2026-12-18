@@ -483,6 +483,8 @@ def build(snap, hist, stores, min_offers=1, viejas=frozenset(), regionales=froze
             for key, out in (("promo", "promo"), ("promo_online" if po else "_", "promoo")):
                 pr = it.get(key)
                 ref_p = it.get("price") if key == "promo" else it.get("price_online")
+                if pr and regla_precio.vencida(pr.get("txt"), snap.get("date")):   # «Oferta hasta 16/12» leída el 17/12 (auditoría 18/12 · S5)
+                    continue
                 if pr and pr.get("pu") and ref_p and pr["pu"] < ref_p:   # una "promo" que no baja el precio no se muestra
                     o[out] = {"txt": clean_promo_txt(pr["txt"]), "pu": pr["pu"], "n": pr.get("n") or promo_min_qty(pr["txt"])}
             ref = o.get("p") or o.get("po")

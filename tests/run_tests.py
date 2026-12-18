@@ -499,6 +499,8 @@ def _regla_fixtures():
         P("segunda", {"s": "coto", "p": 1000, "promo": {"txt": "70% en la 2da", "pu": 300, "n": 1}}, {"s": "dia", "p": 900}),
         P("rebaja-online", {"s": "dia", "po": 1000, "pon": 700}, {"s": "coto", "p": 6000}),
         P("empate", {"s": "coto", "p": 1000}, {"s": "dia", "p": 1000}),
+        P("promo-vencida", {"s": "coto", "p": 1000, "promo": {"txt": "Oferta hasta 17/12", "pu": 700, "n": 1}}, {"s": "dia", "p": 900}),   # S5
+        P("promo-enero", {"s": "coto", "p": 1000, "promo": {"txt": "Oferta hasta 05/01", "pu": 700, "n": 1}}, {"s": "dia", "p": 900}),
     ]
     d = json.loads((ROOT / "site/data/products.json").read_text(encoding="utf-8"))
     reales = bd.descolumnar(d)[::7]   # una muestra de los datos reales (unos 4.000)
@@ -506,11 +508,11 @@ def _regla_fixtures():
     return stores, suc, prods, d, reales, sr
 
 
-def _comparar_regla(stores, suc, prods, updated, online_updated=None):
+def _comparar_regla(stores, suc, prods, updated, online_updated=None, hoy="2026-12-18"):
     import subprocess, copy, regla_precio as RP
     with tempfile.TemporaryDirectory() as td:
         f = Path(td) / "e.json"
-        f.write_text(json.dumps({"stores": stores, "updated": updated, "online_updated": online_updated, "suc": suc, "products": prods}), encoding="utf-8")
+        f.write_text(json.dumps({"stores": stores, "updated": updated, "online_updated": online_updated, "suc": suc, "products": prods, "hoy": hoy}), encoding="utf-8")
         js = json.loads(subprocess.run(["node", str(ROOT / "tests/regla/mas_barato.mjs"), str(f)], capture_output=True, text=True, check=True).stdout)
     fuera = RP.fuera_caba([s["id"] for s in stores], suc)
     viejas = RP.viejas(stores, updated, online_updated)
@@ -521,7 +523,7 @@ def _comparar_regla(stores, suc, prods, updated, online_updated=None):
     for p in copy.deepcopy(prods):
         if not [o for o in p["offers"] if o["s"] not in fuera]:
             continue
-        py[p["id"]] = [[e, v, s, c] for e, v, s, c in RP.candidatos(RP.preparar(p), viejas, envios, fuera)]
+        py[p["id"]] = [[e, v, s, c] for e, v, s, c in RP.candidatos(RP.preparar(p, hoy), viejas, envios, fuera)]
     assert set(py) == set(js["productos"]), set(py) ^ set(js["productos"])
     for i, c in py.items():
         cj = js["productos"][i]["cand"]
@@ -620,6 +622,25 @@ def test_tamanos_y_packs_mezclados():
     bd.update_history(hist, snap)
     p = bd.build(snap, hist, STORES)[0]
     assert p["bq"] == 1.5 and "1.5" in p["name"] and "0.5" not in p["name"] and len(p["offers"]) == 5, p["name"]
+
+
+def test_ofertas_vencidas():
+    """S5 (auditoría 18/12): «Oferta hasta 17/12» no cuenta el 18/12 (ni en la web ni en las páginas), y tampoco
+    entra en los datos si ya estaba vencida el día de la lectura."""
+    import regla_precio as RP
+    v = RP.vencida
+    assert v("Oferta hasta 17/12", "2026-12-18") and not v("Oferta hasta 17/12", "2026-12-17")
+    assert not v("Oferta hasta 05/01", "2026-12-18") and v("Oferta hasta 31/12", "2027-01-03")
+    assert v("Vigente hasta el 2026-12-22  hasta agotar stock", "2026-12-23") and not v("2x1", "2026-12-18")
+    stores, suc, prods, *_ = _regla_fixtures()
+    py, _, _ = _comparar_regla(stores, suc, [p for p in prods if p["id"].startswith("promo-")], "2026-12-17")
+    assert py["promo-vencida"][0][2] == "dia" and py["promo-enero"][0][1] == 700
+    it = {"store": "dia", "ean": "E9", "name": "Arroz 1 kg", "brand": "N", "qty": 1, "unit": "kg", "price": 1000,
+          "promo": {"txt": "Oferta hasta 16/12", "pu": 800}}
+    hist = {"dates": [], "series": {}}
+    snap = {"date": "2026-12-17", "items": [it]}
+    bd.update_history(hist, snap)
+    assert "promo" not in bd.build(snap, hist, STORES)[0]["offers"][0]
 
 
 if __name__ == "__main__":

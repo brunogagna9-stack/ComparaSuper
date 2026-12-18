@@ -22,6 +22,7 @@ La fecha del archivo es nueva, pero los precios no. Si una cadena con muchos pro
 días, su fecha pasa a ser la del último cambio real (ultimo_cambio) y la regla de los 3 días la deja afuera.
 """
 import math
+import os
 import re
 import datetime as dt
 
@@ -167,9 +168,36 @@ def viejas(stores, *refs):
 _SEGUNDA = (re.compile(r"(\d{1,2})\s*%[^\d]{0,25}?\b2\s*(?:da|do|°|º|a)\b", re.I), re.compile(r"\b2\s*(?:da|do|°|º)\b[^\d]{0,20}?(\d{1,2})\s*%", re.I))
 
 
-def preparar(p):
-    """Lo mismo que hace site/js/datos.js al leer cada oferta: rebaja online como oferta y «70% en la 2da» corregido."""
+def hoy_ar():
+    """Fecha de Argentina (o la de la variable HOY=AAAA-MM-DD, para probar)."""
+    if os.environ.get("HOY"):
+        return os.environ["HOY"]
+    return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).date().isoformat()
+
+
+_HASTA = re.compile(r"hasta\D{0,12}?(?:(\d{4})-(\d\d)-(\d\d)|(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?)", re.I)
+
+
+def vencida(txt, hoy=None):
+    """Igual que vencida() de site/js/datos.js (auditoría 18/12 · S5): «Oferta hasta 17/12» ya no vale el 18/12.
+    Sin año, el más cercano a hoy (en diciembre, «hasta 05/01» es de enero que viene)."""
+    hoy = hoy or hoy_ar()
+    m = _HASTA.search(txt or "")
+    if not m:
+        return False
+    if m.group(1):
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" < hoy
+    mm, dd, ma = int(m.group(5)), int(m.group(4)), int(hoy[5:7])
+    y = int(m.group(6)) % 100 + 2000 if m.group(6) else int(hoy[:4]) + (-1 if mm - ma > 6 else 1 if mm - ma < -6 else 0)
+    return 1 <= mm <= 12 and 1 <= dd <= 31 and f"{y}-{mm:02d}-{dd:02d}" < hoy
+
+
+def preparar(p, hoy=None):
+    """Lo mismo que hace site/js/datos.js al leer cada oferta: saca las ofertas vencidas, rebaja online como oferta y
+    «70% en la 2da» corregido."""
     for o in p["offers"]:
+        if o.get("promo") and vencida(o["promo"].get("txt"), hoy):
+            del o["promo"]
         if o.get("pon") and o.get("po") and "promoo" not in o:
             o["promoo"] = {"txt": "", "pu": o["pon"], "n": 1}
         pr = o.get("promo")
