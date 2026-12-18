@@ -106,8 +106,12 @@ function botCanasta() {
 }
 /* productos que pide: los más baratos de la búsqueda. Si se miden igual (kg, litros), se ordenan por precio por kilo
    o litro, que es lo justo entre paquetes de distinto tamaño; si no, por precio. Primero los que tienen todas las palabras. */
+let ULT = null;   // auditoría 18/12 · S8: la última búsqueda de productos, para «¿y en Coto?» o «¿y más barato?»
 async function botProductos(q, calidad) {
-  const q2 = nrm(q).replace(/(\d),(\d)/g, "$1.$2"), nums = q2.match(/\d+(\.\d+)?/g) || [];
+  const q2 = nrm(q).replace(/(\d),(\d)/g, "$1.$2");
+  // S8: «2 kilos de azúcar» o «3 leches» es lo que vas a llevar, no el tamaño del paquete
+  const cm = q2.match(/(?:^|\s)(\d+)\s+(?:(kilos?|kg|litros?|unidades|paquetes)\s+de\s+)?(?!(?:kilos?|kgs?|k|gr?s?|gramos?|litros?|lts?|l|ml|cc|unidad(?:es)?|un|u|x|pulgadas|de)\b)[a-zñ]{3}/),
+    cant = cm ? +cm[1] : 0, cu = cm && /^[kl]/.test(cm[2] || "") ? (cm[2][0] === "k" ? "kg" : "l") : "", nums = (q2.match(/\d+(\.\d+)?/g) || []).filter(x => !cm || x !== cm[1]);
   const words = q2.replace(/[¿?¡!,]/g, " ").replace(/(^|\s)\.|\.(\s|$)/g, " ").split(/\s+/).filter(w => w.length > 1 && !/^\d/.test(w) && !STOP.has(w) && !BOT_RELLENO.has(w));
   if (!words.length) return null;
   const r = await buscarProm(words.join(" "), false), que = `«${esc(words.join(" "))}»`, ver = `<a href="#buscar" data-botq="${esc(words.join(" "))}">`;
@@ -115,17 +119,31 @@ async function botProductos(q, calidad) {
   if (!ps.length) return `No encontré ${que} en los comercios que comparamos. Probá con otra palabra o sin la marca. ${ver}Buscar en Productos</a>`;
   const nom = p => nrm(p.name).replace(/(\d),(\d)/g, "$1.$2"), raiz = w => (w.length > 4 ? w.replace(/(es|s)$/, "") : w);
   const todas = ps.filter(p => words.every(w => nom(p).includes(raiz(w)))); if (todas.length) ps = todas;
+  const sinX = ps.filter(p => !words.some(w => !q2.includes("sin " + w) && nom(p).includes("sin " + raiz(w)))); if (sinX.length) ps = sinX;   // S8: «azúcar» no es «sin azúcar»
   const conNum = ps.filter(p => nums.every(x => new RegExp(`(^|[^\\d.])${x.replace(".", "\\.")}([^\\d]|$)`).test(nom(p)))); if (nums.length && conNum.length) ps = conNum;
   const cuenta = {}; for (const p of ps) if (perUnit(p, 1)) cuenta[p.bu] = (cuenta[p.bu] || 0) + 1;
   const u = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0], porU = u && cuenta[u] >= ps.length * 0.6;
   let lista = porU ? ps.filter(p => p.bu === u && perUnit(p, 1)) : ps;
   if (calidad) lista = lista.filter(p => p.offers.length >= 5);   // "buena": de las que se venden en muchos comercios
   const val = p => { const v = best(p).v; return porU ? perUnit(p, v) : v; };
-  const hits = [...lista].sort((a, b) => val(a) - val(b)).slice(0, 3);
+  const ord = [...lista].sort((a, b) => val(a) - val(b)), hits = ord.slice(0, 3);
   if (!hits.length) return null;
+  ULT = { q: words.join(" "), ps: ord, porU, i: 3 };
+  const b0 = best(hits[0]), tot = !cant ? 0 : !cu ? cant * b0.v : porU && u === cu ? cant * perUnit(hits[0], b0.v) : 0;
   const intro = (r.fix ? `Busqué «${esc(r.fix)}», que se parece a lo que escribiste. ` : "")
     + (calidad ? "No tenemos calificaciones de calidad, así que no puedo decirte cuál es mejor. Te muestro las más baratas entre las que se venden en muchos comercios (suelen ser las más conocidas):" : porU ? `Lo más barato de ${que}, comparando el precio por ${UNIT[u]} (así es justo entre paquetes de distinto tamaño):` : `Lo más barato de ${que}:`);
-  return conFecha(`${intro}${hits.map(p => filaProd(p, best(p), porU)).join("")}<span class="sub">Tocá un producto para ver su precio en cada comercio.</span><br>${ver}Ver todos los resultados →</a>`);
+  return conFecha(`${intro}${hits.map(p => filaProd(p, best(p), porU)).join("")}${tot ? `Para ${cant} ${cu ? (cu === "kg" ? "kilos" : "litros") : cant > 1 ? "unidades" : "unidad"} del primero: <b>${money(tot)}</b>${cu ? ` (a ${unitTxt(hits[0], b0.v)})` : ""}.<br>` : ""}<span class="sub">Tocá un producto para ver su precio en cada comercio.</span><br>${ver}Ver todos los resultados →</a>`);
+}
+/* S8: repreguntas sobre la última búsqueda. «¿y en Coto?»: lo más barato de eso en ese comercio */
+function botEnTienda(st) {
+  const f = new Set([st.id]), k = ([p, b]) => (ULT.porU ? perUnit(p, b.v) : b.v), xs = ULT.ps.map(p => [p, best(p, f)]).filter(x => x[1]).sort((a, b) => k(a) - k(b)).slice(0, 3);
+  if (!xs.length) return `En <b>${esc(st.name)}</b> no encontré «${esc(ULT.q)}» entre los productos que comparamos.`;
+  return conFecha(`«${esc(ULT.q)}» en <b>${esc(st.name)}</b>, lo más barato:${xs.map(([p, b]) => filaProd(p, b, ULT.porU)).join("")}`);
+}
+/* «¿y más barato?»: los que se mostraron ya eran los más baratos; se ofrecen los que siguen */
+function botSiguen() {
+  const xs = ULT.ps.slice(ULT.i, ULT.i + 3); ULT.i += 3;
+  return xs.length ? conFecha(`Los que te mostré ya son los más baratos de «${esc(ULT.q)}» que encontramos. Les siguen:${xs.map(p => filaProd(p, best(p), ULT.porU)).join("")}`) : `No hay más resultados de «${esc(ULT.q)}».`;
 }
 /* el producto que la persona está mirando (ficha abierta): para no tener que escribir su nombre */
 const botCtx = () => (openProduct.id && !$("#drawer").hidden && BY[openProduct.id]) || null;
@@ -209,6 +227,12 @@ async function botResponder(q) {
   const ctx = botCtx(), sinNombre = !n.split(/\s+/).some(w => w.length > 2 && !STOP.has(w) && !BOT_RELLENO.has(w) && !/^(este|esta|esto|aca|ahi|producto|descuento|descuentos|promo|promos|ahorro|tiene|tarjeta|tarjetas|banco|pagando|diferencia|caro)$/.test(w));
   if (ctx && /parecid|equivalent|alternativ|reemplaz|algo (mas )?barato|otra marca/.test(n)) return botParecidos(ctx);
   if (ctx && (sinNombre || /\b(este|esta|esto|aca)\b/.test(n))) return botDeProducto(ctx, n);
+  // S8: repreguntas («¿y en Coto?», «¿y más barato?») y otra provincia nombrada
+  const r0 = n.replace(/^y\s+/, "").replace(/^(en|del?|al)\s+(el\s+|la\s+)?/, ""), stY = ULT && r0 !== n && D.stores.find(x => r0 === nrm(x.name) || r0 === x.id);
+  if (stY) return botEnTienda(stY);
+  if (ULT && /^(y )?(algo |alguno |alguna )?mas barat[oa]s?$|^y (otros?|otras?)$/.test(n)) return botSiguen();
+  const B = /^AR-[BC]$/, pv = PROVINCIAS.find(x => x.code !== PROV && !(B.test(PROV) && B.test(x.code)) && new RegExp(`\\b(en|de|para) (la provincia de )?${nrm(x.name)}\\b`).test(n));
+  if (pv) return `Estás viendo los precios y descuentos de <b>${esc(provCorto(PROV) || D.region)}</b>. Para ver los de ${esc(pv.name)}, cambiá la provincia. <button type="button" class="linkbtn" data-provbot>Cambiar de provincia</button>`;
   const mios = /\b(mi|mis)\b.*(tarjeta|banco|medio|billetera|cuenta)|\btengo\b|puedo aprovechar|me corresponde/.test(n);
   const promoQ = /descuent|promo|reintegro|beneficio|banco|billetera|tarjeta|cuenta dni|mercado pago|modo|jubilad|que dia|dia conviene|ofertas? (tengo|hay)/.test(n) && !/carrit|mis medios$/.test(n);
   if (promoQ && mios && !MEDIOS) return `Para decirte qué descuentos podés usar necesito saber tus medios de pago (bancos, billeteras, tarjetas). <button type="button" class="linkbtn" data-medios>Elegir mis medios</button> Mientras tanto, estos son todos los de hoy:<br>${botPromos(q.replace(/mis?|tengo/gi, " "))}`;

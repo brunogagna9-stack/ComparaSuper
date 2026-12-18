@@ -24,9 +24,10 @@ window.avisoPrecio = (p, sid, btn) => {
     const ok = $("#avok"), m = MOT[+($("#modal input[name=avm]:checked") || {}).value || 0];
     ok.disabled = true; ok.textContent = "Enviando…";
     try {
-      await apiPost({ tipo: "sugerencia", nombre: "Aviso de precio", texto: texto(m, $("#avc").value.trim()) });
-      closeModal(); toast("¡Gracias! Recibimos el aviso. Lo revisamos a mano.", 4000);
-      if (btn && btn.isConnected) { btn.disabled = true; btn.textContent = "✓ Aviso enviado"; }
-    } catch { ok.disabled = false; ok.textContent = "Enviar aviso"; toast("No se pudo enviar. Revisá tu conexión y probá de nuevo."); }
+      const r = await apiPost({ tipo: "sugerencia", nombre: "Aviso de precio", texto: texto(m, $("#avc").value.trim()) });   // auditoría 18/12 · S9: según la respuesta
+      if (r === false) throw {};
+      closeModal(); toast(envioMsg(r, "¡Gracias! Recibimos el aviso. Lo revisamos a mano."), 6000);
+      if (btn && btn.isConnected) { btn.disabled = true; btn.textContent = r ? "✓ Aviso enviado" : "Aviso enviado (sin confirmar)"; }
+    } catch (e) { ok.disabled = false; ok.textContent = "Enviar aviso"; toast(e.aviso || "No pudimos guardar el aviso. Probá de nuevo en un rato."); }
   };
 };

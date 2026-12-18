@@ -163,6 +163,11 @@ function prepProducts(d) {
   inicioFilas();
   if (location.hash === "#electro") vElectro();
   if (TOPR && /^#(buscar|c-)/.test(location.hash) && $("#drawer").hidden && !S.fopen) { const y = scrollY; vBuscar(); scrollTo(0, y); }   // ya están todos: se vuelve a dibujar
+  /* auditoría 18/12 · S6: la ficha y ¿Dónde conviene? se pudieron mostrar con los más comparados; ahora se completan
+     (enlaces a las tiendas ya bajados, parecidos más baratos) sin mover la pantalla */
+  for (const pr of Object.values(LKP)) if (pr.L) aplicarLinks(pr.L);
+  if (TOPR && location.hash === "#conviene" && document.activeElement !== $("#pq")) { const y = scrollY; vConviene(); scrollTo(0, y); }
+  const dr = $("#drawer"); if (TOPR && !dr.hidden && BY[openProduct.id]) { const st = dr.scrollTop; openProduct(openProduct.id); dr.scrollTop = st; }
 }
 /* Para que el buscador ande enseguida (sobre todo con datos móviles), primero se bajan los ~5.000 productos
    más comparados (archivo chico) y después el resto. Mientras tanto, Productos y las sugerencias usan esos. */
@@ -170,7 +175,7 @@ let TOPR = false;
 function usarTop(d) {
   if (!d || READY) return;
   prepList(d); D.products = d.products; BY = Object.fromEntries(d.products.map(x => [x.id, x])); TOPR = true;
-  if (/^#(buscar|c-)/.test(location.hash) && $("#view .loading")) route();
+  if (/^#(buscar|c-|p-|conviene)/.test(location.hash) && $("#view .loading")) route();   // S6: la ficha y ¿Dónde conviene? también
   if (document.activeElement === $("#q")) qsugDraw();
   inicioFilas();
 }
@@ -191,15 +196,22 @@ function iniciarFondo() {
       else if (m.t === "origen") BUSC.cache_ = m.cache;
       else if (m.t === "parte") (BUSC.partes = BUSC.partes || []).push(m.products);
       else if (m.t === "full") { const L = [].concat(...BUSC.partes); BUSC.partes = null; prepProducts({ products: L, listo: true }); ok(); }
-      else if (m.t === "indice") { BUSC.ok = true; BUSC.cache.clear(); if (document.activeElement === $("#q")) qsugDraw(); }
+      else if (m.t === "indice") { BUSC.ok = true; BUSC.cache.clear(); trasIndice(); if (document.activeElement === $("#q")) qsugDraw(); }
       else if (m.t === "ticket") { const f = BUSC.tk && BUSC.tk[m.id]; if (f) { delete BUSC.tk[m.id]; f(m.res); } }
       else if (m.t === "res") { const k = (m.esc ? "~" : "") + m.q; BUSC.cache.set(k, m); const f = BUSC.esp.get(k); if (f) { BUSC.esp.delete(k); f(m); } }
-      else if (m.t === "error") { BUSC.w.terminate(); BUSC.w = false; PROD_P = null; loadProducts().then(ok, mal); }   // si falla, como siempre
+      else if (m.t === "error") { BUSC.w.terminate(); BUSC.w = false; PROD_P = null; trasIndice(); loadProducts().then(ok, mal); }   // si falla, como siempre
     };
     BUSC.w.onerror = () => { if (READY) return; BUSC.w = false; PROD_P = null; loadProducts().then(ok, mal); };
   });
   BUSC.w.postMessage({ t: "cargar", full: abs("products.json"), top: abs("products-top.json"), fuera: [...FUERA], clave: D && D.updated ? `${D.updated}|${PROV || ""}|${(D.cats || []).length}` : "" });
   return true;
+}
+/* auditoría 18/12 · S6: llegó el índice completo (o falló el proceso de fondo): responde a las búsquedas que esperaban y
+   vuelve a dibujar la que está a la vista, que hasta ahora usaba solo los más comparados */
+function trasIndice() {
+  const fs = BUSC.tras || []; BUSC.tras = null; fs.forEach(f => f && f());
+  const k = S.q, ve = () => READY && BUSC.ok && k && S.q === k && /^#buscar/.test(location.hash) && $("#res") && vBuscar.draw;
+  if (ve()) buscarFondo(k, false, () => { if (ve()) { const y = scrollY; vBuscar.draw(); scrollTo(0, y); } });   // se cambia cuando llega la respuesta, sin esqueleto en el medio
 }
 /* pregunta al proceso de fondo qué productos coinciden; devuelve lo guardado si ya se preguntó */
 function buscarFondo(q, esc, cb) {
@@ -236,8 +248,8 @@ function todosLinks() {
 const linksListos = ids => LINKS_DONE || ids.every(id => (LKP[nnDe(id)] || {}).listo);
 function ensureLinks(ids) {
   if (LINKS_DONE || !ids) return todosLinks();
-  return loadProducts().then(() => Promise.all([...new Set(ids.map(nnDe))].map(nn => {
-    if (!LKP[nn]) { const pr = fetch(`${DIR()}lk/${nn}.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error("sin lk")))).then(L => { aplicarLinks(L); pr.listo = true; }); LKP[nn] = pr; }
+  return (READY || TOPR ? Promise.resolve() : loadProducts()).then(() => Promise.all([...new Set(ids.map(nnDe))].map(nn => {   // S6: con los más comparados alcanza; al llegar el resto se vuelven a aplicar (prepProducts)
+    if (!LKP[nn]) { const pr = fetch(`${DIR()}lk/${nn}.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error("sin lk")))).then(L => { aplicarLinks(L); pr.L = L; pr.listo = true; }); LKP[nn] = pr; }
     return LKP[nn];
   }))).catch(() => todosLinks());
 }
@@ -253,8 +265,10 @@ function avisoArmar(av, partes, corto) {
   avisoPoner();
   new MutationObserver(avisoPoner).observe($("#view"), { childList: true });
 }
-/* en el celular los días van en una fila que se desliza: se muestra el elegido (hoy) */
-new MutationObserver(() => { for (const w of $$("#view .week")) { const on = w.querySelector(".on"); if (on && w.scrollWidth > w.clientWidth && !w.__c) { w.__c = 1; w.scrollLeft = on.offsetLeft - w.offsetLeft - 8; } } }).observe(document.getElementById("view"), { childList: true, subtree: true });
+/* en el celular los días van en una fila que se desliza: se muestra el elegido (hoy).
+   Auditoría 18/12 · S6: la fila llega siempre con la vista entera (#view.innerHTML), así que basta mirar los hijos directos
+   de #view (antes miraba todo el subárbol y medía en cada cambio, lo que trababa la página al llegar el catálogo) */
+new MutationObserver(() => { for (const w of $$("#view .week")) { if (w.__c) continue; w.__c = 1; const on = w.querySelector(".on"); if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - w.offsetLeft - 8; } }).observe(document.getElementById("view"), { childList: true });
 function avisoPoner() { const v = $("#view"); if (AVISO && v && !v.querySelector(":scope > .avisodatos")) v.insertAdjacentHTML("afterbegin", AVISO); }
 document.addEventListener("click", e => { const x = e.target.closest("[data-avx]"); if (!x) return; const a = x.closest(".avisodatos"); LS.set("cs_aviso_cerrado", a.dataset.clave); AVISO = ""; a.remove(); });
 /* El catálogo completo pesa ~2 MB comprimido. Antes se bajaba apenas entrabas, aunque estuvieras en Inicio o en
@@ -926,7 +940,7 @@ function vInicio() {
     <p>Compará el súper antes de salir</p>
     <ul class="hpills" aria-label="Por qué usar SuperBarato">
       <li>${ic("store")} ${D.stores.length} comercios comparados</li>
-      <li>${ic("check")} Precios oficiales del ${fechaDM(D.updated)}</li>
+      <li>${ic("check")} Precios de la base oficial SEPA, del ${fechaDM(D.updated)}</li>
       <li>${ic("check")} Gratis y sin registrarte</li>
     </ul>
   </div></section>
@@ -1127,12 +1141,17 @@ function motorLocal() {
 }
 /* busca q → {ids (ya ordenados por relevancia), fix, comp, aprox, tam}; null si la respuesta está en camino (llama a cb al llegar).
    esc: la persona todavía está escribiendo (se completa la última palabra) */
-const buscarProm = (q, esc) => new Promise(ok => { const r = buscarYa(q, esc, () => ok(buscarYa(q, esc, () => ok({ ids: [] })) || { ids: [] })); if (r) ok(r); });
+const buscarProm = (q, esc) => new Promise(ok => { const f = () => { const r = buscarYa(q, esc, f); if (r) ok(r); }; f(); });   // S6: vuelve a preguntar hasta que haya respuesta
 function buscarYa(q, esc, cb) {
   if (BUSC.ok && READY) return buscarFondo(q, esc, cb);
   if (!D.products) return null;
+  /* auditoría 18/12 · S6: con el proceso de fondo armando su índice, el catálogo completo NO se indexa acá (trababa la
+     pantalla varios segundos al entrar por un enlace a una búsqueda): se sigue con el índice de los más comparados, si
+     ya está, o se espera el aviso «indice». Indexar acá queda solo para navegadores sin proceso de fondo. */
+  const fondo = READY && BUSC.w;
+  if (fondo && !MOTOR_N) { (BUSC.tras = BUSC.tras || []).push(cb); return null; }
   if (!window.Motor) { motorLocal().then(cb, () => {}); return null; }
-  if (MOTOR_N !== D.products.length) { Motor.indexar(D.products); MOTOR_N = D.products.length; }
+  if (!fondo && MOTOR_N !== D.products.length) { Motor.indexar(D.products); MOTOR_N = D.products.length; }
   const ws = Motor.partir(q), r = Motor.buscar(ws, esc), last = ws[ws.length - 1] || "";
   return { ...r, comp: last ? Motor.completar(last, ws.slice(0, -1)).map(w => [...ws.slice(0, -1), w].join(" ")) : [], aprox: [], tam: null };
 }
@@ -1214,7 +1233,7 @@ function vBuscar() {
     <div>
       <div class="toolbar"><div><h1>${title}</h1><span class="sub" id="rcount" role="status" aria-live="polite"></span></div>
         <div class="tbtns"><button class="btn sec sm fbtn" id="fopen">Filtros</button>
-        <details class="vmenu" id="vmenu"><summary class="btn sec sm" aria-label="Cambiar la vista">${VISTAS[S.vista].i} Ver ▾</summary>
+        <details class="vmenu" id="vmenu"><summary class="btn sec sm" aria-label="Ver: cambiar la vista">${VISTAS[S.vista].i} Ver ▾</summary>
           <div class="vopts">${Object.entries(VISTAS).map(([k, v]) => `<button type="button" data-vista="${k}" class="${S.vista === k ? "on" : ""}"><span class="vi">${v.i}</span><span>${v.t}<small>${v.d}</small></span>${S.vista === k ? "<b>•</b>" : ""}</button>`).join("")}</div></details>
         <select class="sel" id="sort" aria-label="Ordenar">
           ${[["relev", "Más populares"], ["precio", "Menor precio"], ["unidad", "Menor precio por kg / litro"], ["ahorro", "Mayor diferencia entre comercios"], ["baja", "Más bajaron"], ["nombre", "Nombre (A-Z)"]].map(([v, t]) => `<option value="${v}" ${S.sort === v ? "selected" : ""}>${t}</option>`).join("")}
@@ -1299,7 +1318,7 @@ function destacadasTodas() {
 function banner() {
   const xs = destacadas(); if (!xs.length) return "";
   return `<section class="banner" aria-roledescription="carrusel" aria-label="Ofertas destacadas">
-    <div class="btrack">${xs.map(({ p, o, c, pr, off }, i) => `<article class="bslide${i === BAN.i % xs.length ? " on" : ""}" aria-roledescription="diapositiva" aria-label="${i + 1} de ${xs.length}">
+    <div class="btrack">${xs.map(({ p, o, c, pr, off }, i) => `<article class="bslide${i === BAN.i % xs.length ? " on" : ""}"${i === BAN.i % xs.length ? "" : " inert"} aria-roledescription="diapositiva" aria-label="${i + 1} de ${xs.length}">
       <div class="bimg">${prodImg(p, "bi")}</div>
       <div class="btxt"><span class="bk">Oferta destacada</span><span class="tag">🏷️ ${esc(pr.txt)}</span>
         <h3>${esc(p.name)}</h3>
@@ -1312,7 +1331,7 @@ function banner() {
 function bannerGo(i) {
   const sl = $$(".bslide"), dots = $$("[data-bdot]"); if (!sl.length) return;
   BAN.i = (i + sl.length) % sl.length;
-  sl.forEach((x, k) => x.classList.toggle("on", k === BAN.i)); dots.forEach((x, k) => x.classList.toggle("on", k === BAN.i));
+  sl.forEach((x, k) => { x.classList.toggle("on", k === BAN.i); x.inert = k !== BAN.i; }); dots.forEach((x, k) => x.classList.toggle("on", k === BAN.i));
 }
 function bannerStart() {
   clearInterval(BAN.t);
@@ -1331,7 +1350,7 @@ function emblaBanner(E) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, A = window.EmblaCarouselAutoplay;
   const auto = A && !reduce ? A({ delay: 8000, stopOnInteraction: true, stopOnMouseEnter: true, playOnInit: !BAN.pausa }) : null;
   const emb = BAN.emb = E(bn, { loop: true, container: ".btrack", startIndex: BAN.i % $$(".bslide").length }, auto ? [auto] : []);
-  const dots = $$("[data-bdot]"), sel = () => { BAN.i = emb.selectedScrollSnap(); dots.forEach((x, k) => x.classList.toggle("on", k === BAN.i)); $$(".bslide").forEach((x, k) => x.setAttribute("aria-hidden", k !== BAN.i)); };
+  const dots = $$("[data-bdot]"), sel = () => { BAN.i = emb.selectedScrollSnap(); dots.forEach((x, k) => x.classList.toggle("on", k === BAN.i)); $$(".bslide").forEach((x, k) => { x.setAttribute("aria-hidden", k !== BAN.i); x.inert = k !== BAN.i; }); };   // auditoría 18/12 · S13: inert, así Tab no entra en ofertas que no se ven
   emb.on("select", sel); sel();
   dots.forEach(b => b.onclick = () => emb.scrollTo(+b.dataset.bdot));
   const pz = $("#bpause");
@@ -1401,32 +1420,37 @@ function exclBloque(pr) {
     <details class="exfr"><summary>Qué dicen ${x.tipo === "prensa" ? "(según una nota periodística, no las bases oficiales)" : "las bases"}${x.fecha ? ` · leídas el ${fechaDM(x.fecha)}` : ""}</summary>
       ${(x.frases || []).map(f => `<div class="acx">«${esc(f)}»</div>`).join("")}${x.fuente ? `<a href="${esc(x.fuente)}" target="_blank" rel="noopener">Ver la fuente ↗</a>` : ""}</details></div>`;
 }
+/* auditoría 18/12 · maqueta A2 (sb-m3-tarjeta-descuento): primero lo que decide la compra (cuánto, dónde, cómo pagar, tope,
+   si se suma y para qué no vale); los bancos con su nombre completo (antes logos e iniciales como «SJ»), el detalle de cómo
+   pagar, la vigencia, la fuente y la calculadora quedan plegados; al pie, solo «Agendar» y las bases */
 function promoCard(pr) {
-  const m = medio(pr);
+  const m = medio(pr), fp = k => P.formas_pago[k] || { t: k, d: "" }, bk = (pr.bancos || []).map(b => P.medioBy[b]).filter(Boolean);
   return `<div class="promo">
     <div class="top"><div class="mname">${medioBadge(m)}<div><b>${esc(m.name)}</b> <span class="tag gr sm">${esc(P.tipos[m.tipo] || "")}</span>${MEDIOS && mineOk(pr) ? ' <span class="tag g sm">Lo tenés</span>' : ""}
       ${needs(pr).length ? `<div class="req">Requiere además: ${needs(pr).map(r => esc((P.medioBy[r] || { name: r }).name)).join(", ")}</div>` : ""}</div></div>
       <div class="pp">${pr.pct ? pr.pct + "%" : pr.cuotas + " cuotas"}</div></div>
     <div class="stores">${pr.stores.filter(s => ST[s]).map(s => storeChip(s)).join(" ")}</div>
+    <dl class="presu"><dt>Cómo pagar</dt><dd>${(pr.pago || []).map(k => `${fp(k).i || "💳"} ${esc(fp(k).t)}`).join(" o ") || "—"}</dd>
+      <dt>Tope ${pr.tope ? tip("tope") : ""}</dt><dd>${pr.pct ? topeTxt(pr) : "—"}</dd>
+      ${pr.minimo ? `<dt>Compra mínima</dt><dd>${money(pr.minimo)}</dd>` : ""}
+      <dt>Días</dt><dd>${pr.dias.length === 7 ? "Todos los días" : pr.dias.map(d => DCORTO[d]).join(", ")}</dd></dl>
+    ${pr.fuente && pr.fuente_tipo !== "oficial" ? '<div class="sub">Confirmá en la página del banco o del comercio antes de pagar.</div>' : ""}
     ${acumBadge(pr)}
     ${exclBloque(pr)}
-    ${bases(pr).length ? `<div class="basesrow">${basesBtns(pr)}</div>` : ""}${referidoLink(pr)}
+    <details class="pmas"><summary>${bk.length ? `Bancos que participan (${bk.length}) y` : "Más"} condiciones</summary>
+    ${bk.length ? `<p class="bancos"><span class="sub">${pr.medio === "cuentadni" ? "Billetera de" : "Vale con tarjetas de"}:</span> ${bk.map(m => esc(m.name)).join(", ")}.</p>` : ""}
     ${pr.stores.filter(s => ST[s] && ST[s].lista && ST[s].lista.length).map(s => `<div class="sub adher">Adheridos en ${esc(provCorto(PROV))}: ${ST[s].lista.map(esc).join(", ")}</div>`).join("")}
-    ${(pr.bancos || []).length ? `<div class="bancos"><span class="sub">${pr.medio === "cuentadni" ? "Billetera de" : "Vale con tarjetas de"}:</span> ${pr.bancos.map(b => P.medioBy[b]).filter(Boolean).map(m => `<span class="bk" title="${esc(m.name)}">${medioBadge(m)}</span>`).join("")}</div>` : ""}
     <div class="howpay"><div class="k">Cómo pagar para que aplique</div>
-      ${(pr.pago || []).map(k => { const f = P.formas_pago[k] || { t: k, d: "" }; return `<div class="hp"><span class="i">${f.i || "💳"}</span><div><b>${esc(f.t)}</b><div class="sub">${esc(f.d)}</div></div></div>`; }).join('<div class="or">o</div>')}
+      ${(pr.pago || []).map(k => { const f = fp(k); return `<div class="hp"><span class="i">${f.i || "💳"}</span><div><b>${esc(f.t)}</b><div class="sub">${esc(f.d)}</div></div></div>`; }).join('<div class="or">o</div>')}
       ${pr.nota ? `<div class="sub" style="margin-top:6px">${esc(pr.nota)}</div>` : ""}</div>
-    <dl><dt>Tope ${pr.tope ? tip("tope") : ""}</dt><dd>${pr.pct ? topeTxt(pr) : "—"}</dd>
-      ${pr.minimo ? `<dt>Compra mínima</dt><dd>${money(pr.minimo)}</dd>` : ""}
-      ${pr.reintegro ? `<dt>Te lo devuelven ${pr.reintegro === "reintegro" ? tip("reintegro") : ""}</dt><dd>${esc({ "en la caja": "En el momento, en la caja", "reintegro": "Después, como reintegro en tu cuenta o resumen" }[pr.reintegro] || pr.reintegro)}</dd>` : ""}
+    <dl>${pr.reintegro ? `<dt>Te lo devuelven ${pr.reintegro === "reintegro" ? tip("reintegro") : ""}</dt><dd>${esc({ "en la caja": "En el momento, en la caja", "reintegro": "Después, como reintegro en tu cuenta o resumen" }[pr.reintegro] || pr.reintegro)}</dd>` : ""}
       <dt>Dónde</dt><dd>${CANAL[pr.canal] || "—"}</dd>
-      <dt>Días</dt><dd>${pr.dias.length === 7 ? "Todos los días" : pr.dias.map(d => DCORTO[d]).join(", ")}</dd>
       <dt>Vigencia</dt><dd>hasta el ${pr.hasta.split("-").reverse().join("/")}</dd>
-      <dt>Fuente</dt><dd>${pr.fuente ? `<a href="${esc(pr.fuente)}" target="_blank" rel="noopener">${esc(FUENTE[pr.fuente_tipo] || "ver fuente")} ↗</a> · ${esc(pr.verificado.split("-").reverse().join("/"))}${pr.fuente_tipo !== "oficial" ? '<div class="sub">Confirmá en la página del banco o del comercio antes de pagar.</div>' : ""}` : '<span class="tag gr sm">ejemplo, sin fuente</span>'}</dd></dl>
+      <dt>Fuente</dt><dd>${pr.fuente ? `<a href="${esc(pr.fuente)}" target="_blank" rel="noopener">${esc(FUENTE[pr.fuente_tipo] || "ver fuente")} ↗</a> · ${esc(pr.verificado.split("-").reverse().join("/"))}` : '<span class="tag gr sm">ejemplo, sin fuente</span>'}</dd></dl>
     ${pr.pct ? `<div class="tcalc" data-pct="${pr.pct}" data-tope="${pr.tope || ""}">
       ${pr.tope ? `<div>Rinde al máximo con compras de hasta <b>${money(pr.tope / pr.pct * 100)}</b>: ahí te descuentan los ${money(pr.tope)} del tope.</div>` : `<div>Sin tope: te descuentan el ${pr.pct}% de lo que gastes.</div>`}
-      <label>¿Cuánto vas a gastar? <input type="text" inputmode="numeric" placeholder="Ej.: 50000" aria-label="Cuánto vas a gastar"></label><div class="tres" aria-live="polite"></div></div>` : ""}
-    <button class="btn sec sm agb" data-agendar="${pr.id}">📅 Agendar recordatorio</button>
+      <label>¿Cuánto vas a gastar? <input type="text" inputmode="numeric" placeholder="Ej.: 50000" aria-label="Cuánto vas a gastar"></label><div class="tres" aria-live="polite"></div></div>` : ""}${referidoLink(pr)}</details>
+    <div class="basesrow pbt"><button class="btn sm agb" data-agendar="${pr.id}">📅 Agendar</button>${basesBtns(pr)}</div>
   </div>`;
 }
 const mesTxt = d => { if (!d) return "este mes"; const [y, m] = d.split("-"); return ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][+m - 1] + " " + y; };
@@ -1824,7 +1848,23 @@ function bindPlanner() {
 }
 
 const API = () => (CFG.apps_script_url || "").trim();
-async function apiPost(data) { await fetch(API(), { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) }); }
+/* auditoría 18/12 · S9: antes se mandaba «a ciegas» (no-cors) y siempre se decía «¡Gracias!», aunque no se guardara nada.
+   Ahora se lee la respuesta del Apps Script ({ok}): true = guardado, false = no se guardó (se puede reintentar), null = salió
+   pero no se pudo confirmar (no se reintenta solo, para no mandarlo dos veces). Sin conexión o si se repite el mismo envío
+   enseguida, no se manda y se avisa (e.aviso). El límite de envíos del lado del servidor está en apps-script/Codigo.gs. */
+const API_T = {};
+async function apiPost(data) {
+  const k = data.tipo + (data.id || ""), t = Date.now();
+  if (t - (API_T[k] || 0) < 30000) throw { aviso: "Ya lo mandaste recién. Esperá un momento antes de mandar otro." };
+  if (navigator.onLine === false) throw { aviso: "No hay conexión a internet. Revisá tu señal y probá de nuevo." };
+  let r;
+  try { r = await fetch(API(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) }); } catch { API_T[k] = t; return null; }
+  const j = r.ok ? await r.json().catch(() => null) : { ok: false };
+  if (!j || j.ok !== false) API_T[k] = t;
+  return j && typeof j.ok === "boolean" ? j.ok : null;
+}
+/* lo que se le dice a la persona según cómo salió el envío */
+const envioMsg = (r, si) => r ? si : r === false ? "No pudimos guardarlo. Probá de nuevo en un rato." : "Lo mandamos, pero no pudimos confirmar que haya llegado (puede ser la conexión). Si no lo ves en unos días, probá de nuevo.";
 /* ---------- FICHA DE PRODUCTO (panel lateral) ---------- */
 /* productos parecidos (mismo tipo y tamaño parecido) que salen menos por kilo o por litro */
 const TIPO_STOP = new Set("de del la el los las con sin en x y para tipo sabor pack".split(" "));
@@ -2284,7 +2324,10 @@ function route() {
   if (location.hash.startsWith("#baja?")) { vBaja(location.hash.slice(6)); return; }   // baja desde un correo: no espera los precios
   if (!D) return;   // todavía cargando: load() llama a route() al terminar
   const h = location.hash.slice(1) || "inicio";
-  if (!READY && !/^(inicio|pagos|como|legal|sugerencias|cuenta|nosotros.*|legal.*)?$/.test(h) && !(TOPR && /^(buscar|c-)/.test(h))) {   // super, comparar… esperan los productos
+  /* auditoría 18/12 · S6: la ficha (#p-…) y ¿Dónde conviene? ya no esperan el catálogo completo (2,3 MB) si lo que muestran
+     está entre los más comparados, que llegan antes; si falta algún producto, se espera como siempre */
+  const conTop = TOPR && (/^(buscar|c-)/.test(h) || (h.startsWith("p-") && BY[h.slice(2)]) || (h === "conviene" && Object.keys({ ...PLAN, ...LISTA }).every(id => BY[id])));
+  if (!READY && !/^(inicio|pagos|como|legal|sugerencias|cuenta|nosotros.*|legal.*)?$/.test(h) && !conTop) {   // super, comparar… esperan los productos
     $("#view").innerHTML = `<div class="wrap loading"><div class="sk sk-h"></div>${esqueleto(8)}<span class="sr">Cargando productos…</span></div>`;
     loadProducts().then(() => route()).catch(() => {}); return;
   }
@@ -2339,7 +2382,8 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && S.fopen && $("#fx")) { $("#fx").click(); return; }
-  if (e.key === "Escape") { if ($("#hmenu") && !$("#hmenu").hidden) { hmenuShow(false); $("#tmenu").focus(); return; } if (!$("#modal").hidden) closeModal(); else if (!$("#drawer").hidden) closeDrawer(); }
+  if (e.key === "Escape") { if ($("#hmenu") && !$("#hmenu").hidden) { hmenuShow(false); $("#tmenu").focus(); return; } if (!$("#modal").hidden) closeModal(); else if (!$("#drawer").hidden) closeDrawer();
+    else if (!$("#chat").hidden) { botOpen(false); ($("#botbtn").offsetParent ? $("#botbtn") : $("#fmas")).focus(); } }   // auditoría 18/12 · S8: Escape también cierra el asistente
   if (e.key === "Enter" && e.target.matches("article[data-open]")) openProduct(e.target.dataset.open);
 });
 $("#scrim").onclick = () => { if (!$("#modal").hidden) closeModal(); else closeDrawer(); };
@@ -2686,13 +2730,25 @@ $("#chm").addEventListener("click", e => {
   const c = e.target.closest("[data-botask]"); if (c) { botAsk(c.dataset.botask); return; }
   const bq = e.target.closest("[data-botq]"); if (bq) { S.q = bq.dataset.botq; $("#q").value = S.q; S.cat = ""; S.bpage = 1; if (innerWidth < 700) botOpen(false); }
   if (e.target.closest("a[href^='#']") && innerWidth < 700) botOpen(false);
+  if (e.target.closest("[data-provbot]")) { botOpen(false); $("#pbtn").click(); }   // S8: «cambiá la provincia» desde el asistente
 });
 
 $("#pbtn").onclick = async () => {
   if (document.getElementById("pmapa")) return;
   const pr = elegirProv({ actual: PROV }); ovOpen("mapa", () => window.cerrarMapa && window.cerrarMapa());
   const v = await pr; ovDone("mapa");
-  if (v && v !== PROV) { LS.set("cs_prov", v); setTimeout(() => location.reload(), 150); }
+  if (!v || v === PROV) return;
+  const ir = () => { LS.set("cs_prov", v); setTimeout(() => location.reload(), 150); };
+  /* auditoría 18/12 · S10: el carrito se guarda uno por provincia (CABA y provincia de Buenos Aires comparten). Antes, al
+     cambiar, aparecía vacío sin avisar y parecía perdido: ahora se pregunta y se puede llevar a la otra provincia */
+  const kv = AMBA_P.has(v) ? "cs_lista" : "cs_lista_" + v, n = Object.keys(LISTA).length;
+  if (!n || kv === PK("cs_lista")) return ir();
+  const de = provCorto(PROV), a = provNombre(v);
+  openModal(`<h2>¿Cambiar a ${esc(a)}?</h2><p>Tu carrito de ${esc(de)} (${n} ${n === 1 ? "producto" : "productos"}) queda guardado y vuelve cuando elijas ${esc(de)} otra vez.</p>
+    <p class="sub">En ${esc(a)} los comercios son otros: si lo llevás, se pasan los productos que también se venden ahí.</p>
+    <div class="mfoot"><button class="btn sec" type="button" data-close>Cancelar</button><button class="btn sec" type="button" id="pvlleva">Llevar mi carrito</button><button class="btn" type="button" id="pvok">Cambiar a ${esc(a)}</button></div>`);
+  $("#pvok").onclick = ir;
+  $("#pvlleva").onclick = () => { const L = LS.get(kv, {}) || {}; for (const [id, q] of Object.entries(LISTA)) L[id] = Math.max(L[id] || 0, q); LS.set(kv, L); ir(); };
 };
 listaCompartida();
 (async () => {
@@ -2710,7 +2766,7 @@ listaCompartida();
   if (pocas) { $("#pocos").hidden = false; $("#pocos").innerHTML = `📍 En <b>${esc(provNombre(PROV))}</b> todavía tenemos precios de pocas cadenas (${D.stores.map(s => esc(s.name)).join(", ")}). Los descuentos con bancos y billeteras sí están completos. <button type="button" class="lnk" data-pcambiar>Cambiar provincia</button>`; $("[data-pcambiar]").onclick = () => $("#pbtn").click(); }
   if (READY) trasCatalogo();   // si ya estaban (por ejemplo, entraste directo a una ficha)
   if (!LS.get("cs_bienvenida", 0) && /^#?(inicio)?$/.test(location.hash)) setTimeout(() => { if (!LS.get("cs_bienvenida") && /^#?(inicio)?$/.test(location.hash) && $("#modal").hidden) modalBienvenida(); }, 900);
-  $("#demo").hidden = !D.demo;
+  if (D.demo) { $("#demo").innerHTML = "<b>Prototipo:</b> los precios de productos son <b>de ejemplo</b>."; $("#demo").hidden = false; }   // auditoría 18/12 · S11: el texto ya no queda escondido en la página
   $("#year").textContent = new Date().getFullYear();
   Cuenta.cambios(u => {
     AVISOS = Cuenta.avisos(); refreshAvisos();

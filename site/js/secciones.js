@@ -166,7 +166,7 @@ async function vMapa() {
 /* ---------- CONOCENOS / ACERCA DE ---------- */
 function vNosotros() {
   setTab("nosotros");
-  const zona = enAMBA() ? "CABA y el Gran Buenos Aires" : provNombre(PROV);
+  const zona = enAMBA() ? "CABA y provincia de Buenos Aires" : provNombre(PROV);   // auditoría 18/12 · S11: la provincia elegida (mismo texto que la región de los datos)
   const faq = [
     ["¿Es gratis?", "Sí. No cobramos nada, no hace falta crear una cuenta y no vendemos productos: te mostramos dónde conviene y el botón «Ver» te lleva a la tienda de cada comercio." + (aporteUrl() ? " Se sostiene con aportes voluntarios de quienes la usan." : "")],
     ["¿Por qué el precio de mi sucursal es distinto?", "Mostramos el precio más común entre las sucursales de cada cadena en tu provincia. Algunas sucursales tienen precios propios, así que puede variar un poco."],
@@ -183,7 +183,7 @@ function vNosotros() {
     ${aporteUrl() ? `<div class="aporte-n"><p><b>☕ Apoyá el proyecto.</b> SuperBarato es gratis, sin publicidad que estorbe y sin que ningún comercio pague para salir primero. Se sostiene con aportes voluntarios: si te ayudó a ahorrar, podés invitarnos un café.</p>${aporteBtn("☕ Invitanos un café", "btn aporte")}</div>` : ""}
     <h2 id="s-acerca">Acerca de</h2>
     <ul>
-      <li><b>Qué comparamos:</b> el mismo producto (por código de barras) en cada cadena de ${esc(zona)}, en el local y online.</li>
+      <li><b>Qué comparamos:</b> el mismo producto (por código de barras) en cada cadena de la provincia que elegiste (ahora: ${esc(zona)}), en el local y online.</li>
       <li><b>Dónde:</b> en las 24 provincias. Elegís la tuya al entrar y ves solo sus comercios, precios y descuentos.</li>
       <li><b>Cuánto cuesta:</b> nada. Si en algún momento hay publicidad, siempre va a estar marcada como tal y nunca cambia los precios ni el orden.</li>
     </ul>
@@ -284,10 +284,12 @@ async function vSugerencias() {
       if (VOTOS[id]) { toast("Ya votaste esta sugerencia"); return; }
       VOTOS[id] = +v; LS.set("cs_votos", VOTOS); draw();
       if (API() && !data.demo) {
-        try { await apiPost({ tipo: "voto", id, voto: v === "1" ? "positivo" : "negativo" }); toast("¡Gracias por votar!"); } catch { toast("No se pudo registrar el voto"); }
+        let r = false;   // auditoría 18/12 · S9: si no se guardó, el voto se saca para poder volver a votar
+        try { r = await apiPost({ tipo: "voto", id, voto: v === "1" ? "positivo" : "negativo" }); toast(envioMsg(r, "¡Gracias por votar!"), r ? 2500 : 6000); } catch (e) { toast(e.aviso || "No se pudo registrar el voto"); }
+        if (r === false) { delete VOTOS[id]; LS.set("cs_votos", VOTOS); draw(); }
       } else if (cfg.votos_form_action && !data.demo) {
         const fd = new FormData(); fd.append(cfg.campo_voto_id, id); fd.append(cfg.campo_voto, v === "1" ? "positivo" : "negativo");
-        try { await fetch(cfg.votos_form_action, { method: "POST", mode: "no-cors", body: fd }); toast("¡Gracias por votar!"); } catch { toast("No se pudo registrar el voto"); }
+        try { await fetch(cfg.votos_form_action, { method: "POST", mode: "no-cors", body: fd }); toast(envioMsg(null)); } catch { toast("No se pudo registrar el voto"); }   // S9: un formulario de Google no deja confirmar
       } else toast(data.demo ? "Voto de prueba (no se guarda)" : "¡Gracias por votar!");
     });
   };
@@ -297,13 +299,16 @@ async function vSugerencias() {
     const txt = $("#stxt").value.trim(), err = $("#serr");
     if (txt.length < 10) { err.textContent = "Contanos un poco más (al menos 10 letras)."; return; }
     if (API()) {
-      try { await apiPost({ tipo: "sugerencia", texto: txt.slice(0, 1000), nombre: $("#snom").value.trim().slice(0, 60) }); $("#sform").innerHTML = `<h3>✅ ¡Gracias!</h3><p>Recibimos tu sugerencia. Cuando la revisemos va a aparecer en la lista para que otros la voten.</p>`; }
-      catch { err.textContent = "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
+      const bt = $("#sform [type=submit]"); if (bt) bt.disabled = true;   // auditoría 18/12 · S9: un solo envío a la vez y la respuesta real
+      try { const r = await apiPost({ tipo: "sugerencia", texto: txt.slice(0, 1000), nombre: $("#snom").value.trim().slice(0, 60) });
+        if (r === false) err.textContent = envioMsg(r); else $("#sform").innerHTML = r ? `<h3>✅ ¡Gracias!</h3><p>Recibimos tu sugerencia. Cuando la revisemos va a aparecer en la lista para que otros la voten.</p>` : `<h3>📨 Enviada</h3><p>${envioMsg(r)}</p>`; }
+      catch (e) { err.textContent = e.aviso || "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
+      if (bt && bt.isConnected) bt.disabled = false;
       return;
     }
     if (!cfg.form_action) { err.innerHTML = "⚙️ El envío de sugerencias todavía no está conectado (prototipo): falta configurar el formulario en <code>config.json</code>. Tu sugerencia <b>no</b> se envió."; return; }
     const fd = new FormData(); fd.append(cfg.campo_texto, txt); if (cfg.campo_nombre) fd.append(cfg.campo_nombre, $("#snom").value.trim());
-    try { await fetch(cfg.form_action, { method: "POST", mode: "no-cors", body: fd }); $("#sform").innerHTML = `<h3>✅ ¡Gracias!</h3><p>Recibimos tu sugerencia. Cuando la revisemos va a aparecer en la lista para que otros la voten.</p>`; }
+    try { await fetch(cfg.form_action, { method: "POST", mode: "no-cors", body: fd }); $("#sform").innerHTML = `<h3>📨 Enviada</h3><p>${envioMsg(null)}</p>`; }   // S9: un formulario de Google no deja confirmar
     catch { err.textContent = "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
   };
 }

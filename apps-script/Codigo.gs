@@ -28,10 +28,23 @@ function limpiar_(t, max) {
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
 
+// Auditoría 18/12 · S9: límite de envíos, para que nadie pueda llenar la planilla (o inflar votos) con un programa.
+// Cuenta todos los envíos de cada minuto (sugerencias, votos, «¿Precio mal?» y novedades; KyraNoHard usa este mismo
+// servicio para sus reportes). Si se pasa, no guarda y responde {ok:false}: la web dice «No pudimos guardarlo».
+// OJO: este archivo NO se publica solo. Para que valga hay que pegarlo en el Apps Script de la planilla y publicar una
+// versión nueva (Implementar > Administrar implementaciones > editar > Versión nueva), sin cambiar la dirección.
+const LIMITE_POR_MINUTO = 20;
+function demasiados_() {
+  const c = CacheService.getScriptCache(), k = "envios-" + Math.floor(Date.now() / 60000), n = Number(c.get(k) || 0) + 1;
+  c.put(k, String(n), 120);
+  return n > LIMITE_POR_MINUTO;
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    if (demasiados_()) return salida_({ ok: false, limite: true });
     const d = JSON.parse(e.postData.contents || "{}");
     if (d.tipo === "sugerencia") {
       const texto = limpiar_(d.texto, 1000);
