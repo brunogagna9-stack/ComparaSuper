@@ -251,7 +251,7 @@ jobs:
     if: failure()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, sparse-checkout: scripts/alerta.py, sparse-checkout-cone-mode: false }
       - name: Aviso con la causa
         env:
