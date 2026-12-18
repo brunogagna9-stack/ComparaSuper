@@ -121,6 +121,31 @@ test("sin medios de pago elegidos, ¿Dónde conviene? no resta descuentos de tar
 });
 
 
+// auditoría 18/12 · S3: las opciones ①②③ consiguen todo; solo se destaca la más barata, no dice «única forma» y no detalla una que «no conviene»
+test("¿Dónde conviene? destaca solo la opción más barata y sus textos no se contradicen", async ({ page }) => {
+  await page.goto("#conviene"); await listo(page);
+  const r = await page.evaluate(() => {
+    let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const pool = D.products.filter(p => p.offers.length >= 3), num = t => +((t.match(/\$\s*([\d.]+)/) || [])[1] || "0").replace(/\./g, "");
+    const mal = [];
+    for (let k = 0; k < 60; k++) {
+      PLAN = {}; while (Object.keys(PLAN).length < 7) PLAN[pool[Math.floor(rnd() * pool.length)].id] = 1;
+      vConviene();
+      const cards = [...document.querySelectorAll(".sumgrid .sumc")].slice(0, 3), tots = cards.map(e => num((e.querySelector(".big") || {}).textContent || "")).filter(Boolean);
+      const win = cards.filter(e => e.classList.contains("win")), txt = document.querySelector("#view").textContent;
+      if (win.length > 1 || (win[0] && num(win[0].querySelector(".big").textContent) > Math.min(...tots) + 1)) mal.push("destacada " + k);
+      if (/única forma/.test(txt)) mal.push("única " + k);
+      if (/No conviene/.test((cards[1] || {}).textContent || "") && /Detalle: cómo repartir/.test(txt)) mal.push("detalle " + k);
+    }
+    return mal;
+  });
+  expect(r).toEqual([]);
+  if (esCelular(page)) return;
+  // en una PC la tabla «Todas las opciones» entra entera (antes se cortaba aun a 1920 px)
+  const t = await page.evaluate(() => { PLAN = {}; canasta().slice(0, 6).forEach(({ p }) => (PLAN[p.id] = 1)); vConviene(); const e = document.querySelector("table.opt").parentElement; return e.scrollWidth - e.clientWidth; });
+  expect(t).toBeLessThanOrEqual(2);
+});
+
 test("en el celular, modo oscuro está en el menú Más y el encabezado es bajo (la letra quedó a la vista arriba)", async ({ page }) => {
   test.skip(!esCelular(page), "solo en el celular");
   await page.goto("#inicio"); await listo(page);

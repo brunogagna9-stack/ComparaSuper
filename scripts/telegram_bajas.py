@@ -199,7 +199,11 @@ def main(argv=None, env=os.environ):
         print("Hoy ya salió el mensaje del día: no se manda otro.")
         return 0
     d = json.loads((dirdata / "products.json").read_text(encoding="utf-8"))
-    nombres = {s["id"]: s["name"] for s in d.get("stores", [])}
+    # auditoría 18/12 · S1: la misma regla que la web en CABA (scripts/regla_precio.py): sin cadenas que en CABA no se
+    # ven ni cadenas que no actualizan sus precios hace más de 3 días (Unicoop repetía los mismos precios desde el 11/11)
+    import regla_precio as RP
+    viejas, _, fuera = RP.contexto_caba(d, dirdata)
+    nombres = {s["id"]: s["name"] for s in d.get("stores", []) if s["id"] not in viejas | fuera}
     dates, series, v = leer_historial(dirdata)
     if not dates or (dt.date.fromisoformat(hoy) - dt.date.fromisoformat(dates[-1])).days > 1:
         print("Los precios no son de hoy ni de ayer (¿falló la actualización?): no se manda nada.")

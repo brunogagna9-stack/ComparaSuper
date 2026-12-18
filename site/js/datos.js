@@ -14,6 +14,17 @@
     if (x > 0 && x <= 1 && Math.abs(pr.pu - p * (1 - x)) <= p * 0.02) { pr.pu = Math.round(p * (1 - x / 2)); pr.n = Math.max(pr.n || 0, 2); }
     return pr;
   };
+  /* Auditoría 18/12 · S5: «Oferta hasta 17/12» ya no vale el 18/12, y los precios nuevos llegan recién a la tarde.
+     Fecha de Argentina; sin año, el más cercano (en diciembre, «hasta 05/01» es de enero que viene). */
+  g.vencida = function (txt, hoy) {
+    hoy = hoy || g.HOY || new Date(Date.now() - 108e5).toISOString().slice(0, 10);
+    const m = /hasta\D{0,12}?(?:(\d{4})-(\d\d)-(\d\d)|(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?)/i.exec(txt || "");
+    if (!m) return false;
+    if (m[1]) return `${m[1]}-${m[2]}-${m[3]}` < hoy;
+    const mm = +m[5], dd = +m[4], ma = +hoy.slice(5, 7);
+    let y = m[6] ? +m[6] % 100 + 2000 : +hoy.slice(0, 4) + (mm - ma > 6 ? -1 : mm - ma < -6 ? 1 : 0);
+    return !(mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) ? false : `${y}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}` < hoy;
+  };
   g.decodificar = function (d, fuera) {
     let L;
     if (d.products) L = d.products;
@@ -41,6 +52,7 @@
       if (x.img && !/^https?:/.test(x.img) && d.imghosts) { const [h, id, f] = x.img.split("/"); x.img = `https://${d.imghosts[+h]}/arquivos/ids/${id}-300-300/${f}`; }
       for (const o of x.offers) {
         if (o.pon && o.po) o.promoo = { txt: `${Math.round((1 - o.pon / o.po) * 100)}% menos comprando online`, pu: o.pon, n: 1 };
+        if (o.promo && g.vencida(o.promo.txt)) delete o.promo;
         if (o.promo && o.p) g.arreglarSegunda(o.promo, o.p);
       }
     }

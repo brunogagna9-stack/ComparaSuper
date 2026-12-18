@@ -4,9 +4,9 @@
     por litro.
   - site/precios/<temporada>.html solo mientras dura la temporada: fiestas (10/12 al 31/12) y vuelta al cole (1/2 al
     20/3). Fuera de fecha no se genera y no va al sitemap.
-Todo sale de site/data/products.json (lo mismo que muestra la web): no se inventa nada. Usa la misma regla que las
-páginas de producto (make_pages.py): sin precios mal cargados, sin precios por bulto y sin cadenas con datos de más de
-3 días. make_pages.py llama a generar() y suma las direcciones al sitemap. Si algo falla, el resto se publica igual.
+Todo sale de site/data/products.json (lo mismo que muestra la web): no se inventa nada. Usa la misma regla que la web y
+las páginas de producto (scripts/regla_precio.py): sin cadenas que en CABA no se ven, sin precios mal cargados, sin
+precios por bulto y sin cadenas con datos de más de 3 días. make_pages.py llama a generar() y suma las direcciones al sitemap. Si algo falla, el resto se publica igual.
 Para probar con otra fecha: HOY=AAAA-MM-DD python scripts/make_guias.py
 """
 import datetime as dt
@@ -86,7 +86,7 @@ td a{{color:#14231c}}.btn{{display:block;text-align:center;background:#ffc72c;co
 <main><div class="card"><h1>{e(h1)}</h1>{cuerpo}
 <a class="btn" href="../#inicio">Armá tu lista y mirá dónde te conviene »</a>
 <p class="sub"><a href="../descuentos/">Descuentos de hoy con bancos y billeteras »</a> · <a href="../como-calculamos.html">Cómo calculamos</a></p>
-<p class="sub">Precio más bajo por comercio entre sucursales y tiendas online, sin descuentos de medios de pago ni envío. Precios de sucursales: base oficial SEPA (Precios Claros), del {e(fecha)}. Pueden cambiar: confirmalos en el comercio.</p>
+<p class="sub">Precio más bajo por comercio entre sucursales y tiendas online de CABA y GBA, sin descuentos de medios de pago ni envío. Precios de sucursales: base oficial SEPA (Precios Claros), del {e(fecha)}. Pueden cambiar: confirmalos en el comercio.</p>
 </div></main></body></html>"""
 
 
@@ -99,21 +99,15 @@ def generar(url=None):
     from build_data import descolumnar
     d = json.loads((SITE / "data" / "products.json").read_text(encoding="utf-8"))
     stores = {s["id"]: s["name"] for s in d["stores"]}
-    upd = dt.date.fromisoformat(d["updated"]) if d.get("updated") else None
-    viejas = {s["id"] for s in d["stores"] if upd and s.get("fecha") and (upd - dt.date.fromisoformat(s["fecha"])).days > 3}
+    # auditoría 18/12 · S1: la misma regla que la web en CABA y que las páginas /p/ (scripts/regla_precio.py); antes las
+    # guías nombraban cadenas que en CABA no se ven («$2.140 Unicoop»)
+    import regla_precio as RP
+    viejas, envios, fuera = RP.contexto_caba(d)
     fecha = "/".join(reversed((d.get("updated") or "").split("-")))
     publicadas = {p.stem for p in (SITE / "p").glob("*.html")} if (SITE / "p").exists() else set()
 
-    def mejor(p):
-        sanas = [o for o in p["offers"] if not o.get("anom")] or p["offers"]
-        precios = []
-        for o in sanas:
-            if (o.get("bulto") or 1) > 1:
-                continue
-            vs = [x for x in ((None if o["s"] in viejas else o.get("p")), o.get("po")) if x]
-            if vs:
-                precios.append((min(vs), o["s"]))
-        return sorted(precios)
+    def mejor(p):   # [(precio, comercio)], uno por comercio, del más barato al más caro (como la ficha)
+        return RP.por_comercio(RP.candidatos(RP.preparar(p), viejas, envios, fuera))
 
     lista = []
     for p in descolumnar(d):

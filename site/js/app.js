@@ -284,9 +284,13 @@ async function load() {
   else { const full = await fetch(DIR() + "products.json").then(r => r.json()); D = { ...full, products: [] }; PROD_P = Promise.resolve(prepProducts(full)); }
   D.stores.sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));   // siempre en orden alfabético
   ST = Object.fromEntries(D.stores.map(s => [s.id, s]));
-  /* cada cadena informa sus precios por su cuenta: si una no informa hace más de DIAS_VIEJO días, sus precios de sucursal
-     se siguen mostrando con el aviso "desactualizado", pero no cuentan para "el más barato" ni para las cuentas */
-  for (const st of D.stores) { st.dias = st.fecha ? Math.round((new Date(D.updated) - new Date(st.fecha)) / 864e5) : 0; st.viejo = st.dias > DIAS_VIEJO; }
+  /* cada cadena informa sus precios por su cuenta: si una no los actualiza hace más de DIAS_VIEJO días, sus precios de sucursal
+     se siguen mostrando con el aviso "desactualizado", pero no cuentan para "el más barato" ni para las cuentas.
+     Auditoría 18/12 · S1: st.fecha ya viene con el último cambio real de precios (una cadena "congelada" que repite los
+     mismos precios cada día, como Unicoop desde el 11/11, queda vieja; scripts/regla_precio.py) y los días se cuentan
+     hasta la lectura más nueva (la online, si es más nueva que la base): si toda la base se atrasa, tampoco es "hoy". */
+  const refD = [D.updated, D.online_updated].filter(Boolean).sort().pop();
+  for (const st of D.stores) { st.dias = st.fecha ? Math.round((new Date(refD) - new Date(st.fecha)) / 864e5) : 0; st.viejo = st.dias > DIAS_VIEJO; }
   for (const [id, c] of Object.entries(P.comercios || {})) if (!ST[id] && !FUERA.has(id)) ST[id] = { id, name: c.name, tipo: "super", color: "#64748b", comercio: true, lista: c.lista || null };
   P.medioBy = Object.fromEntries(P.medios.map(m => [m.id, m]));
   const hoyIso = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);   // fecha de Argentina
@@ -356,26 +360,37 @@ const bultoDe = (o, c) => (c === "tienda" && o.bulto > 1 ? o.bulto : 0);
 const usable = (o, c, qty = 1) => base(o, c) && !(bultoDe(o, c) > qty);
 /* precio llevando 1 unidad (la promo solo cuenta si no exige llevar más de 1) */
 function price1(o, c) { const pr = promoOf(o, c); return pr && pr.n <= 1 ? pr.pu : base(o, c); }
+/* auditoría 18/12 · S1: UNA SOLA REGLA de "el más barato". La usan la lista, la ficha y el asistente (js/asistente.js);
+   las páginas /p/ y /precios/ usan la misma en Python (scripts/regla_precio.py) y tests/regla compara las dos.
+   Candidatos de un producto, del más barato al más caro {o, c, v, e}: sin precios mal cargados (si hay otros), sin
+   precios por bulto, sin cadenas con datos de más de 3 días (si hay precios al día); lo online compite sumando el envío
+   (una yerba online a $3.967 + $3.999 de envío no es "la más barata"). Las cadenas lejanas ya vienen sacadas (FUERA). */
+function candidatos(p, filter = null, todos = true) {   // todos = false: solo el primero (más rápido, para best)
+  const l = [], ok = o => !filter || filter.has(o.s);
+  const sanos = p.offers.some(o => !o.anom && ok(o));   // un precio mal cargado no cuenta como "el más barato"
+  const frescos = p.offers.some(o => ok(o) && chans(o).some(c => !viejo(o, c)));
+  for (const o of p.offers) {
+    if (!ok(o) || (o.anom && sanos)) continue;
+    for (const c of chans(o)) { if (bultoDe(o, c) || (frescos && viejo(o, c))) continue; const v = price1(o, c), x = { o, c, v, e: v + (c === "online" ? ((ST[o.s] || {}).online || {}).envio || 0 : 0) }; if (todos) l.push(x); else if (!l[0] || x.e < l[0].e) l[0] = x; }
+  }
+  return todos ? l.sort((a, b) => a.e - b.e) : l;
+}
 /* la opción más barata de un producto: {o, c, v} */
 function best(p, filter = null) {
-  let b = null;
-  const sanos = p.offers.some(o => !o.anom && (!filter || filter.has(o.s)));   // un precio mal cargado no cuenta como "el más barato"
-  const frescos = p.offers.some(o => (!filter || filter.has(o.s)) && chans(o).some(c => !viejo(o, c)));
-  for (const o of p.offers) {
-    if (filter && !filter.has(o.s)) continue;
-    if (o.anom && sanos) continue;
-    // un precio online compite sumándole el envío (una yerba online a $3.967 + $3.999 de envío no es "la más barata")
-    for (const c of chans(o)) { if (bultoDe(o, c) || (frescos && viejo(o, c))) continue; const v = price1(o, c), e = v + (c === "online" ? ((ST[o.s] || {}).online || {}).envio || 0 : 0); if (!b || e < b.e) b = { o, c, v, e }; }
-  }
+  let b = candidatos(p, filter, false)[0] || null;
   if (!b) for (const o of p.offers) for (const c of chans(o)) { if (filter && !filter.has(o.s)) continue; const v = price1(o, c); if (!b || v < b.v) b = { o, c, v }; }   // solo hay precios por bulto
   return b || { o: p.offers[0], c: allChans(p.offers[0])[0], v: price1(p.offers[0], allChans(p.offers[0])[0]) };
 }
 /* ¿el precio de hoy es bueno? Una sola regla para la lista y la ficha, así nunca se contradicen.
    p.hab = [precio habitual, días, subió hace poco y volvió] (scripts/build_data.py, habitual):
-   ±5% del habitual es "normal"; más abajo, "Buen precio"; más arriba, "Más caro que lo habitual". */
+   ±5% del habitual es "normal"; más abajo, "Buen precio"; más arriba, "Más caro que lo habitual".
+   Auditoría 18/12 · S1: el habitual se calcula sin las cadenas regionales (las que en CABA no se ven); si con ellas da
+   otro valor, viene como 4.º dato y se usa solo cuando alguna regional se ve en tu zona (D.regionales). */
 function veredicto(p, ahora) {
   if (!p.hab || !(ahora > 0)) return null;
-  const [med, dias, sube] = p.hab, d = (ahora - med) / med;
+  const [m0, dias, sube, mr] = p.hab, med = mr && (D.regionales || []).some(id => ST[id]) ? mr : m0;
+  if (!med) return null;
+  const d = (ahora - med) / med;
   return { med, dias, sube: !!sube, q: Math.round(Math.abs(d) * 100), k: d <= -0.05 ? "dn" : d >= 0.05 ? "up" : "" };
 }
 const hasPromo = p => p.offers.some(o => o.promo || o.promoo);
@@ -392,7 +407,9 @@ const offerAt = (p, sid) => p.offers.find(o => o.s === sid && !o.anom);   // los
 
 /* ---------- descuentos por medio de pago ---------- */
 /* una promo cuenta para los cálculos si la persona tiene el medio (y lo que la promo además requiera, p. ej. ser jubilado).
-   Sin "Mis medios" elegidos se usan todas, salvo las que piden una condición especial. */
+   Auditoría 18/12 · S2 (regla del dueño): sin "Mis medios" elegidos NO se aplica ningún descuento de banco o billetera
+   (antes se usaban todos los que no piden una condición especial). Solo "¿Dónde conviene?" calcula aparte cuánto
+   podrías ahorrar ("posible"), sin restarlo del total. */
 const needs = pr => (pr.requiere || []);
 /* UN SOLO CONTADOR de descuentos (revisión 16/12/2026): la portada, «Descuentos por día» y las páginas /descuentos/
    cuentan lo mismo: los vigentes del día con % o cuotas. «Sin requisitos» = con % y sin pedir nada más (jubilados,
@@ -401,15 +418,15 @@ const promosDia = (d, ok = () => true) => P.promos.filter(pr => pr.dias.includes
 const sinReq = pr => pr.pct > 0 && !needs(pr).length;
 const zonaPromos = () => (!PROV ? "CABA y GBA" : PROV === "AR-B" ? "provincia de Buenos Aires" : provNombre(PROV) || "tu provincia");
 const cuentaTxt = (l, cerca, mios) => { const a = l.filter(sinReq).length, b = l.length - a; return `<b>${l.length} ${l.length === 1 ? "descuento" : "descuentos"}</b> en ${mios ? "tus comercios de " : ""}${esc(zonaPromos())}${cerca ? " cerca tuyo" : ""}${l.length ? ` (${a} sin requisitos${b ? ` y ${b} con requisitos o en cuotas` : ""})` : ""}`; };
-const mineOk = pr => {
-  if (pr.medio === "todos") return !MEDIOS || needs(pr).every(r => MEDIOS.includes(r));
-  return MEDIOS ? (MEDIOS.includes(pr.medio) || (pr.bancos || []).some(b => MEDIOS.includes(b))) && needs(pr).every(r => MEDIOS.includes(r)) : !needs(pr).length;
+const mineOk = (pr, posible) => {
+  if (pr.medio === "todos") return !MEDIOS || needs(pr).every(r => MEDIOS.includes(r));   // vale con cualquier medio de pago
+  return MEDIOS ? (MEDIOS.includes(pr.medio) || (pr.bancos || []).some(b => MEDIOS.includes(b))) && needs(pr).every(r => MEDIOS.includes(r)) : !!posible && !needs(pr).length;
 };
 /* cuántos beneficios tiene un medio: los propios y, para los bancos, los de MODO / Cuenta DNI en los que participa */
 const promosDe = id => P.promos.filter(pr => pr.medio === id || (pr.bancos || []).includes(id));
 const canalOk = (pr, c) => pr.canal === "ambos" || pr.canal === c;
 function promosFor(sid, day, c, { mine = true, withCuotas = false } = {}) {
-  return P.promos.filter(pr => pr.stores.includes(sid) && pr.dias.includes(day) && (withCuotas || pr.pct > 0) && (!mine || mineOk(pr)) && canalOk(pr, c));
+  return P.promos.filter(pr => pr.stores.includes(sid) && pr.dias.includes(day) && (withCuotas || pr.pct > 0) && (!mine || mineOk(pr, mine === "posible")) && canalOk(pr, c));
 }
 /* ¿El descuento se suma a las ofertas del súper? Usa el campo "acumulable" si la promo lo trae (true/false)
    y si no, lo deduce de la nota. Devuelve "si", "no", "parcial" (depende del comercio) o "?" (no lo informa). */
@@ -606,7 +623,7 @@ function basketAt(sid, c, items, day) {
   }
   /* si la persona no eligió sus medios de pago, el total NO resta descuentos de pago (puede no tener esa tarjeta):
      el mejor descuento posible se muestra aparte, como "si pagás con…" */
-  const posible = payDiscount(sid, day, c, sub, true, reg, lines), pay = MEDIOS ? posible : { disc: 0, promo: null }, env = lines.length ? shipping(sid, c, sub) : 0,
+  const posible = payDiscount(sid, day, c, sub, "posible", reg, lines), pay = MEDIOS ? posible : { disc: 0, promo: null }, env = lines.length ? shipping(sid, c, sub) : 0,
     min = c === "online" && (ST[sid].online || {}).minimo || 0;   // compra mínima de la tienda online (Coto, Día): por debajo no te la venden
   return { sid, c, reg, sub, promoSave: reg - sub, pay, posible: MEDIOS ? null : posible, env, total: sub - pay.disc + env, miss, lines, bajoMin: sub < min ? min : 0 };
 }
@@ -893,7 +910,7 @@ function vInicio() {
   const delDia = d => promosDia(d, pr => pr.pct > 0 && (!needs(pr).length || mineOk(pr)) && promoCerca(pr) && pr.stores.some(mio));
   const cuenta = d => promosDia(d, pr => promoCerca(pr) && pr.stores.some(mio));
   const fv = pr => pr.stores.some(x => FAV.has(x)) ? 1 : 0;
-  const promos = delDia(day).sort((a, b) => (mineOk(b) - mineOk(a)) || (fv(b) - fv(a)) || b.pct - a.pct);
+  const promos = delDia(day).sort((a, b) => (mineOk(b, 1) - mineOk(a, 1)) || (fv(b) - fv(a)) || b.pct - a.pct);
   const pcard = pr => `<div class="pcard${MEDIOS && mineOk(pr) ? " mine" : ""}"><div class="ptop"><div class="pct">${pr.pct}%<small>${topeTxt(pr)}${pr.tope ? " " + tip("tope") : ""}</small></div>
         <div class="pmed">${medioBadge(medio(pr))}<div><b>${esc(medioName(pr))}</b><span class="tag gr sm">${esc(P.tipos[medio(pr).tipo] || "")}</span></div></div></div>
         <div class="pd">En ${pr.stores.map(s => (FAV.has(s) ? "⭐ " : "") + esc(ST[s] ? ST[s].name : s)).join(", ")}
@@ -1709,35 +1726,45 @@ function vConviene() {
   const rmz = bst ? [] : reemplazos(items, rk);
   const reempHtml = rmz.length ? `<div class="reemp"><b>💡 Lo que más falta:</b>${rmz.map(r => `<div class="rz"><span>${esc(r.p.name)} <span class="sub">(en ${r.p.offers.length} ${r.p.offers.length === 1 ? "comercio" : "comercios"})</span></span>${r.alts.map(a => `<button class="btn sec sm" type="button" data-reemp="${esc(r.p.id)}|${esc(a.id)}">Cambiar por ${esc(a.name)} · en ${a.offers.length} comercios</button>`).join("")}<button class="btn sec sm" type="button" data-sacar="${esc(r.p.id)}">Sacarlo de la lista</button></div>`).join("")}</div>` : "";
   const comp = bst ? null : completar(items, rk);
-  const card1 = bst ? `<div class="sumc win"><div class="k">① Todo en un solo comercio</div><div class="t">${esc(optName(bst))}</div><div class="big">${money(bst.total)}</div>
+  /* Auditoría 18/12 · S3: las tres opciones consiguen todos los productos, así que se comparan entre sí.
+     Solo la más barata va destacada (si empatan, la de menos comercios) y los textos dicen la verdad frente a las otras. */
+  const nC = parts => new Set(parts.map(b => b.sid)).size, nm = multi ? nC(multi.parts) : 0;
+  const ops = [bst ? { n: 1, tot: bst.total, k: 1 } : comp && { n: nC([comp.b, ...comp.resto.map(x => x.m.b)]), tot: comp.tot, k: 1 },
+    split && { n: 2, tot: split.total, k: 2, parts: split.parts }, multi && { n: nm, tot: multi.total, k: 3, parts: multi.parts }].filter(Boolean);
+  const gana = ops.reduce((a, o) => (!a || o.tot < a.tot - 1 || (Math.abs(o.tot - a.tot) <= 1 && o.n < a.n) ? o : a), null), cls = k => (gana && gana.k === k ? "sumc win" : "sumc box");
+  const o1 = ops.find(o => o.k === 1), lugares = o => (o.n === 1 ? "todo en un solo comercio" : `yendo a ${o.n} comercios`);
+  const card1 = bst ? `<div class="${cls(1)}"><div class="k">① Todo en un solo comercio</div><div class="t">${esc(optName(bst))}</div><div class="big">${money(bst.total)}</div>
       ${bst.pay.promo ? `<div class="sv">💳 Pagando con <b>${esc(medioName(bst.pay.promo))}</b> (−${money(bst.pay.disc)})<br>${pagoIcon(bst.pay.promo)} ${esc(pagoTxt(bst.pay.promo))} ${acumBadge(bst.pay.promo, true)}</div>`
         : bst.posible && bst.posible.promo ? `<div class="sv">Precio sin descuentos de pago. 💳 Si tenés <b>${esc(medioName(bst.posible.promo))}</b>, quedaría en <b>${money(bst.total - bst.posible.disc)}</b> (−${money(bst.posible.disc)}). <a href="#" data-medios>Elegí tus medios</a> para calcularlo con los tuyos.</div>`
         : `<div class="sv">Sin descuentos de medio de pago este día</div>`}
       ${bst.c === "online" ? `<div class="sv">🚚 ${bst.env ? `Incluye envío ${money(bst.env)}` : "Envío gratis con esta compra"}${envLinea(bst.sid)}</div>` : ""}${minNota(bst)}
       ${cartBtn(bst) ? `<div style="margin-top:10px">${cartBtn(bst)}</div>` : ""}</div>`
-    : comp ? `<div class="sumc win"><div class="k">① Casi todo en un comercio</div><div class="t">${esc(optName(comp.b))}</div><div class="big">${money(comp.tot)}</div>
+    : comp ? `<div class="${cls(1)}"><div class="k">① Casi todo en un comercio, lo demás en otro${o1.n > 2 ? "s" : ""}</div><div class="t">${esc(optName(comp.b))}</div><div class="big">${money(comp.tot)}</div>
       <div class="sv">${money(comp.b.total)} en ${esc(optName(comp.b))}${comp.b.pay.promo ? ` (con ${esc(medioName(comp.b.pay.promo))}, −${money(comp.b.pay.disc)})` : ""} + ${money(comp.extra)} de lo que no tiene:</div>
       <ul class="faltan">${comp.resto.map(x => `<li>${esc(shortName(x.p))} → <b>${esc(optName(x.m.b))}</b> ${money(x.m.t)}</li>`).join("")}</ul>
-      <div class="sub">Ningún comercio tiene los ${items.length} productos: esta es la forma más barata yendo a ${new Set([comp.b.sid, ...comp.resto.map(x => x.m.b.sid)]).size} lugares.</div>${reempHtml}</div>`
+      <div class="sub">Ningún comercio tiene los ${items.length} productos: así los conseguís yendo a ${o1.n} lugares, con la mayor parte en ${esc(optName(comp.b))}.</div>${reempHtml}</div>`
     : `<div class="sumc box"><div class="k">① Todo en un solo comercio</div><p>${misOn() ? "Ninguno de <b>tus comercios</b>" : "Ningún comercio"} tiene todos los productos. Mirá abajo cuáles faltan en cada uno, o probá mezclando dos.${misOn() ? ` <a href="#" data-solomios>Ver todos los comercios</a>` : ""}</p>${reempHtml}</div>`;
-  const card2 = split ? `<div class="sumc box ${splitGain > 0 ? "good" : ""}"><div class="k">② Mezclando dos comercios</div><div class="t">${split.parts.map(b => esc(optName(b))).join(" + ")}</div><div class="big">${money(split.total)}</div>
-      <div class="sub">${bst ? (splitGain > 0 ? `<b class="okc">Ahorrás ${money(splitGain)} (${pct(splitGain, bst.total)}%)</b> frente a todo en ${esc(optName(bst))}, pero tenés que ir a dos lugares. ${pagoDe(split.parts)}` : `No conviene: sale ${money(-splitGain)} más que todo en ${esc(optName(bst))}.`) : "Es la única forma de conseguir todo."}</div></div>`
+  const card2 = split ? `<div class="${cls(2)}"><div class="k">② Mezclando dos comercios</div><div class="t">${split.parts.map(b => esc(optName(b))).join(" + ")}</div><div class="big">${money(split.total)}</div>
+      <div class="sub">${bst ? (splitGain > 0 ? `<b class="okc">Ahorrás ${money(splitGain)} (${pct(splitGain, bst.total)}%)</b> frente a todo en ${esc(optName(bst))}, pero tenés que ir a dos lugares. ${pagoDe(split.parts)}` : `No conviene: sale ${money(-splitGain)} más que todo en ${esc(optName(bst))}.`)
+        : o1 ? (split.total < o1.tot - 1 ? `<b class="okc">${money(o1.tot - split.total)} menos</b> que la opción ①. ${pagoDe(split.parts)}` : `Sale ${money(Math.max(0, split.total - o1.tot))} más que la opción ①.`)
+        : `Ningún comercio tiene todo: así lo conseguís yendo a dos lugares. ${pagoDe(split.parts)}`}</div></div>`
     : `<div class="sumc box"><div class="k">② Mezclando dos comercios</div><p class="sub">No hay una combinación de dos comercios que tenga todo.</p></div>`;
-  const mismos = multi && split && multi.total >= split.total - 1, nm = multi ? new Set(multi.parts.map(b => b.sid)).size : 0;
-  const card3 = multi ? `<div class="sumc box"><div class="k">③ Cada producto en su lugar más barato</div><div class="t">${nm === 1 ? esc(optName(multi.parts[0])) : `${nm} comercios`}</div><div class="big">${money(multi.total)}</div>
-      <div class="sub">${mismos || nm <= 2 ? `Ir a más comercios no baja el total: lo más barato ya se consigue ${nm === 1 ? "en un solo lugar" : "con la opción ②"}.`
+  const mismos = multi && split && multi.total >= split.total - 1;
+  const card3 = multi ? `<div class="${cls(3)}"><div class="k">③ Cada producto en su lugar más barato</div><div class="t">${nm === 1 ? esc(optName(multi.parts[0])) : `${nm} comercios`}</div><div class="big">${money(multi.total)}</div>
+      <div class="sub">${mismos || nm === 1 ? `Ir a más comercios no baja el total: lo más barato ya se consigue ${nm === 1 ? "en un solo lugar" : "con la opción ②"}.`
         : `${split ? `<b class="okc">${money(split.total - multi.total)} menos</b> que mezclando dos, pero` : "Pero"} hay que ir a ${[...new Set(multi.parts.map(b => ST[b.sid].name))].map(esc).join(", ")}. ${pagoDe(multi.parts)}`}</div></div>` : "";
   const card4 = bd ? `<div class="sumc box ${bst && bd.d !== day && bst.total - bd.b.total > 100 ? "good" : ""}"><div class="k">④ El mejor día de la semana</div><div class="t">${DIAS[bd.d]} en ${esc(optName(bd.b))}</div><div class="big">${money(bd.b.total)}</div>
       <div class="sub">${bd.b.pay.promo ? `con ${esc(medioName(bd.b.pay.promo))} (${esc(pagoTxt(bd.b.pay.promo))})` : "sin descuento de pago"}${bst && bd.d !== day ? ` · ${money(bst.total - bd.b.total)} menos que el ${DIAS[day].toLowerCase()}` : bd.d === day ? " · ningún otro día de la semana sale menos" : ""}</div>
       ${bd.d !== day ? `<button class="btn sec sm" data-ld="${bd.d}" style="margin-top:8px">Ver el ${DIAS[bd.d].toLowerCase()}</button>` : ""}</div>` : "";
 
-  const splitTable = split ? `<section class="box"><h3>Detalle: cómo repartir la compra entre ${split.parts.map(b => esc(optName(b))).join(" y ")}</h3>
-      <div class="tscroll"><table class="cmp split"><thead><tr><th>Producto</th><th>Dónde</th><th class="r">Precio</th><th class="r">En ${esc(optName(bst || split.parts[0]))}</th></tr></thead><tbody>
-      ${split.parts.flatMap(b => b.lines.map(l => {
+  const det = gana && gana.parts && gana.parts.length > 1 ? gana : null, dn = det ? det.parts.map(b => esc(optName(b))) : [];   // S3
+  const splitTable = det ? `<section class="box"><h3>Detalle: cómo repartir la compra entre ${dn.slice(0, -1).join(", ")} y ${dn[dn.length - 1]}</h3>
+      <div class="tscroll"><table class="cmp split"><thead><tr><th>Producto</th><th>Dónde</th><th class="r">Precio</th><th class="r">En ${esc(optName(bst || det.parts[0]))}</th></tr></thead><tbody>
+      ${det.parts.flatMap(b => b.lines.map(l => {
         const alt = bst && bst.lines.find(x => x.p.id === l.p.id);
         return `<tr><td>${esc(l.p.name)}${l.qty > 1 ? ` <b>×${l.qty}</b>` : ""}${l.lc.promo ? `<div class="sub">🏷️ ${esc(l.lc.promo.txt)}</div>` : ""}</td><td>${storeChip(b.sid, b.c)}</td><td class="r"><b>${money(l.lc.total)}</b></td><td class="r sub" data-l="${alt ? "Todo en " + esc(optName(bst)) + ":" : ""}">${alt ? money(alt.lc.total) : ""}</td></tr>`;
       })).join("")}</tbody>
-      <tfoot>${split.parts.map(b => `<tr><td colspan="2">Subtotal en ${esc(optName(b))}${b.pay.promo ? ` <span class="sub">· 💳 ${esc(medioName(b.pay.promo))} −${money(b.pay.disc)} (${esc(pagoTxt(b.pay.promo))})</span>` : ""}${b.env ? ` <span class="sub">· envío ${money(b.env)}</span>${envLinea(b.sid)}` : ""}</td><td class="r"><b>${money(b.total)}</b></td><td class="r">${cartBtn(b, true)}</td></tr>`).join("")}</tfoot></table></div></section>` : "";
+      <tfoot>${det.parts.map(b => `<tr><td colspan="2">Subtotal en ${esc(optName(b))}${b.pay.promo ? ` <span class="sub">· 💳 ${esc(medioName(b.pay.promo))} −${money(b.pay.disc)} (${esc(pagoTxt(b.pay.promo))})</span>` : ""}${b.env ? ` <span class="sub">· envío ${money(b.env)}</span>${envLinea(b.sid)}` : ""}</td><td class="r"><b>${money(b.total)}</b></td><td class="r">${cartBtn(b, true)}</td></tr>`).join("")}</tfoot></table></div></section>` : "";
 
   // de un vistazo: cuánto sale todo en cada comercio que tiene todos los productos (el más barato, en verde)
   const top8 = full.slice(0, 8), maxT = top8.length ? top8[top8.length - 1].total : 0;
@@ -1746,14 +1773,13 @@ function vConviene() {
     <p class="sub" style="margin:8px 0 0">${MEDIOS ? "Con tus medios de pago." : "Sin descuentos de pago: elegí tus medios para sumarlos."} Solo comercios que tienen todos tus productos${rk.length > full.length ? `; ${rk.length - full.length} más no tienen alguno (los ves en la tabla de abajo)` : ""}.</p></section>` : "";
   const shown = rk.slice(0, 15);
   const optTable = `<section class="box"><h3>Todas las opciones comprando todo en un solo lugar · ${DIAS[day]}</h3>
-    <div class="tscroll"><table class="cmp opt"><thead><tr><th>#</th><th>Comercio</th><th class="r">Sin descuentos</th><th class="r">Ofertas</th><th>Medio de pago del día</th><th class="r">Envío</th><th class="r">Total</th><th class="r">Diferencia</th><th></th></tr></thead><tbody>
-    ${shown.map((b, i) => `<tr class="${b === bst ? "top" : ""}${b.miss.length ? " inc" : ""}"><td>${b.miss.length ? "–" : i + 1}</td><td>${storeChip(b.sid, b.c)}${b.miss.length ? `<div class="miss">Le falta${b.miss.length > 1 ? "n" : ""}: ${b.miss.map(p => esc(shortName(p))).join(", ")}</div>` : ""}</td>
-      <td class="r" data-l="Sin descuentos">${money(b.reg)}</td><td class="r okc${b.promoSave > 0 ? "" : " nil"}" data-l="Ofertas">${b.promoSave > 0 ? "−" + money(b.promoSave) : "—"}</td>
+    <div class="tscroll"><table class="cmp opt"><thead><tr><th>#</th><th>Comercio</th><th class="r">Sin descuentos</th><th>Medio de pago del día</th><th class="r">Envío</th><th class="r">Total</th><th class="r">Diferencia</th></tr></thead><tbody>
+    ${shown.map((b, i) => `<tr class="${b === bst ? "top" : ""}${b.miss.length ? " inc" : ""}"><td>${b.miss.length ? "–" : i + 1}</td><td>${storeChip(b.sid, b.c)}${b.miss.length ? `<div class="miss">Le falta${b.miss.length > 1 ? "n" : ""}: ${b.miss.map(p => esc(shortName(p))).join(", ")}</div>` : ""}${(x => (x ? `<div class="cvcb">${x}</div>` : ""))(cartBtn(b, true))}</td>
+      <td class="r" data-l="Sin descuentos">${money(b.reg)}${b.promoSave > 0 ? `<div class="okc">ofertas −${money(b.promoSave)}</div>` : ""}</td>
       <td class="${b.pay.promo ? "" : "nil"}" data-l="Medio de pago">${b.pay.promo ? `<span class="okc">−${money(b.pay.disc)}</span> ${esc(medioName(b.pay.promo))} ${b.pay.promo.pct}%<div class="sub">${esc(pagoTxt(b.pay.promo))} ${acumBadge(b.pay.promo, true)}</div>` : '<span class="sub">—</span>'}</td>
       <td class="r${b.c === "online" ? "" : " nil"}" data-l="Envío">${b.c === "online" ? `${b.env ? money(b.env) : "gratis"}<div class="sub envf">${envFuente(b.sid, true)}</div>${minNota(b)}` : "—"}</td>
       <td class="r"><b>${money(b.total)}</b>${b.miss.length ? '<div class="sub">sin lo que falta</div>' : ""}</td>
-      <td class="r" data-l="Diferencia">${b.miss.length || !bst ? "" : b === bst ? '<span class="tag g sm">la mejor</span>' : `+${money(b.total - bst.total)}<div class="sub">+${pct(b.total - bst.total, bst.total)}%</div>`}</td>
-      <td>${cartBtn(b, true)}</td></tr>`).join("")}</tbody></table></div>
+      <td class="r" data-l="Diferencia">${b.miss.length || !bst ? "" : b === bst ? '<span class="tag g sm">la mejor</span>' : `+${money(b.total - bst.total)}<div class="sub">+${pct(b.total - bst.total, bst.total)}%</div>`}</td></tr>`).join("")}</tbody></table></div>
     ${rk.length > shown.length ? `<p class="sub">${rk.length - shown.length === 1 ? "Hay 1 opción más cara." : `Hay ${rk.length - shown.length} opciones más caras.`}</p>` : ""}
     <p class="sub">El botón «Armar el carrito» abre la tienda online con los productos ya cargados; ahí elegís envío o retiro y pagás. Solo aparece en las tiendas online que lo permiten (Carrefour, ChangoMás, Día, Disco, Jumbo y Vea) y cuando tienen todos los productos.</p>
     <p class="sub">🚚 Envío a domicilio en CABA: «verificado» = lo comprobamos simulando una compra en la tienda (la fecha indica cuándo); «estimado» = la cadena no lo publica y puede cambiar según la zona. El costo final siempre lo ves en el carrito de la tienda.</p></section>`;
@@ -1771,6 +1797,7 @@ function vConviene() {
       const txt = on.map(s => `${esc(chanName(s, "online"))} (envío ${money((ST[s].online || {}).envio || 0)}, ${envFuente(s, true)}${(ST[s].online || {}).retiro ? ", o retiro en sucursal" : ""})`).join(", ");
       return `<p class="note">💡 Algunos productos tienen su precio más bajo online en ${txt}. Acá sumamos el envío, y con eso conviene otra opción. Si retirás en la sucursal, mirá su fila en la tabla sin contar el envío.</p>`;
     })()}
+    ${gana ? `<p class="note ok cvgana">✅ Lo más barato para toda tu compra: <b>${money(gana.tot)}</b>, ${lugares(gana)} (opción ${"①②③"[gana.k - 1]}).${bst && gana.k !== 1 ? ` Todo en un solo comercio sale ${money(bst.total)} en ${esc(optName(bst))}.` : ""}</p>` : ""}
     <div class="sumgrid">${card1}${card2}${card3}${card4}</div>${barras}
     ${splitTable}${optTable}${aporteLinea(bst && worst ? worst.total - bst.total : 0)}</div>`;
   bindPlanner();
@@ -1869,7 +1896,8 @@ async function openProduct(id) {
   const watching = id in AVISOS;
   // el más barato pagando hoy con un descuento de medio de pago
   let bp = null;
-  for (const o of p.offers) for (const c of chans(o)) { if (bultoDe(o, c)) continue; const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; }
+  // auditoría 18/12 · S2: sin medios elegidos no se resta nada; solo se ve si habría algún descuento, para invitar a elegirlos
+  for (const o of p.offers) for (const c of chans(o)) { if (bultoDe(o, c)) continue; const pay = payDiscount(o.s, HOY, c, price1(o, c), MEDIOS ? true : "posible", base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; }
   const pq = promoQty(p), q = LISTA[id] || 0, hint = q ? qtyHint(p, q, PREF[id]) : "";
   const link = o => {
     const u0 = o.url || (o.lk && ST[o.s].online && ST[o.s].online.vtex ? `https://${ST[o.s].online.vtex}/${o.lk}/p` : null);
@@ -1880,7 +1908,7 @@ async function openProduct(id) {
   const chanLine = (o, c) => {
     const v = base(o, c); if (!v) return "";
     const pr = promoOf(o, c), pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]);
-    return `<div class="sline"><span class="k">${c === "online" ? "🛒 Online " + tip("online") : "🏬 En el local " + tip("local")}</span> <b>${money(v)}</b>${(f => f && !viejo(o, c) ? ` <span class="sub">del ${fechaDM(f)}</span>` : "")(c === "online" ? D.online_updated : ST[o.s].fecha || D.updated)}${viejo(o, c) ? ` <span class="tag sm warn" title="Esta cadena no informa precios a la base oficial desde el ${fechaDM(ST[o.s].fecha)}: no lo contamos como el más barato">⚠️ Desactualizado · del ${fechaDM(ST[o.s].fecha)}</span>` : ""}${bultoDe(o, c) ? ` <span class="tag sm">📦 c/u llevando el bulto de ${o.bulto}</span>` : ""}${c === "online" ? ` <span class="sub">+ envío${(ST[o.s].online || {}).envio ? " " + money(ST[o.s].online.envio) : ""}</span>` : ""}
+    return `<div class="sline"><span class="k">${c === "online" ? "🛒 Online " + tip("online") : "🏬 En el local " + tip("local")}</span> <b>${money(v)}</b>${(f => f && !viejo(o, c) ? ` <span class="sub">del ${fechaDM(f)}</span>` : "")(c === "online" ? D.online_updated : ST[o.s].fecha || D.updated)}${viejo(o, c) ? ` <span class="tag sm warn" title="Esta cadena no actualiza sus precios en la base oficial desde el ${fechaDM(ST[o.s].fecha)}: no lo contamos como el más barato">⚠️ Desactualizado · del ${fechaDM(ST[o.s].fecha)}</span>` : ""}${bultoDe(o, c) ? ` <span class="tag sm">📦 c/u llevando el bulto de ${o.bulto}</span>` : ""}${c === "online" ? ` <span class="sub">+ envío${(ST[o.s].online || {}).envio ? " " + money(ST[o.s].online.envio) : ""}</span>` : ""}
       ${pr ? `<span class="tag sm">🏷️ ${esc(pr.txt)}: ${money(pr.pu)} c/u${pr.n > 1 ? ` llevando ${pr.n}` : ""}</span>` : ""}
       ${pay.promo ? `<span class="tag g sm">💳 Hoy ${money(price1(o, c) - pay.disc)} con ${esc(medioName(pay.promo))}</span> ${acumBadge(pay.promo, true)}` : ""}${c === "online" ? envLinea(o.s) : ""}</div>`;
   };
@@ -1900,7 +1928,8 @@ async function openProduct(id) {
           const sig = p.offers.filter(o => o.s !== b.o.s && !o.anom).map(clave).sort((x, y) => x - y)[0];
           return sig && b.v < sig * 0.6 && !promoOf(b.o, b.c) ? `<div class="note raro">⚠️ Es mucho más barato que en los demás comercios (el siguiente sale ${money(sig)}). Puede ser una oferta o un error: confirmalo en la tienda antes de ir.</div>` : ""; })()}
         ${(() => { const mb = p.offers.filter(o => bultoDe(o, "tienda") && !o.anom && price1(o, "tienda") < b.v).sort((x, y) => price1(x, "tienda") - price1(y, "tienda"))[0]; return mb ? `<div class="sub bultonote">📦 En ${esc(ST[mb.s].name)}: ${money(price1(mb, "tienda"))} c/u, pero llevando el bulto de ${mb.bulto}.</div>` : ""; })()}
-        ${bp && bp.v < b.v ? `<div class="bestpay"><div class="sub">Pagando hoy con descuento ${tip("condto")}</div><div class="big">${money(bp.v)}</div><div class="sub">${storeChip(bp.o.s, bp.c)} con <b>${esc(medioName(bp.pay.promo))}</b></div><div class="sub">${pagoIcon(bp.pay.promo)} ${esc(pagoTxt(bp.pay.promo))}</div></div>` : ""}
+        ${bp && bp.v < b.v && !MEDIOS ? `<div class="bestpay"><div class="sub">💳 Hay descuentos con bancos o billeteras para este producto, pero solo los sumamos si tenés ese medio de pago.</div><button type="button" class="btn sec sm" data-medios>Elegí tus medios de pago</button></div>` : ""}
+        ${bp && bp.v < b.v && MEDIOS ? `<div class="bestpay"><div class="sub">Pagando hoy con descuento ${tip("condto")}</div><div class="big">${money(bp.v)}</div><div class="sub">${storeChip(bp.o.s, bp.c)} con <b>${esc(medioName(bp.pay.promo))}</b></div><div class="sub">${pagoIcon(bp.pay.promo)} ${esc(pagoTxt(bp.pay.promo))}</div></div>` : ""}
         ${pq.length ? `<div class="qnote">🏷️ ${esc(hint || qtyHint(p, 1))}</div>` : ""}
         <div class="bbtn">
           ${q ? `<div class="incart"><span>En tu carrito${PREF[id] ? ` (${esc(ST[PREF[id]].name)})` : ""}:</span> ${addCtl(id)}</div>` : `<button class="btn" data-inc="${id}">${ic("shopping-cart")} Agregar al carrito</button>`}
@@ -2700,9 +2729,9 @@ listaCompartida();
     // no se dice "la base no publicó": puede que sí publique y no la podamos descargar (ver docs/auditoria/2026-11-22/DIAGNOSTICO_ALERTAS_SEPA.md)
     const onl = D.online_updated && Math.round((new Date(hoyAR) - new Date(D.online_updated)) / 864e5) <= 1;
     if (atraso >= 2) partes.push(`🕒 <b>Los precios de sucursales son del ${fechaDM(D.updated)}</b>: hace ${atraso} días que no podemos actualizarlos desde la base oficial, así que pueden haber cambiado.${onl ? " Los precios online sí están al día." : ""}`);
-    if (viejas.length) partes.push(`⚠️ ${viejas.length === 1 ? "La cadena" : "Las cadenas"} <b>${esc(viejas.join(", "))}</b> no ${viejas.length === 1 ? "informa" : "informan"} precios hace más de ${DIAS_VIEJO} días: ${viejas.length === 1 ? "la mostramos" : "las mostramos"} como «desactualizado» y no ${viejas.length === 1 ? "cuenta" : "cuentan"} para «el más barato».`);
+    if (viejas.length) partes.push(`⚠️ ${viejas.length === 1 ? "La cadena" : "Las cadenas"} <b>${esc(viejas.join(", "))}</b> no ${viejas.length === 1 ? "actualiza sus" : "actualizan sus"} precios hace más de ${DIAS_VIEJO} días: ${viejas.length === 1 ? "la mostramos" : "las mostramos"} como «desactualizado» y no ${viejas.length === 1 ? "cuenta" : "cuentan"} para «el más barato».`);
     const corto = atraso >= 2 ? `🕒 <b>Precios de sucursales del ${fechaDM(D.updated)}</b> (hace ${atraso} días)${onl ? " · los online, al día" : ""}`
-      : `⚠️ ${viejas.length === 1 ? `<b>${esc(viejas[0])}</b> no informa` : `<b>${viejas.length} cadenas</b> no informan`} precios hace más de ${DIAS_VIEJO} días`;
+      : `⚠️ ${viejas.length === 1 ? `<b>${esc(viejas[0])}</b> no actualiza sus` : `<b>${viejas.length} cadenas</b> no actualizan sus`} precios hace más de ${DIAS_VIEJO} días`;
     if (av && partes.length) avisoArmar(av, partes, corto);
   }
   $("#mdot").hidden = !MEDIOS; $("#cdot").hidden = !FAV.size;

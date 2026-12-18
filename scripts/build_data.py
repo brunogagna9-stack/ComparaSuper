@@ -12,6 +12,7 @@ import json, re, datetime as dt, statistics, unicodedata
 from collections import Counter
 from pathlib import Path
 import acumulable
+import regla_precio
 import exclusiones
 import electro
 
@@ -141,12 +142,31 @@ def es_bulto(name, pack):
     return bool(pack) and 6 <= pack[0] <= 50 and base_qty(pack[1], pack[2])[0] >= 0.1 and "pack" not in norm(name)
 
 
+def suma_de_regalo(name):
+    """"18+2 kg", "15 kg + 2 kg", "+2kg 18 kg": la bolsa trae los dos (auditoría 18/12 · S4: se leía 2 kg).
+    Solo cuando la unidad está escrita (en "+7 3 kg" el 7 puede ser la edad del perro). Devuelve (cantidad, unidad) o None."""
+    t, num, u = norm(name), r"(\d+(?:[.,]\d+)?)", UNI_RE[:-2]   # unidad sin el \b del final
+    m = re.search(num + r"\s*" + u + r"?\s*\+\s*" + num + r"\s*" + UNI_RE, t)
+    if m:
+        a, ua, b, ub = m.groups()
+    else:
+        m = re.search(r"\+\s*" + num + r"\s*" + u + r"\s*" + num + r"\s*" + UNI_RE, t)
+        if not m:
+            return None
+        b, ub, a, ua = m.groups()
+    x, y = base_qty(float(a.replace(",", ".")), ua or ub), base_qty(float(b.replace(",", ".")), ub)
+    return (round(x[0] + y[0], 4), y[1]) if x[1] == y[1] != "un" else None
+
+
 def qty_from_name(name):
     pack = pack_from_name(name)
     if pack and es_bulto(name, pack):
         return pack[1], pack[2]
     if pack:   # multipack "3x90g" = 270 g
         return pack[0] * pack[1], pack[2]
+    reg = suma_de_regalo(name)
+    if reg:
+        return reg
     m = re.findall(r"(\d+(?:[.,]\d+)?)\s*" + UNI_RE, norm(name))
     if not m:
         return None
@@ -171,6 +191,12 @@ def size_of(it):
     if named:
         nb = base_qty(*named)
         if bu == "un" or abs(nb[0] - bq) / max(nb[0], 1e-9) > 0.2:
+            # "SABROSITOS 18KG 2KG" con 20 kg informados: si el tamaño de la cadena es uno de los del nombre o su suma,
+            # vale el de la cadena (auditoría 18/12 · S4)
+            todos = [base_qty(float(q.replace(",", ".")), u) for q, u in re.findall(r"(\d+(?:[.,]\d+)?)\s*" + UNI_RE, norm(it.get("name", "")))]
+            todos = [x for x, uu in todos if uu == bu]
+            if bu != "un" and len(todos) > 1 and any(abs(x - bq) / bq <= 0.2 for x in todos + [sum(todos)]):
+                return bq, bu
             return nb
     return bq, bu
 
@@ -286,13 +312,16 @@ def update_history(hist, snap, hoy=None):
 NAME_PREF = {s: i for i, s in enumerate(["jumbo", "disco", "vea", "carrefour", "coto", "changomas", "dia", "carrefourmaxi", "makro"])}
 
 
-RARO_BAJO, RARO_ALTO = 0.35, 2.8   # frente a la mediana de los demás comercios
+RARO_BAJO, RARO_ALTO = 0.4, 2.5   # frente a la mediana de los demás comercios (auditoría 18/12 · S4: antes 0,35 y 2,8)
 
 
 def marcar_raros(offers):
     """Precio muy distinto al del resto de los comercios (casi siempre un error de carga: el precio de la caja
     en vez de la unidad, o al revés). Se marca como "anom": la web lo muestra con un aviso pero no lo usa
-    como "el más barato" ni en las cuentas de ¿Dónde conviene?. Hace falta que al menos 3 comercios más lo vendan."""
+    como "el más barato" ni en las cuentas de ¿Dónde conviene?. Hace falta que al menos otros 2 comercios lo vendan.
+    Auditoría 18/12 · S4: con solo 2 comercios más alcanza con que esos 2 no se lleven más del doble y la misma
+    distancia que con más comercios (antes 4 veces): así se marcan el vaso Rigolleau de Carrefour (pack de 24 a $59.999
+    contra $2.499), la Prestobarba de Makro (pack de 8) y el espumante de ChangoMás a $3.845 contra $12.429 y $17.149."""
     import statistics
     if len(offers) < 3:
         return
@@ -307,8 +336,8 @@ def marcar_raros(offers):
             bajo = 0.5 if len(otros) >= 5 and max(otros) <= min(otros) * 1.5 else RARO_BAJO
             if v < m * bajo or v > m * RARO_ALTO:
                 o["anom"] = True
-        # con solo 2 comercios más: tienen que coincidir entre ellos y el precio estar a más de 4 veces
-        elif max(otros) <= min(otros) * 1.6 and (v < m / 4 or v > m * 4):
+        # con solo 2 comercios más: tienen que coincidir entre ellos (no más del doble)
+        elif max(otros) <= min(otros) * 2 and (v < m * RARO_BAJO or v > m * RARO_ALTO):
             o["anom"] = True
 
 
@@ -354,10 +383,11 @@ def hist_expandir(h):
 
 
 def habitual(ser, n, bulto, known):
-    """Precio habitual de un producto: mediana del precio más barato de cada día (entre todos los comercios), en los
+    """Precio habitual de un producto: mediana del precio más barato de cada día (entre los comercios de known), en los
     últimos 30 días con precio, sin contar el último. Hacen falta 14 días. No cuentan los mayoristas que venden por
     bulto (su precio no es por unidad). Devuelve [mediana, días] (más un 1 si subió hace poco y volvió) o None.
-    La web lo usa igual en la lista y en la ficha (site/js/app.js, veredicto), así nunca se contradicen."""
+    La web lo usa igual en la lista y en la ficha (site/js/app.js, veredicto), así nunca se contradicen.
+    Auditoría 18/12 · S1: build() le pasa solo las cadenas que se ven (ver habitual_zona)."""
     serie = []
     for i in range(n):
         m = min((l[i] for s, l in ser.items() if s in known and s not in bulto and i < len(l) and l[i]), default=None)
@@ -370,7 +400,26 @@ def habitual(ser, n, bulto, known):
     return [int(med) if med == int(med) else med, len(ult)] + ([1] if max(serie[-8:-1]) > med * 1.05 else [])
 
 
-def build(snap, hist, stores, min_offers=1):
+def habitual_zona(ser, n, bulto, known, viejas=frozenset(), regionales=frozenset()):
+    """Auditoría 18/12 · S1 (1.445 falsos «70% más caro que lo habitual» en CABA): el habitual se calculaba con todas las
+    cadenas, también las que en CABA no se ven (Unicoop, Toledo…) y las que no actualizan sus precios.
+    Ahora: solo con las cadenas que hoy lo venden, sin cadenas viejas ni congeladas, y sin las regionales (las que no
+    están cerca de CABA, regla_precio.fuera_caba).
+    Si contando las regionales da otro valor, va como 4.º dato: [habitual, días, subió (0/1), habitual con regionales];
+    la web usa ese cuando ve alguna regional (provincia de Buenos Aires sin ubicación, por ejemplo)."""
+    base = known - set(viejas)
+    h = habitual(ser, n, bulto, base - set(regionales))
+    if not regionales:
+        return h
+    hr = habitual(ser, n, bulto, base)
+    if not hr or (h and hr[0] == h[0]):
+        return h
+    if not h:
+        return [0, hr[1], hr[2] if len(hr) > 2 else 0, hr[0]]   # sin regionales no alcanzan los días: solo para quien las ve
+    return [h[0], h[1], h[2] if len(h) > 2 else 0, hr[0]]
+
+
+def build(snap, hist, stores, min_offers=1, viejas=frozenset(), regionales=frozenset()):
     known = {s["id"] for s in stores}
     groups = {}
     for it in snap["items"]:
@@ -383,9 +432,20 @@ def build(snap, hist, stores, min_offers=1):
         if len({i["store"] for i in its}) < min_offers:
             continue
         # nombre: el de la cadena con nombres más prolijos; tamaño: el que más se repite entre cadenas
-        first = min(its, key=lambda x: NAME_PREF.get(x["store"], 99))
         sizes = Counter((round(b, 3), u) for b, u in (size_of(i) for i in its))
         (bq, bu), _ = sizes.most_common(1)[0]
+        # auditoría 18/12 · S4: si el nombre de la cadena preferida dice un tamaño muy distinto ("Pedigree 0.5kg" cuando
+        # la bolsa es de 1,5 kg, "jugo 100 ml" cuando es de 1 l), se usa el de otra cadena de nombres prolijos que diga
+        # el tamaño leído y más cadenas lo confirman. Una diferencia chica (peso escurrido de las aceitunas) no cambia el nombre.
+        def tam_mal(it):
+            q = qty_from_name(nice_name(it["name"]))
+            nb = base_qty(*q) if q else None
+            return bool(nb) and nb[1] == bu and bq > 0 and max(nb[0], bq) / max(min(nb[0], bq), 1e-9) >= 2.5
+        first = min(its, key=lambda x: NAME_PREF.get(x["store"], 99))
+        qn = qty_from_name(nice_name(first["name"]))
+        votos_nombre = sizes.get((round(base_qty(*qn)[0], 3), base_qty(*qn)[1]), 0) if qn else 0
+        if tam_mal(first) and sizes[(bq, bu)] > votos_nombre:   # solo si más cadenas dicen el otro tamaño
+            first = min((i for i in its if i["store"] in NAME_PREF and not tam_mal(i)), key=lambda x: NAME_PREF[x["store"]], default=first)
         # precios absurdos (ej. $1 por un error de carga): fuera si valen menos de un cuarto de la mediana de las demás cadenas
         refs = sorted((i.get("price") or i.get("price_online")) for i in its)
         med = refs[len(refs) // 2]
@@ -423,6 +483,8 @@ def build(snap, hist, stores, min_offers=1):
             for key, out in (("promo", "promo"), ("promo_online" if po else "_", "promoo")):
                 pr = it.get(key)
                 ref_p = it.get("price") if key == "promo" else it.get("price_online")
+                if pr and regla_precio.vencida(pr.get("txt"), snap.get("date")):   # «Oferta hasta 16/12» leída el 17/12 (auditoría 18/12 · S5)
+                    continue
                 if pr and pr.get("pu") and ref_p and pr["pu"] < ref_p:   # una "promo" que no baja el precio no se muestra
                     o[out] = {"txt": clean_promo_txt(pr["txt"]), "pu": pr["pu"], "n": pr.get("n") or promo_min_qty(pr["txt"])}
             ref = o.get("p") or o.get("po")
@@ -446,7 +508,8 @@ def build(snap, hist, stores, min_offers=1):
         cat = next((c for c in (classify(i["name"]) for i in its) if c != OTROS[0]), OTROS[0])
         cat = electro.rubro(name, min((o.get("p") or o.get("po") for o in offers if o.get("p") or o.get("po")), default=None)) or cat   # Electro y hogar: apartado propio
         img = pack_img(IMGS.get(ean) or IMGS.get(ean.lstrip("0")))
-        hab = habitual(hist["series"].get(ean, {}), n, {o["s"] for o in offers if (o.get("bulto") or 0) > 1}, known)
+        # solo las cadenas que hoy lo venden (de las otras no se sabe si su precio era por bulto: Nini a $294 un paquete de $1.839)
+        hab = habitual_zona(hist["series"].get(ean, {}), n, {o["s"] for o in offers if (o.get("bulto") or 0) > 1}, known & {o["s"] for o in offers}, viejas, regionales)
         products.append({"id": ean, **({"img": img} if img else {}), "name": name, "brand": (first.get("brand") or "").title(), "cat": cat,
                          "bq": round(bq, 4), "bu": bu, **({"hab": hab} if hab else {}), "offers": offers})
     products.sort(key=lambda p: p["name"])
@@ -566,12 +629,23 @@ def main():
     for s in snaps:
         update_history(hist, s, hoy if s is snaps[-1] and s.get("online_fecha") == hoy else None)
     last = snaps[-1]
-    products = build(last, hist, stores, min_offers=1 if last.get("source") == "demo" else MIN_OFERTAS)
+    # auditoría 18/12 · S1: la fecha de cada cadena es la de su último cambio real de precios (una cadena «congelada»
+    # que repite los mismos precios queda vieja) y las regionales (lejos de CABA) no cuentan para el habitual de CABA
+    fechas = {s["id"]: regla_precio.fecha_real(hist["series"], s["id"], hist["dates"], (last.get("fechas") or {}).get(s["id"], last["date"])) for s in stores}
+    for sid, f in fechas.items():
+        if f != (last.get("fechas") or {}).get(sid, last["date"]):
+            print(f"AVISO: {sid} repite los mismos precios desde el {f}: se marca como desactualizada")
+    viejas = regla_precio.viejas([{"id": k, "fecha": v} for k, v in fechas.items()], last["date"], last.get("online_fecha"))
+    sp, se = ROOT / "data" / "sucursales.json", ROOT / "site" / "data" / "sucursales_extra.json"
+    suc = regla_precio.sucursales_amba(json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {},
+                                       json.loads(se.read_text(encoding="utf-8")) if se.exists() else {})
+    regionales = regla_precio.fuera_caba([s["id"] for s in stores], suc)
+    products = build(last, hist, stores, min_offers=1 if last.get("source") == "demo" else MIN_OFERTAS, viejas=viejas, regionales=regionales)
     OUT.mkdir(parents=True, exist_ok=True)
     meta = {"imghosts": IMGHOSTS, "updated": last["date"], "online_updated": last.get("online_fecha"), "source": last.get("source", "sepa"), "region": last.get("region", ""),
-            "demo": last.get("source") == "demo",
+            "demo": last.get("source") == "demo", "regionales": sorted(regionales),   # auditoría 18/12 · S1 (habitual con o sin ellas)
             "stores": [{k: s.get(k) for k in ("id", "name", "tipo", "color", "sigla", "web", "buscar", "nota", "promos_url")} | {"online": public_online(s.get("online"))}
-                       | {"fecha": (last.get("fechas") or {}).get(s["id"], last["date"])}   # de cuándo son sus precios de sucursal
+                       | {"fecha": fechas[s["id"]]}   # de cuándo son sus precios de sucursal (último cambio real, ver arriba)
                        for s in stores if s["id"] in {o["s"] for p in products for o in p["offers"]}],
             "cats": [{"id": c[0], "name": c[1], "emoji": c[2]} for c in CATS] + [{"id": OTROS[0], "name": OTROS[1], "emoji": OTROS[2]}] + electro.cats_meta()}
     # Para que la web cargue rápido: meta.json (chico, se muestra el inicio enseguida), products.json sin los
