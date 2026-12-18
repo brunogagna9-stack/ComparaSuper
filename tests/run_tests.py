@@ -592,6 +592,36 @@ def test_paginas_con_la_regla_de_la_web():
         assert "RP.candidatos(" in t and "contexto_caba" in t, f
 
 
+def test_tamanos_y_packs_mezclados():
+    """S4 (auditoría 18/12): "18+2 kg" es 20 kg, el nombre no puede decir otro tamaño que el leído y un pack o un precio
+    de otro artículo bajo el mismo código se marca raro aunque solo haya 3 comercios. No se borra ningún producto."""
+    q = bd.qty_from_name
+    assert q("ALIMENTO PERRO SABROSITOS ADULTO MIX C P C 18+2KG") == (20.0, "kg")
+    assert q("SABROSITOS p/adulto mix c/p/c +2kg 18 kg") == (20.0, "kg")
+    assert q("Dog Chow 15 kg + 2 kg") == (17.0, "kg")
+    assert q("Pedigree Senior +7 3 kg") == (3.0, "kg")          # el 7 es la edad, no un regalo
+    assert q("Gaseosa 1.5 l + 500 ml") == (2.0, "l")
+    assert bd.size_of({"name": "SABROSITOS 18KG 2KG", "qty": 20.0, "unit": "kg"}) == (20.0, "kg")
+    # el vaso Rigolleau: pack de 24 en Carrefour bajo el código de la unidad
+    offs = [{"s": "nini", "p": 1399, "bulto": 48}, {"s": "changomas", "p": 2499}, {"s": "carrefour", "po": 59999}]
+    bd.marcar_raros(offs)
+    assert [o["s"] for o in offs if o.get("anom")] == ["carrefour"]
+    # el espumante de ChangoMás a $3.845 contra $12.429 y $17.149
+    offs = [{"s": "changomas", "p": 3845}, {"s": "diarco", "p": 12429, "bulto": 6}, {"s": "toledo", "p": 17149}]
+    bd.marcar_raros(offs)
+    assert [o["s"] for o in offs if o.get("anom")] == ["changomas"]
+    # Pedigree: Jumbo, Disco y Vea dicen "0.5kg" en el nombre de una bolsa de 1,5 kg
+    it = lambda s, n, q, u, p: {"store": s, "ean": "7797453001526", "name": n, "brand": "Pedigree", "qty": q, "unit": u, "price": p}
+    snap = {"date": "2026-12-17", "items": [it("jumbo", "alim perro PEDIGREE adul M/G C,PyC 0.5kg", 0.5, "kg", 7500),
+            it("vea", "alim perro PEDIGREE adul M/G C,PyC 0.5kg", 0.5, "kg", 7240),
+            it("carrefour", "ALIMENTO PERROS PEDIGREE ADULTOS C.P.C 1.5KG", 1, "uni", 6900),
+            it("coto", "ALIM. PERROS ADULTO PEDIGREE 1.5 KGM", 1.5, "kgm", 6959), it("dia", "ALIM PERRO CAR/PO/CE", 1.5, "kg", 6959)]}
+    hist = {"dates": [], "series": {}}
+    bd.update_history(hist, snap)
+    p = bd.build(snap, hist, STORES)[0]
+    assert p["bq"] == 1.5 and "1.5" in p["name"] and "0.5" not in p["name"] and len(p["offers"]) == 5, p["name"]
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

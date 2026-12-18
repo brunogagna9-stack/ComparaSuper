@@ -142,12 +142,31 @@ def es_bulto(name, pack):
     return bool(pack) and 6 <= pack[0] <= 50 and base_qty(pack[1], pack[2])[0] >= 0.1 and "pack" not in norm(name)
 
 
+def suma_de_regalo(name):
+    """"18+2 kg", "15 kg + 2 kg", "+2kg 18 kg": la bolsa trae los dos (auditoría 18/12 · S4: se leía 2 kg).
+    Solo cuando la unidad está escrita (en "+7 3 kg" el 7 puede ser la edad del perro). Devuelve (cantidad, unidad) o None."""
+    t, num, u = norm(name), r"(\d+(?:[.,]\d+)?)", UNI_RE[:-2]   # unidad sin el \b del final
+    m = re.search(num + r"\s*" + u + r"?\s*\+\s*" + num + r"\s*" + UNI_RE, t)
+    if m:
+        a, ua, b, ub = m.groups()
+    else:
+        m = re.search(r"\+\s*" + num + r"\s*" + u + r"\s*" + num + r"\s*" + UNI_RE, t)
+        if not m:
+            return None
+        b, ub, a, ua = m.groups()
+    x, y = base_qty(float(a.replace(",", ".")), ua or ub), base_qty(float(b.replace(",", ".")), ub)
+    return (round(x[0] + y[0], 4), y[1]) if x[1] == y[1] != "un" else None
+
+
 def qty_from_name(name):
     pack = pack_from_name(name)
     if pack and es_bulto(name, pack):
         return pack[1], pack[2]
     if pack:   # multipack "3x90g" = 270 g
         return pack[0] * pack[1], pack[2]
+    reg = suma_de_regalo(name)
+    if reg:
+        return reg
     m = re.findall(r"(\d+(?:[.,]\d+)?)\s*" + UNI_RE, norm(name))
     if not m:
         return None
@@ -172,6 +191,12 @@ def size_of(it):
     if named:
         nb = base_qty(*named)
         if bu == "un" or abs(nb[0] - bq) / max(nb[0], 1e-9) > 0.2:
+            # "SABROSITOS 18KG 2KG" con 20 kg informados: si el tamaño de la cadena es uno de los del nombre o su suma,
+            # vale el de la cadena (auditoría 18/12 · S4)
+            todos = [base_qty(float(q.replace(",", ".")), u) for q, u in re.findall(r"(\d+(?:[.,]\d+)?)\s*" + UNI_RE, norm(it.get("name", "")))]
+            todos = [x for x, uu in todos if uu == bu]
+            if bu != "un" and len(todos) > 1 and any(abs(x - bq) / bq <= 0.2 for x in todos + [sum(todos)]):
+                return bq, bu
             return nb
     return bq, bu
 
@@ -287,13 +312,16 @@ def update_history(hist, snap, hoy=None):
 NAME_PREF = {s: i for i, s in enumerate(["jumbo", "disco", "vea", "carrefour", "coto", "changomas", "dia", "carrefourmaxi", "makro"])}
 
 
-RARO_BAJO, RARO_ALTO = 0.35, 2.8   # frente a la mediana de los demás comercios
+RARO_BAJO, RARO_ALTO = 0.4, 2.5   # frente a la mediana de los demás comercios (auditoría 18/12 · S4: antes 0,35 y 2,8)
 
 
 def marcar_raros(offers):
     """Precio muy distinto al del resto de los comercios (casi siempre un error de carga: el precio de la caja
     en vez de la unidad, o al revés). Se marca como "anom": la web lo muestra con un aviso pero no lo usa
-    como "el más barato" ni en las cuentas de ¿Dónde conviene?. Hace falta que al menos 3 comercios más lo vendan."""
+    como "el más barato" ni en las cuentas de ¿Dónde conviene?. Hace falta que al menos otros 2 comercios lo vendan.
+    Auditoría 18/12 · S4: con solo 2 comercios más alcanza con que esos 2 no se lleven más del doble y la misma
+    distancia que con más comercios (antes 4 veces): así se marcan el vaso Rigolleau de Carrefour (pack de 24 a $59.999
+    contra $2.499), la Prestobarba de Makro (pack de 8) y el espumante de ChangoMás a $3.845 contra $12.429 y $17.149."""
     import statistics
     if len(offers) < 3:
         return
@@ -308,8 +336,8 @@ def marcar_raros(offers):
             bajo = 0.5 if len(otros) >= 5 and max(otros) <= min(otros) * 1.5 else RARO_BAJO
             if v < m * bajo or v > m * RARO_ALTO:
                 o["anom"] = True
-        # con solo 2 comercios más: tienen que coincidir entre ellos y el precio estar a más de 4 veces
-        elif max(otros) <= min(otros) * 1.6 and (v < m / 4 or v > m * 4):
+        # con solo 2 comercios más: tienen que coincidir entre ellos (no más del doble)
+        elif max(otros) <= min(otros) * 2 and (v < m * RARO_BAJO or v > m * RARO_ALTO):
             o["anom"] = True
 
 
@@ -404,9 +432,20 @@ def build(snap, hist, stores, min_offers=1, viejas=frozenset(), regionales=froze
         if len({i["store"] for i in its}) < min_offers:
             continue
         # nombre: el de la cadena con nombres más prolijos; tamaño: el que más se repite entre cadenas
-        first = min(its, key=lambda x: NAME_PREF.get(x["store"], 99))
         sizes = Counter((round(b, 3), u) for b, u in (size_of(i) for i in its))
         (bq, bu), _ = sizes.most_common(1)[0]
+        # auditoría 18/12 · S4: si el nombre de la cadena preferida dice un tamaño muy distinto ("Pedigree 0.5kg" cuando
+        # la bolsa es de 1,5 kg, "jugo 100 ml" cuando es de 1 l), se usa el de otra cadena de nombres prolijos que diga
+        # el tamaño leído y más cadenas lo confirman. Una diferencia chica (peso escurrido de las aceitunas) no cambia el nombre.
+        def tam_mal(it):
+            q = qty_from_name(nice_name(it["name"]))
+            nb = base_qty(*q) if q else None
+            return bool(nb) and nb[1] == bu and bq > 0 and max(nb[0], bq) / max(min(nb[0], bq), 1e-9) >= 2.5
+        first = min(its, key=lambda x: NAME_PREF.get(x["store"], 99))
+        qn = qty_from_name(nice_name(first["name"]))
+        votos_nombre = sizes.get((round(base_qty(*qn)[0], 3), base_qty(*qn)[1]), 0) if qn else 0
+        if tam_mal(first) and sizes[(bq, bu)] > votos_nombre:   # solo si más cadenas dicen el otro tamaño
+            first = min((i for i in its if i["store"] in NAME_PREF and not tam_mal(i)), key=lambda x: NAME_PREF[x["store"]], default=first)
         # precios absurdos (ej. $1 por un error de carga): fuera si valen menos de un cuarto de la mediana de las demás cadenas
         refs = sorted((i.get("price") or i.get("price_online")) for i in its)
         med = refs[len(refs) // 2]
