@@ -1,14 +1,18 @@
-# SuperBarato (prototipo)
+# SuperBarato (superbarato.com.ar)
 
-Comparador gratuito de precios de supermercados de Argentina, hecho con la misma base que ComparáTech:
-web estática en GitHub Pages + un proceso automático (GitHub Actions) que actualiza los datos todos los días.
+Comparador gratuito de precios de supermercados de Argentina, hecho con la misma base que ComparáTech (KyraNoHard):
+web estática en GitHub Pages + procesos automáticos (GitHub Actions) que actualizan los datos todos los días.
+
+> README actualizado el 18/12/2026 (auditoría 18/12 · S12) para describir cómo funciona hoy.
 
 ## Qué hace la web
 
-Compara **20 comercios de CABA y GBA**, ordenados alfabéticamente: comercios (Carrefour, Carrefour Maxi, ChangoMás, Coto, Día,
-Diarco Barrio, Disco, Josimar, Jumbo, Makro, Supermercados Dar, Vea), mayoristas (Diarco Mayorista, Maxiconsumo, Nini,
-Punto Mayorista, Vital, Yaguar) y apps de delivery (PedidosYa Market, Rappi Turbo). Las cadenas de otras provincias
-se agregan sumándolas a `data/stores.json`.
+Compara los precios de sucursal de **CABA y GBA** y de **las 24 provincias** (cada persona elige su provincia al entrar).
+En CABA y GBA, con los datos del 17/12/2026, hay precios de **17 cadenas**: Carrefour, Carrefour Maxi, ChangoMás, Coto,
+Día, Disco, Jumbo, Makro, Vea, La Coope, La Anónima, Toledo, Unicoop y los mayoristas Diarco, Maxiconsumo, Nini y
+Yaguar. `data/stores.json` declara 27 comercios: los demás (por ejemplo Josimar, Dar, Diarco Barrio, Punto Mayorista,
+Vital, PedidosYa y Rappi) no tienen precios porque no informan a SEPA o porque su lectura está pendiente; la web muestra
+solo los que tienen precios del día.
 
 - **Buscador y categorías**: el mismo producto en Carrefour, Coto, Día, Jumbo, Disco, Vea y ChangoMás, con precio por kilo o litro.
 - **Ofertas vigentes**: 2x1, 3x2, 2da al 70%, etc., con el precio real por unidad y un aviso si sin oferta está más barato en otro lado.
@@ -27,8 +31,51 @@ se agregan sumándolas a `data/stores.json`.
 - **Precios y ofertas**: base oficial **SEPA / Precios Claros** (Secretaría de Comercio). Las cadenas grandes están obligadas
   a informar cada día el precio de cada producto en cada sucursal, con su código de barras. Se descarga gratis de
   `datos.produccion.gob.ar/dataset/sepa-precios`. Por eso comparamos el **mismo** producto (mismo código de barras) y no por el nombre.
-- **Descuentos bancarios**: se cargan a mano en `data/promos_pago.json`, cada uno con el enlace a la página oficial y la fecha.
-  Hoy son **de ejemplo** (marcados con `"ejemplo": true`).
+- **Descuentos bancarios**: se cargan a mano en `data/promos_pago.json` (139 al 18/12/2026, ninguno de ejemplo), cada uno
+  con el enlace a la página oficial y la fecha de verificación. A eso se suman las promos de MODO (`modo_fetch.py`) y los
+  descuentos regionales de cada provincia (`promos_prov.py`), que se unifican al publicar (`unificar_promos.py`).
+- **Precios de las provincias**: la misma base SEPA, con las sucursales de todo el país (`sepa_fetch_prov.py`).
+
+## Cómo se actualiza todos los días
+
+| Hora (Argentina) | Proceso (Actions) | Qué hace | Dónde guarda |
+|---|---|---|---|
+| 14:00 | **Actualizar precios** (`actualizar.yml`) | pruebas → SEPA de CABA y GBA → precios online → armar datos → **control** → guardar | rama `datos` |
+| 15:30 | **Precios por provincia** (`beta.yml`) | SEPA de todo el país → datos y descuentos de cada provincia | rama `beta-datos` |
+| al terminar cada una | **Publicar la web** (`publicar.yml`) | junta main + `datos` + `beta-datos`, rearma descuentos, **vuelve a controlar**, achica el código, controla el peso y publica | GitHub Pages |
+| 16:41 | **Vigilancia diaria** (`vigilancia.yml`) | revisa la web publicada (responde, datos al día, buscador, fotos, coherencia) y si la publicación llegó | — |
+
+GitHub suele atrasar las tareas programadas (a veces varias horas): no es una falla.
+
+- Las ramas `datos` y `beta-datos` se **reemplazan enteras cada día** (un solo commit), así main no crece con los datos.
+- **Respaldo del día anterior** (desde el 18/12/2026): antes de reemplazarlas, se guarda la versión anterior en
+  `datos-ayer` y `beta-datos-ayer`. Si los datos de hoy salieron mal: **Actions → «Volver a los datos de ayer» → Run
+  workflow** (elegir `datos` o `beta-datos`). La web se vuelve a publicar sola. Los datos que se sacan quedan en
+  `datos-descartado` / `beta-datos-descartado`; no se borra nada.
+- **Control antes de publicar** (`scripts/check_data.py`): frena si los datos están rotos (JSON ilegible, comercios o
+  medios de pago desconocidos, precios inválidos, promos sin fuente, archivos de más de 80 MB) y, comparando con ayer, si
+  el catálogo cae más de 30 %, si un comercio con 200 ofertas o más pierde más de la mitad o si la fecha va para atrás.
+  Si un cambio grande es a propósito (por ejemplo, una cadena dejó de informar): **Actions → «Actualizar precios» → Run
+  workflow → marcar «Aceptar un cambio grande en los datos»**. Cuando el control frena, la web sigue con los datos de ayer.
+- **Carga manual de SEPA**: si el portal bloquea a los servidores de GitHub (pasó del 16/11 al 01/12/2026), se puede
+  bajar el archivo desde un navegador y procesarlo con `python scripts/sepa_fetch.py archivo.zip`. El monitoreo detecta
+  la carga y los correos dicen que la web está al día "por carga manual".
+
+## Avisos por correo (a contacto@superbarato.com.ar)
+
+- **Monitoreo de la actualización** (`scripts/monitor.py`, estado en la rama `monitor`): cada correo dice **qué pasó,
+  desde cuándo, qué hace la web mientras tanto y si tenés que hacer algo**. Separa la fuente (portal SEPA) de los errores
+  propios (procesamiento, control, guardado, pruebas). Un problema avisa una vez, recuerda una vez por semana y avisa
+  cuando se resuelve. Cada proceso (precios de CABA y GBA, provincias) tiene sus propios incidentes; si los dos tienen el
+  mismo problema, llega un solo correo que dice a cuáles afecta.
+  - "El portal SEPA rechaza a nuestro servidor": 403 con la página del firewall del portal; el portal funciona para el público.
+  - "Acceso denegado… (causa sin confirmar)": 403 sin esa firma; conviene abrir el portal desde el navegador.
+  - "No responde a nuestro servidor (GitHub)": error de conexión desde GitHub; no prueba que el portal esté caído.
+  - "Precios bajados pero no publicados": la vigilancia ve que la web publicada sigue con datos anteriores.
+- **Publicación de la web**: el asunto distingue "Tu cambio no pasó las pruebas" (la web sigue con la versión anterior,
+  no afecta a los precios) de "Los precios nuevos no se pudieron publicar". Los reintentos no repiten el correo.
+- **Vigilancia diaria**: el asunto nombra lo que falló.
+- Para probar sin mandar correos: `MONITOR_SIN_CORREO=1 python tests/test_monitor.py`.
 
 ## Qué se lee automáticamente y qué falta
 
@@ -41,9 +88,20 @@ se agregan sumándolas a `data/stores.json`.
 | PedidosYa Market, Rappi Turbo | precio en la app | pendiente: el precio cambia según la dirección y sus condiciones de uso pueden prohibir la lectura automática; conviene pedirles acceso como socio/afiliado |
 | Descuentos con medios de pago | bancos, billeteras, tarjetas | se cargan a mano en `data/promos_pago.json` |
 
-El costo de envío y el mínimo para envío gratis de cada tienda online están en `data/stores.json` y hoy son de ejemplo.
+El costo de envío y el mínimo para envío gratis de cada tienda online están en `data/stores.json`; cada uno dice si está
+`verificado` (con la página y la fecha en que se comprobó) o `estimado` (la cadena no lo publica), y la web lo muestra.
 
-## Registro de novedades (gratis, con Formularios de Google)
+## Formularios: novedades, sugerencias, votos y avisos de precio
+
+**Hoy** todo va a una planilla de Google a través del Apps Script de `apps-script/Codigo.gs`, publicado como aplicación web.
+Su dirección está en `site/config.json → apps_script_url`. Las instrucciones están al principio de ese archivo (pestañas
+Sugerencias, Votos y Novedades; para publicar una sugerencia se tilda "Aprobada"). Las cuentas de usuario y los avisos
+personales usan Firebase (`site/config.json → firebase`, reglas en `firestore.rules`).
+
+Las dos secciones que siguen describen la forma **anterior** (Formularios de Google). La web la usa solo si
+`apps_script_url` queda vacío; hoy sus claves en `site/config.json` están vacías.
+
+### Registro de novedades (forma anterior, con Formularios de Google)
 
 1. Crear un formulario en forms.google.com con tres preguntas: *Correo* (respuesta corta), *Temas* (casillas) y *Zona* (respuesta corta).
 2. En el formulario: ⋮ → «Obtener enlace prellenado», completar cualquier cosa y copiar el enlace. Ahí aparecen los nombres `entry.123456…` de cada pregunta.
@@ -55,7 +113,7 @@ El costo de envío y el mínimo para envío gratis de cada tienda online están 
 
 Mientras `form_action` esté vacío, el formulario avisa que todavía no está conectado y no guarda nada.
 
-## Sugerencias con aprobación y votos (gratis, con Formularios y Planillas de Google)
+### Sugerencias con aprobación y votos (forma anterior, con Formularios y Planillas de Google)
 
 Las sugerencias se guardan en una planilla tuya. Solo se ven en la web las que marcás como aprobadas.
 
@@ -127,7 +185,8 @@ Si un lugar tiene varios anuncios, se elige uno al azar. Todos llevan la etiquet
 
 ## Logos de comercios y bancos
 
-La web no incluye logos de marcas. Para usarlos:
+Hoy hay 15 logos de comercios y 28 de bancos y billeteras cargados en `site/config.json` (archivos en `site/img/logos/`).
+Para sumar uno:
 
 1. Conseguir el archivo oficial, por ejemplo del kit de prensa de cada empresa, y verificar que se pueda usar.
 2. Subirlo a `site/img/logos/`, por ejemplo `site/img/logos/coto.png`. Conviene que sea cuadrado o apaisado y con fondo transparente.
@@ -139,21 +198,35 @@ Mientras no haya logo, se muestra un cuadradito con las iniciales del comercio.
 
 ```
 site/                  la web (esto es lo que publica GitHub Pages)
-  index.html, css/, js/app.js
-  config.json          formulario de novedades y dirección del sitio (se edita a mano)
-  data/                los datos que lee la web (los genera build_data.py)
+  index.html, css/, js/ (app.js, secciones.js, asistente.js, mapa.js…)
+  config.json          Apps Script, Firebase, logos, publicidad, dirección del sitio (se edita a mano)
+  data/                los datos que lee la web (en la web publicada vienen de las ramas datos y beta-datos)
 scripts/
   sepa_fetch.py        descarga SEPA (minoristas y mayoristas) y lo resume por cadena y producto
+  sepa_fetch_prov.py   lo mismo para todas las provincias
   online_fetch.py      suma el precio online de las tiendas web VTEX
   build_data.py        arma site/data/*.json (historial, cambios de precio, categorías)
-  check_data.py        controla los datos antes de publicar
+  check_data.py        controla los datos antes de guardarlos y de publicarlos (compara con ayer)
+  monitor.py           decide si avisar por correo y qué decir (monitor.sh guarda su estado en la rama monitor)
+  alerta.py            manda los correos (sin BREVO_API_KEY o con MONITOR_SIN_CORREO=1 solo los muestra)
   make_demo.py         genera datos de ejemplo para probar sin conexión
 data/
   stores.json          cadenas que se comparan
   promos_pago.json     descuentos por medio de pago (se editan a mano)
-.github/workflows/actualizar.yml   corre todo una vez por día
-tests/run_tests.py     pruebas
+  raw/                 lecturas de SEPA del día (en la rama datos; ver "Datos viejos en main")
+.github/workflows/     actualizar, beta (provincias), publicar, vigilancia, restaurar_datos (volver a ayer) y otros
+tests/                 run_tests.py (datos y scripts), test_monitor.py (avisos), *.spec.js (web, con Playwright)
 ```
+
+## Datos viejos en main
+
+En main quedaron, de antes de que los datos pasaran a la rama `datos`: `data/raw/sepa-2026-11-09.json`,
+`sepa-2026-11-10.json` y `sepa-2026-11-11.json` (138,7 MB en total), un `site/data` de noviembre y `firestore-debug.log`
+(120 KB, un registro de pruebas del emulador). Hoy solo sirven de punto de partida si la rama `datos` no existiera.
+Desde el 18/12/2026 `.gitignore` evita que se suban lecturas nuevas de `data/raw/` y registros `*-debug.log`, pero
+**estos archivos no se borraron** (hace falta tu autorización). Borrarlos achica cada descarga del repositorio, pero no el
+historial de git: siguen guardados en los commits del 08/11 al 12/11. Achicar el historial requiere reescribirlo, y eso
+no se hizo.
 
 ## Subirlo a GitHub
 
@@ -168,7 +241,7 @@ cd site && python -m http.server
 ```
 y abrir http://localhost:8000
 
-## Pasar a datos reales
+## Correr la actualización a mano
 
-Desde la pestaña **Actions** de GitHub, correr **Actualizar precios**. El primer día ya reemplaza los precios de ejemplo
-por los reales; el historial se va llenando día a día.
+Desde la pestaña **Actions** de GitHub, correr **Actualizar precios** (o **Precios por provincia**). Al terminar, la web
+se publica sola.
