@@ -1679,3 +1679,6 @@ html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% 
   .avisodatos .avx{width:44px;height:44px;margin:-10px -8px -10px 0}
   footer.site a{display:inline-block;padding:11px 0}
 }
+/* 19/12/2026: en celulares angostos, "Carrefour Maxi" bajaba debajo de su logo y corría el precio respecto de la tarjeta de
+   al lado. Ahora el nombre va siempre al lado del logo (en dos renglones si hace falta) y todas reservan el mismo alto */
+@media (max-width:640px){.grid:not(.v-s) .prod :is(.from,.prod>div)>.store{display:flex;flex-wrap:nowrap;line-height:1.2;min-height:max(2.4em,26px)}}

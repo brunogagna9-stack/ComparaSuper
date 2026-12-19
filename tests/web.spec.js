@@ -740,3 +740,13 @@ test("teclado: «Parecidos y más baratos» se abre con Enter", async ({ page })
   await a.focus(); await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`#p-${otro}`));
 });
+test("celular angosto: el precio a la misma altura en cada fila aunque el nombre del súper sea largo", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("#buscar?q=yerba"); await page.locator("#res .prod .price").nth(3).waitFor(); await page.waitForTimeout(800);
+  const malas = await page.evaluate(() => {
+    const filas = {};
+    for (const p of document.querySelectorAll("#res .prod")) { const k = Math.round(p.getBoundingClientRect().top); (filas[k] = filas[k] || []).push(p.querySelector(".price").getBoundingClientRect().top); }
+    return Object.values(filas).filter(x => Math.max(...x) - Math.min(...x) > 1).length;
+  });
+  expect(malas).toBe(0);
+});
