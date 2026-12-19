@@ -733,9 +733,9 @@ test("letra: menos del 8% del texto mide menos de 14 px", async ({ page }) => {
 });
 test("teclado: «Parecidos y más baratos» se abre con Enter", async ({ page }) => {
   await page.goto("#buscar?q=leche"); await page.locator("article[data-open]").first().waitFor();
-  const id = await page.evaluate(() => { const p = D.products.find(x => alternativas(x).length); return p && p.id; });
+  const id = await page.evaluate("(() => { const p = D.products.find(x => alternativas(x).length); return p && p.id; })()");   // como texto: son funciones de la web
   test.skip(!id, "sin productos parecidos en estos datos");
-  await page.evaluate(x => openProduct(x), id);
+  await page.evaluate(`openProduct(${JSON.stringify(id)})`);
   const a = page.locator("#drawer .alt .an").first(), otro = await a.getAttribute("data-open");
   await a.focus(); await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`#p-${otro}`));
