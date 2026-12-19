@@ -2,7 +2,7 @@
  "incidentes": {},
  "ultima_corrida": {
   "precios": "2026-12-19T20:26:57+00:00",
-  "provincias": "2026-12-18T22:30:31+00:00"
+  "provincias": "2026-12-19T21:46:38+00:00"
  },
  "ultima_importacion": {
   "precios": {
@@ -12,9 +12,9 @@
    "guardado": true
   },
   "provincias": {
-   "fecha": "2026-12-18",
-   "cuando": "2026-12-18T22:30:31+00:00",
-   "precios": 1652645,
+   "fecha": "2026-12-19",
+   "cuando": "2026-12-19T21:46:38+00:00",
+   "precios": 1651489,
    "guardado": true
   }
  },
@@ -1627,6 +1627,31 @@
    "notas": [
     "alerta descartada: CONSULTA_sin_respuesta_precios se resolvió solo antes de confirmarse"
    ]
+  },
+  {
+   "cuando": "2026-12-19T21:46:38+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "FUENTE_DISPONIBLE",
+    "CONSULTA_EXITOSA",
+    "FUENTE_ACTUALIZADA",
+    "PROCESAMIENTO_EXITOSO",
+    "IMPORTACION_EXITOSA",
+    "BASE_ACTUALIZADA"
+   ],
+   "resultado": "ok",
+   "consulta": "2026-12-19T16:18:41.895640",
+   "precios": 1651489,
+   "fecha_base": "2026-12-19",
+   "fecha_web": "2026-12-19",
+   "pasos": {
+    "armar_prov": "success",
+    "modo": "success",
+    "promos_prov": "success",
+    "guardar_prov": "success"
+   },
+   "correos": [],
+   "notas": []
   }
  ],
  "correos": [
@@ -1648,7 +1673,7 @@
  ],
  "fecha_base": {
   "precios": "2026-12-19",
-  "provincias": "2026-12-18"
+  "provincias": "2026-12-19"
  },
  "carga_manual": {}
 }
