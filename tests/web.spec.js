@@ -718,3 +718,25 @@ test("accesibilidad y maquetas: carrusel sin foco oculto, tarjetas alineadas con
   await expect(tarjeta.locator("details.pmas")).not.toHaveAttribute("open", "");
   await expect(tarjeta.locator("[data-agendar]")).toBeVisible();
 });
+
+/* 19/12/2026 · lectura cómoda: que la letra chica no vuelva (guía de estilo: 14 px como mínimo para leer) */
+test("letra: menos del 8% del texto mide menos de 14 px", async ({ page }) => {
+  for (const h of ["inicio", "pagos", "conviene"]) {
+    await page.goto(`#${h}`); await page.waitForTimeout(2500);
+    const pct = await page.evaluate(() => {
+      let t = 0, s = 0; const w = document.createTreeWalker(document.body, 4);
+      while (w.nextNode()) { const e = w.currentNode.parentElement, l = w.currentNode.data.trim().length; if (!l || !e.getClientRects().length || /SCRIPT|STYLE/.test(e.tagName)) continue; t += l; if (parseFloat(getComputedStyle(e).fontSize) < 14) s += l; }
+      return (s / t) * 100;
+    });
+    expect(pct, h).toBeLessThan(8);
+  }
+});
+test("teclado: «Parecidos y más baratos» se abre con Enter", async ({ page }) => {
+  await page.goto("#buscar?q=leche"); await page.locator("article[data-open]").first().waitFor();
+  const id = await page.evaluate(() => { const p = D.products.find(x => alternativas(x).length); return p && p.id; });
+  test.skip(!id, "sin productos parecidos en estos datos");
+  await page.evaluate(x => openProduct(x), id);
+  const a = page.locator("#drawer .alt .an").first(), otro = await a.getAttribute("data-open");
+  await a.focus(); await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`#p-${otro}`));
+});

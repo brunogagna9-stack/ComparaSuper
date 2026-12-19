@@ -904,11 +904,11 @@ let CAN = null, CAN_DE = null;
 function canasta() {
   if (!CAN || CAN_DE !== D.products) {
     CAN_DE = D.products;
-    const used = new Set();
+    const used = new Set(), nom = D.products.map(p => nrm(p.name).replace(/(\d),(\d)/g, "$1.$2"));   // 19/12: los nombres se preparan una sola vez (antes, una vez por cada producto de la canasta)
     CAN = CANASTA.map(q => {
       const all = nrm(q).replace(/(\d),(\d)/g, "$1.$2").split(/\s+/).filter(Boolean);
       const ws = all.filter(w => w[0] !== "-"), no = all.filter(w => w[0] === "-").map(w => w.slice(1));
-      const hits = D.products.filter(p => { if (used.has(p.id)) return false; const n = nrm(p.name).replace(/(\d),(\d)/g, "$1.$2");
+      const hits = D.products.filter((p, i) => { if (used.has(p.id)) return false; const n = nom[i];
         return ws.every(w => n.includes(w)) && !no.some(w => n.includes(w)); });
       const p = hits.sort((a, b) => b.offers.length - a.offers.length)[0];
       if (p) used.add(p.id);
@@ -1990,7 +1990,7 @@ async function openProduct(id) {
         <button class="btn sec vermas" id="vermas" type="button" aria-expanded="${!!openProduct.mas}" aria-controls="slist">${openProduct.mas ? "Ver menos ▲" : `Ver los otros ${rows.length - 4} ▼`}</button>` : ""}
         <p class="sub" style="margin:10px 0 0">Local: precio más común en las sucursales (base oficial SEPA), del ${esc(fechaDM(D.updated))}. Online: ${D.online_updated ? `leído el ${esc(fechaDM(D.online_updated))}, ` : ""}sin envío.</p>
       </section>
-      ${(() => { const alt = alternativas(p); return alt.length ? `<div class="alts"><h3>💡 Parecidos y más baratos ${p.bu === "kg" ? "por kilo" : p.bu === "l" ? "por litro" : "por unidad"}</h3>${alt.map(({ q, b, ah }) => `<div class="alt" data-open="${q.id}" role="button" tabindex="0">${prodImg(q, "li")}<div class="an"><b>${esc(q.name)}</b><span class="sub">${money(b.v)} en ${esc(chanName(b.o.s, b.c))} · ${unitTxt(q, b.v)}</span></div><span class="tag g sm">−${ah}%</span>${addCtl(q.id)}</div>`).join("")}</div>` : ""; })()}
+      ${(() => { const alt = alternativas(p); return alt.length ? `<div class="alts"><h3>💡 Parecidos y más baratos ${p.bu === "kg" ? "por kilo" : p.bu === "l" ? "por litro" : "por unidad"}</h3>${alt.map(({ q, b, ah }) => `<div class="alt" data-open="${q.id}">${prodImg(q, "li")}<div class="an" data-open="${q.id}" role="button" tabindex="0"><b>${esc(q.name)}</b><span class="sub">${money(b.v)} en ${esc(chanName(b.o.s, b.c))} · ${unitTxt(q, b.v)}</span></div><span class="tag g sm">−${ah}%</span>${addCtl(q.id)}</div>`).join("")}</div>` : ""; })()}
       <details class="hist" id="phist" ${openProduct.hist ? "open" : ""}><summary>${ic("history")} Historial de precios</summary>
         <div class="chips hper" role="group" aria-label="Período">${[[7, "7 días"], [30, "30 días"], [0, "Todo"]].map(([d, t]) => `<button type="button" class="chip${(openProduct.dias ?? 30) === d ? " on" : ""}" data-hdias="${d}">${t}</button>`).join("")}</div>
         <div id="chart" class="chart"></div></details>
@@ -2384,7 +2384,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && S.fopen && $("#fx")) { $("#fx").click(); return; }
   if (e.key === "Escape") { if ($("#hmenu") && !$("#hmenu").hidden) { hmenuShow(false); $("#tmenu").focus(); return; } if (!$("#modal").hidden) closeModal(); else if (!$("#drawer").hidden) closeDrawer();
     else if (!$("#chat").hidden) { botOpen(false); ($("#botbtn").offsetParent ? $("#botbtn") : $("#fmas")).focus(); } }   // auditoría 18/12 · S8: Escape también cierra el asistente
-  if (e.key === "Enter" && e.target.matches("article[data-open]")) openProduct(e.target.dataset.open);
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("article[data-open],[role=button][data-open]")) { e.preventDefault(); openProduct(e.target.dataset.open); }   // 19/12: también «Parecidos» y «Vistos hace poco»
 });
 $("#scrim").onclick = () => { if (!$("#modal").hidden) closeModal(); else closeDrawer(); };
 $("#mbtn").onclick = modalMedios;
