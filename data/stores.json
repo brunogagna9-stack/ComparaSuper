@@ -150,6 +150,7 @@
       "id": "diarco",
       "name": "Diarco Mayorista",
       "tipo": "mayorista",
+      "sepa_base": "mayoristas",
       "color": "#b45309",
       "sepa_banderas": [
         "DIARCO",

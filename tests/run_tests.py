@@ -65,6 +65,16 @@ def test_diarco_barrio_y_mayorista():
     assert items["diarcobarrio"]["price"] == 2050 and items["diarco"]["price"] == 1550, items
 
 
+def test_diarco_se_completa_en_la_base_de_mayoristas():
+    """Diarco Mayorista informa en la base de mayoristas. Si el archivo más nuevo no lo trae, se lo busca en los días
+    anteriores de ESA base (el 20/12/2026 quedó en 0 porque se lo buscaba en la de supermercados)."""
+    st = {s["id"]: s for s in STORES}
+    assert st["diarco"].get("sepa_base") == "mayoristas"
+    for s in STORES:   # toda cadena que solo informa como mayorista tiene que estar en la base de mayoristas
+        if s["id"] in ("diarco", "maxiconsumo", "nini", "yaguar", "vital"):
+            assert s.get("sepa_base") == "mayoristas", s["id"]
+
+
 def test_formato_real_sepa():
     """Formato real: el código de barras va en id_producto y productos_ean es 1 (EAN) o 0 (código interno)."""
     r = {"id_producto": "7790580136260", "productos_ean": "1"}

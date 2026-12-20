@@ -332,7 +332,7 @@ def main():
         for st_id in {i["store"] for i in items}:
             fechas[st_id] = date
         tengo = {i["store"] for i in items}
-        # cadenas de la base de mayoristas (Diarco informa ahí aunque no tenga sepa_base: se reconoce por su tipo)
+        # cadenas de la base de mayoristas (por sepa_base o, si falta, por su tipo)
         mayor = {st["id"] for st in stores if st.get("sepa_base") == "mayoristas" or st.get("tipo") == "mayorista"}
         todas = sorted((ROOT / "data" / "raw").glob("sepa-*.json"))
         if tengo and tengo <= mayor and todas:
@@ -359,6 +359,8 @@ def main():
             print(f"Se conservan {len(viejos)} precios de {sorted({i['store'] for i in viejos})} de la lectura del {ant['date']}")
     else:
         for dataset, required, base in DATASETS:
+            # Diarco Mayorista informa en la base de mayoristas: tiene que decir sepa_base "mayoristas", si no, el día que
+            # no viene en el archivo más nuevo se lo busca en los días anteriores de la otra base y queda en 0 (20/12/2026)
             wanted = {st["id"] for st in stores if st["sepa_banderas"] and st.get("sepa_base", "minoristas") == base}
             try:
                 files = resources(dataset)
