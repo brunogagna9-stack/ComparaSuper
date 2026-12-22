@@ -1,21 +1,8 @@
 {
- "incidentes": {
-  "CONSULTA_sin_respuesta_provincias": {
-   "id": "CONSULTA_sin_respuesta_provincias-2026-12-21",
-   "desde": "2026-12-22T00:58:34+00:00",
-   "corridas": 1,
-   "avisado": null,
-   "nivel": null,
-   "ultima": "2026-12-22T00:58:34+00:00",
-   "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
-   "proceso": "provincias",
-   "fecha_base": "2026-12-20",
-   "nivel_actual": "advertencia"
-  }
- },
+ "incidentes": {},
  "ultima_corrida": {
   "precios": "2026-12-22T22:20:54+00:00",
-  "provincias": "2026-12-22T00:58:34+00:00"
+  "provincias": "2026-12-22T23:38:46+00:00"
  },
  "ultima_importacion": {
   "precios": {
@@ -25,9 +12,9 @@
    "guardado": true
   },
   "provincias": {
-   "fecha": "2026-12-20",
-   "cuando": "2026-12-20T22:02:22+00:00",
-   "precios": 1654859,
+   "fecha": "2026-12-22",
+   "cuando": "2026-12-22T23:38:46+00:00",
+   "precios": 1586921,
    "guardado": true
   }
  },
@@ -1832,6 +1819,33 @@
    "notas": [
     "alerta descartada: CONSULTA_sin_respuesta_precios se resolvió solo antes de confirmarse"
    ]
+  },
+  {
+   "cuando": "2026-12-22T23:38:46+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "FUENTE_DISPONIBLE",
+    "CONSULTA_EXITOSA",
+    "FUENTE_ACTUALIZADA",
+    "PROCESAMIENTO_EXITOSO",
+    "IMPORTACION_EXITOSA",
+    "BASE_ACTUALIZADA"
+   ],
+   "resultado": "ok",
+   "consulta": "2026-12-22T16:19:11.896718",
+   "precios": 1586921,
+   "fecha_base": "2026-12-22",
+   "fecha_web": "2026-12-22",
+   "pasos": {
+    "armar_prov": "success",
+    "modo": "success",
+    "promos_prov": "success",
+    "guardar_prov": "success"
+   },
+   "correos": [],
+   "notas": [
+    "alerta descartada: CONSULTA_sin_respuesta_provincias se resolvió solo antes de confirmarse"
+   ]
   }
  ],
  "correos": [
@@ -1863,7 +1877,7 @@
  ],
  "fecha_base": {
   "precios": "2026-12-22",
-  "provincias": "2026-12-20"
+  "provincias": "2026-12-22"
  },
  "carga_manual": {}
 }
