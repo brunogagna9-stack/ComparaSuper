@@ -3,10 +3,10 @@
   "CONSULTA_sin_respuesta_precios": {
    "id": "CONSULTA_sin_respuesta_precios-2026-12-24",
    "desde": "2026-12-24T22:09:26+00:00",
-   "corridas": 1,
-   "avisado": null,
-   "nivel": null,
-   "ultima": "2026-12-24T22:09:26+00:00",
+   "corridas": 2,
+   "avisado": "2026-12-25T22:09:55+00:00",
+   "nivel": "advertencia",
+   "ultima": "2026-12-25T22:09:55+00:00",
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "precios",
    "fecha_base": "2026-12-23",
@@ -26,7 +26,7 @@
   }
  },
  "ultima_corrida": {
-  "precios": "2026-12-24T22:09:26+00:00",
+  "precios": "2026-12-25T22:09:55+00:00",
   "provincias": "2026-12-24T23:13:44+00:00"
  },
  "ultima_importacion": {
@@ -1973,6 +1973,32 @@
    "notas": [
     "alerta descartada: CONSULTA_sin_respuesta_provincias sin confirmar (1 corrida(s), 0 h)"
    ]
+  },
+  {
+   "cuando": "2026-12-25T22:09:55+00:00",
+   "proceso": "precios",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "BASE_ACTUALIZADA"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-23",
+   "fecha_web": "2026-12-23",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "success",
+    "nutricion": "success",
+    "guardar": "success"
+   },
+   "correos": [
+    "SuperBarato — [Aviso] El portal SEPA no responde a nuestro servidor (GitHub) · precios y provincias"
+   ],
+   "notas": []
   }
  ],
  "correos": [
@@ -1999,6 +2025,11 @@
   {
    "cuando": "2026-12-20T21:10:17+00:00",
    "asunto": "SuperBarato — Actualización de precios recuperada · era: el control de datos frenó la actualización",
+   "enviado": true
+  },
+  {
+   "cuando": "2026-12-25T22:09:55+00:00",
+   "asunto": "SuperBarato — [Aviso] El portal SEPA no responde a nuestro servidor (GitHub) · precios y provincias",
    "enviado": true
   }
  ],
