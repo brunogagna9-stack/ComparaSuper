@@ -3,10 +3,10 @@
   "CONSULTA_sin_respuesta_precios": {
    "id": "CONSULTA_sin_respuesta_precios-2026-12-24",
    "desde": "2026-12-24T22:09:26+00:00",
-   "corridas": 2,
+   "corridas": 3,
    "avisado": "2026-12-25T22:09:55+00:00",
    "nivel": "advertencia",
-   "ultima": "2026-12-25T22:09:55+00:00",
+   "ultima": "2026-12-26T21:19:22+00:00",
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "precios",
    "fecha_base": "2026-12-23",
@@ -27,7 +27,7 @@
   }
  },
  "ultima_corrida": {
-  "precios": "2026-12-25T22:09:55+00:00",
+  "precios": "2026-12-26T21:19:22+00:00",
   "provincias": "2026-12-25T23:10:53+00:00"
  },
  "ultima_importacion": {
@@ -2022,6 +2022,31 @@
    "correos": [],
    "notas": [
     "sin correo: CONSULTA_sin_respuesta_provincias es el mismo problema que CONSULTA_sin_respuesta_precios, ya avisado (el correo dice a qué afecta)"
+   ]
+  },
+  {
+   "cuando": "2026-12-26T21:19:22+00:00",
+   "proceso": "precios",
+   "estados": [
+    "ERROR_DE_CONSULTA"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-23",
+   "fecha_web": "2026-12-23",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "success",
+    "nutricion": "success",
+    "guardar": "success"
+   },
+   "correos": [],
+   "notas": [
+    "sin correo: CONSULTA_sin_respuesta_precios ya avisado el 25/12/2026 19:09"
    ]
   }
  ],
