@@ -139,6 +139,15 @@ def juntar_repetidos(promos):
     return salida
 
 
+def guias_pie(prefijo=""):
+    """mejoras 27/12 · 8: las guías «Precio de … hoy» enlazadas desde el pie (antes /descuentos/ no enlazaba ninguna)."""
+    try:
+        from make_guias import enlaces_guias
+        return f'<br>Precios de hoy: {enlaces_guias(prefijo + "../precios/")}'
+    except Exception:
+        return ""
+
+
 class Armado:
     def __init__(self, P, tiendas, hoy, url, lejos=frozenset()):
         self.P, self.tiendas, self.hoy, self.url = P, tiendas, hoy, url
@@ -280,7 +289,7 @@ class Armado:
 <main id="contenido">{cuerpo}
 <p class="aviso">Descuentos de supermercados de CABA y GBA que muestra SuperBarato, con la fuente de cada uno. Pueden cambiar o terminar antes: confirmalos en la página del banco o del comercio antes de pagar. SuperBarato no tiene relación comercial con los bancos, las billeteras ni los comercios. Página armada el {fecha_dm(self.hoy_iso)}.</p>
 </main>
-<footer><a href="{prefijo}../">SuperBarato</a> · <a href="{prefijo}./">Descuentos de hoy</a> · <a href="{prefijo}../#nosotros-datos">De dónde salen los datos</a> · <a href="{prefijo}../privacidad.html">Privacidad</a></footer>
+<footer><a href="{prefijo}../">SuperBarato</a> · <a href="{prefijo}./">Descuentos de hoy</a> · <a href="{prefijo}../#nosotros-datos">De dónde salen los datos</a> · <a href="{prefijo}../privacidad.html">Privacidad</a>{guias_pie(prefijo)}</footer>
 <script>{JS}</script></body></html>"""
 
     def lista_medios(self, prefijo=""):

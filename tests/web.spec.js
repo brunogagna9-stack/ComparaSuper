@@ -515,7 +515,7 @@ test("electro y hogar va aparte: banner en el inicio, su propio apartado, y no s
 test("la tarjeta de la lista y la ficha dicen lo mismo del precio", async ({ page }) => {
   await page.goto("#inicio"); await listo(page);
   const id = await page.evaluate(() => D.products.find(p => p.offers.length >= 2 && !p.offers.some(o => o.anom)).id);
-  for (const [f, buen, ficha] of [[0.8, true, /Buen precio/], [1, false, /Precio normal/], [1.25, false, /Más caro que lo habitual/]]) {
+  for (const [f, buen, ficha] of [[0.8, true, /Buen precio/], [1, false, /Precio normal/], [1.25, false, /Más caro que lo normal/]]   // mejoras 27/12 · 11: frase más corta) {
     // como texto: BY, best, stFilter y card son de la web (igual que la prueba de las fichas)
     const r = await page.evaluate(`(() => {
       const p = BY[${JSON.stringify(id)}], b = best(p, stFilter()); p.hab = [b.v / ${f}, 30];

@@ -66,11 +66,21 @@ def en_temporada(hoy, desde, hasta):
     return a <= md <= b if a <= b else (md >= a or md <= b)
 
 
-def pagina(url, archivo, titulo, desc, h1, cuerpo, fecha):
+def enlaces_guias(base="", menos=None):
+    """mejoras 27/12 · 8: enlaces a las guías «Precio de … hoy» (antes 9 de las 10 no tenían ningún enlace: la portada solo
+    enlazaba la de yerba). Los usan cada guía («Otras guías»), las páginas /descuentos/ y la portada (site/index.html,
+    tests/run_tests.py comprueba que tenga todas). Toda guía de GUIAS siempre tiene página (ver generar), así estos
+    enlaces nunca dan error."""
+    return " · ".join(f'<a href="{base}{a}.html">{e(d.split(" ", 1)[1].capitalize())}</a>' for a, d, *_ in GUIAS if a != menos)
+
+
+def pagina(url, archivo, titulo, desc, h1, cuerpo, fecha, indexar=True):
     canon = f"{url}precios/{archivo}.html"
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": h1, "url": canon}
+    otras = f'<p class="sub">Otras guías: {enlaces_guias("", archivo)}</p>' if any(a == archivo for a, *_ in GUIAS) else \
+        f'<p class="sub">Precios de hoy: {enlaces_guias("")}</p>'
     return f"""<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(titulo)} · SuperBarato</title><meta name="description" content="{e(desc)}">
+<title>{e(titulo)} · SuperBarato</title><meta name="description" content="{e(desc)}">{"" if indexar else '<meta name="robots" content="noindex, follow">'}
 <link rel="canonical" href="{canon}"><link rel="icon" href="../img/icon-192.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SuperBarato"><meta property="og:title" content="{e(titulo)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{url}img/og.png">
@@ -80,12 +90,13 @@ header{{background:#0e7a55;color:#fff;padding:14px 18px}}header a{{color:#fff;te
 main{{max-width:760px;margin:0 auto;padding:18px}}.card{{background:#fff;border:1px solid #dfe8e3;border-radius:14px;padding:18px;margin-bottom:14px}}
 h1{{font-size:24px;margin:0 0 10px}}h2{{font-size:19px;margin:0 0 10px}}p{{line-height:1.55}}table{{width:100%;border-collapse:collapse;font-size:16px}}
 td,th{{padding:9px 4px;border-top:1px solid #e5ece8;text-align:left;vertical-align:top}}th{{font-size:13px;color:#4b5a53;border-top:0}}td.pr{{text-align:right;font-weight:700;white-space:nowrap}}
-td a{{color:#14231c}}.btn{{display:block;text-align:center;background:#ffc72c;color:#14231c;font-weight:800;text-decoration:none;border-radius:999px;padding:14px;margin:16px 0 6px}}
+td a{{color:#14231c}}.v{{display:block;font-size:14px;font-weight:600;color:#4b5a53}}.v.dn{{color:#0b6b47;font-weight:800}}.v.up{{color:#a4430e}}.btn{{display:block;text-align:center;background:#ffc72c;color:#14231c;font-weight:800;text-decoration:none;border-radius:999px;padding:14px;margin:16px 0 6px}}
 .sub{{font-size:14px;color:#4b5a53;line-height:1.5}}.sub a{{color:#0e7a55}}</style></head>
 <body><header><a href="../">🛒 Super<span>Barato</span></a></header>
 <main><div class="card"><h1>{e(h1)}</h1>{cuerpo}
 <a class="btn" href="../#inicio">Armá tu lista y mirá dónde te conviene »</a>
 <p class="sub"><a href="../descuentos/">Descuentos de hoy con bancos y billeteras »</a> · <a href="../como-calculamos.html">Cómo calculamos</a></p>
+{otras}
 <p class="sub">Precio más bajo por comercio entre sucursales y tiendas online de CABA y GBA, sin descuentos de medios de pago ni envío. Precios de sucursales: base oficial SEPA (Precios Claros), del {e(fecha)}. Pueden cambiar: confirmalos en el comercio.</p>
 </div></main></body></html>"""
 
@@ -116,7 +127,16 @@ def generar(url=None):
             lista.append((p, pr, norm(p["name"])))
     link = lambda p: f"../p/{p['id']}.html" if p["id"] in publicadas else f"../#p-{p['id']}"
     por = lambda p: {"kg": "kilo", "l": "litro"}.get(p.get("bu"))
-    fila = lambda p, pr: f'<tr><td><a href="{e(link(p))}">{e(p["name"])}</a></td><td class="pr">{money(pr[0][0])}</td><td>{e(stores.get(pr[0][1], pr[0][1]))}</td></tr>'
+    fila = lambda p, pr: f'<tr><td><a href="{e(link(p))}">{e(p["name"])}</a></td><td class="pr">{money(pr[0][0])}{celda_ver(p, pr)}</td><td>{e(stores.get(pr[0][1], pr[0][1]))}</td></tr>'
+
+    def celda_ver(p, pr):
+        """mejoras 27/12 · 8: ¿está bien de precio? Debajo del precio, con la misma regla que la ficha de la web"""
+        v = RP.veredicto(p.get("hab"), pr[0][0])
+        if not v:
+            return ""
+        return f'<span class="v {v["k"]}">' + ("Buen precio" if v["k"] == "dn" else "Más caro" if v["k"] == "up" else "Precio normal") + \
+            (f' ({"−" if v["k"] == "dn" else "+"}{v["q"]}%)' if v["k"] else "") + "</span>"
+    cab = '<thead><tr><th>Producto</th><th class="pr">Desde</th><th>Dónde</th></tr></thead>'
 
     out = SITE / "precios"
     out.mkdir(exist_ok=True)
@@ -126,6 +146,11 @@ def generar(url=None):
     for archivo, dicho, si, no, cat in GUIAS:
         xs = [(p, pr) for p, pr, n in lista if re.search(si, n) and not re.search(no, n) and (not cat or p.get("cat") == cat)]
         if len(xs) < 5:
+            # mejoras 27/12 · 8: la portada y las otras guías la enlazan: con pocos productos hay página igual (sin
+            # indexar y fuera del sitemap), así el enlace nunca da error
+            h1 = f"Precio de {dicho} hoy"
+            cuerpo = f'<p>Hoy hay muy pocos productos de {e(dicho.split(" ", 1)[1])} con precio para comparar. Probá de nuevo en unos días o buscalos en la web.</p>'
+            (out / f"{archivo}.html").write_text(pagina(url, archivo, h1, h1, h1, cuerpo, fecha, indexar=False), encoding="utf-8")
             continue
         com = sorted({s for p, pr in xs for _, s in pr})
         top = sorted(xs, key=lambda x: (-len(x[1]), x[1][0][0]))[:20]
@@ -135,7 +160,7 @@ def generar(url=None):
         h1 = f"Precio de {dicho} hoy en {len(com)} comercios"
         desc = f"Compará el precio de {dicho} en {len(com)} supermercados y mayoristas: {len(xs)} productos, desde {money(min(pr[0][0] for _, pr in xs))}. Precios del {fecha}."
         cuerpo = (f'<p>Hoy comparamos <b>{len(xs)}</b> productos de {e(nombre)} en <b>{len(com)}</b> comercios. Estos son los que están en más comercios, con su precio más bajo.</p>'
-                  f'<table><thead><tr><th>Producto</th><th class="pr">Desde</th><th>Dónde</th></tr></thead><tbody>{"".join(fila(p, pr) for p, pr in top)}</tbody></table>')
+                  f'<table>{cab}<tbody>{"".join(fila(p, pr) for p, pr in top)}</tbody></table>')
         if len(umin) >= 3:
             cuerpo += (f'<h2 style="margin-top:22px">Los más baratos por {por(umin[0][0])}</h2><table><tbody>'
                        + "".join(f'<tr><td><a href="{e(link(p))}">{e(p["name"])}</a></td><td class="pr">{money(u)} el {por(p)}</td></tr>' for p, pr, u in umin) + "</tbody></table>")
@@ -149,7 +174,7 @@ def generar(url=None):
         if len(xs) < 5:
             continue
         top = sorted(xs, key=lambda x: (-len(x[1]), x[1][0][0]))[:30]
-        cuerpo = f'<p>{e(intro)} Precios del {e(fecha)}.</p><table><thead><tr><th>Producto</th><th class="pr">Desde</th><th>Dónde</th></tr></thead><tbody>{"".join(fila(p, pr) for p, pr in top)}</tbody></table>'
+        cuerpo = f'<p>{e(intro)} Precios del {e(fecha)}.</p><table>{cab}<tbody>{"".join(fila(p, pr) for p, pr in top)}</tbody></table>'
         desc = f"{titulo}: {len(xs)} productos comparados en supermercados y mayoristas, con el precio más bajo de cada uno. Precios del {fecha}."
         (out / f"{archivo}.html").write_text(pagina(url, archivo, titulo, desc, titulo, cuerpo, fecha), encoding="utf-8")
         urls.append(f"{url}precios/{archivo}.html")

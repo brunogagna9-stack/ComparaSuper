@@ -81,6 +81,35 @@ def money(v):
     return "$" + f"{round(v):,}".replace(",", ".")
 
 
+N_PARECIDOS = 5   # mejoras 27/12 · 8: productos parecidos (con página propia) al pie de cada página
+
+
+def enlaces_entre_paginas(prods):
+    """mejoras 27/12 · 8: para cada producto con página, (archivo de su guía «Precio de … hoy», cómo se dice) y hasta
+    N_PARECIDOS productos parecidos que también tienen página: los de su misma guía o, si no tiene guía, los del mismo
+    rubro que empiezan con la misma palabra («Leche…», «Arroz…»), los que están en más comercios primero."""
+    from make_guias import GUIAS, norm
+    guia_de, grupos = {}, {}
+    for p in prods:
+        n = norm(p["name"])
+        g = next(((a, d) for a, d, si, no, cat in GUIAS
+                  if re.search(si, n) and not re.search(no, n) and (not cat or p.get("cat") == cat)), None)
+        if g:
+            guia_de[p["id"]] = g
+        pal = next((w for w in re.findall(r"[a-z]+", n) if len(w) >= 3), "")
+        clave = ("g", g[0]) if g else (p.get("cat") or "", pal)
+        if clave[1]:
+            grupos.setdefault(clave, []).append(p)
+    parecidos = {}
+    for xs in grupos.values():
+        xs.sort(key=lambda p: -len(p["offers"]))
+        for i, p in enumerate(xs):
+            # los vecinos en la lista ordenada (así cada página enlaza a otras distintas y no todas a las mismas 5)
+            cerca = xs[max(0, i - N_PARECIDOS):i] + xs[i + 1:i + 1 + N_PARECIDOS]
+            parecidos[p["id"]] = [{"id": x["id"], "name": x["name"]} for x in cerca[:N_PARECIDOS]]
+    return guia_de, parecidos
+
+
 def main():
     cfg = json.loads((SITE / "config.json").read_text(encoding="utf-8"))
     url = (cfg.get("sitio_url") or "").rstrip("/") + "/"
@@ -107,28 +136,42 @@ def main():
     indice = {}
     con_og = {p["id"] for p in sorted(todos, key=lambda p: -len(p["offers"]))[:OG_N]}
     og = []
+    # mejoras 27/12 · 8: primero se calculan los precios de todas, así cada página puede enlazar su guía y productos
+    # parecidos que también tienen página (antes las ~8.800 páginas no se enlazaban entre sí: Google llegaba solo por
+    # el sitemap)
+    con_precio = []
     for p in todos:
         precios = RP.por_comercio(RP.candidatos(RP.preparar(p), viejas, envios, fuera))   # [(precio, comercio)], del más barato
-        ncaba = sum(1 for o in p["offers"] if o["s"] not in fuera)   # comercios que se ven en CABA y GBA
-        if not precios:
-            continue
+        if precios:
+            con_precio.append((p, precios))
+    guia_de, parecidos = enlaces_entre_paginas([p for p, _ in con_precio])
+    for p, precios in con_precio:
         v, s = precios[0]
         img = p.get("img") or ""
         if img and not img.startswith("http") and hosts:
             h, iid, f = img.split("/", 2)
             img = f"https://{hosts[int(h)]}/arquivos/ids/{iid}-300-300/{f}"
         t = html.escape(f"{p['name']}: desde {money(v)} en {stores.get(s, s)}")
-        desc = html.escape(f"Compará el precio en {ncaba} supermercados de CABA y GBA, con ofertas y descuentos por banco y billetera. SuperBarato.")
+        # mejoras 27/12 · 8: la descripción para Google dice el nombre, el precio y el comercio, y cuenta lo mismo que la
+        # tabla (antes «10 supermercados» con 8 filas: una contaba ofertas y la otra comercios)
+        desc = html.escape(f"{p['name']}: desde {money(v)} en {stores.get(s, s)}. Compará el precio en {len(precios)} "
+                           f"{'comercio' if len(precios) == 1 else 'comercios'} de CABA y GBA, con ofertas y descuentos por banco y billetera.")
+        ver = RP.veredicto(p.get("hab"), v)   # mejoras 27/12 · 8: «¿está bien de precio?», como la ficha de la web
+        ver_html = (lambda t_c: f'<p class="ver {t_c[1]}">{t_c[0]}.</p>')(RP.veredicto_txt(ver)) if ver else ""
+        g = guia_de.get(p["id"])
+        mas = "".join(f'<li><a href="{html.escape(x["id"])}.html">{html.escape(x["name"])}</a></li>' for x in parecidos.get(p["id"], []))
+        enl = ((f'<p class="sub"><a href="../precios/{g[0]}.html">Precio de {html.escape(g[1])} hoy en cada comercio »</a></p>' if g else "")
+               + (f'<h2>Parecidos</h2><ul class="par">{mas}</ul>' if mas else ""))
         dest = f"../#p-{p['id']}"
         if p["id"] in con_og:
-            og.append({"id": p["id"], "name": p["name"], "precio": money(v), "store": stores.get(s, s), "n": ncaba, "img": img})
+            og.append({"id": p["id"], "name": p["name"], "precio": money(v), "store": stores.get(s, s), "n": len(precios), "img": img})
             img = f"{url}og/{p['id']}.jpg"
         foto = p.get("img") or ""
         if foto and not foto.startswith("http") and hosts:
             h, iid, f = foto.split("/", 2)
             foto = f"https://{hosts[int(h)]}/arquivos/ids/{iid}-300-300/{f}"
         n_name = html.escape(p["name"])
-        filas = "".join(f'<tr><td>{html.escape(stores.get(st, st))}</td><td class="pr">{money(pv)}</td></tr>' for pv, st in precios[:12])
+        filas = "".join(f'<tr><td>{html.escape(stores.get(st, st))}</td><td class="pr">{money(pv)}</td></tr>' for pv, st in precios)
         ld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "url": f"{url}p/{p['id']}.html",
               "offers": {"@type": "AggregateOffer", "priceCurrency": "ARS", "lowPrice": round(min(x for x, _ in precios), 2), "highPrice": round(max(x for x, _ in precios), 2),
                          "offerCount": len(precios), "availability": "https://schema.org/InStock"}}
@@ -151,12 +194,13 @@ h1{{font-size:21px;margin:0 0 10px}}img{{display:block;width:160px;height:160px;
 .desde{{font-size:15px;margin:0 0 12px}}.desde b{{font-size:24px;color:#0e7a55}}table{{width:100%;border-collapse:collapse;font-size:15px}}
 td{{padding:8px 4px;border-top:1px solid #e5ece8}}td.pr{{text-align:right;font-weight:700}}
 .btn{{display:block;text-align:center;background:#ffc72c;color:#14231c;font-weight:800;text-decoration:none;border-radius:999px;padding:14px;margin:16px 0 6px}}
-.sub{{font-size:12px;color:#4b5a53;line-height:1.5}}</style></head>
+.sub{{font-size:14px;color:#4b5a53;line-height:1.5}}.sub a,.par a{{color:#0e7a55}}h2{{font-size:17px;margin:18px 0 6px}}.par{{margin:0;padding-left:20px;line-height:1.7}}
+.ver{{font-size:16px;margin:0 0 12px;padding:8px 10px;border-radius:10px;background:#eef3f0}}.ver.dn{{background:#e3f4ea}}.ver.up{{background:#fdf0e6}}</style></head>
 <body><header><a href="../">🛒 Super<span>Barato</span></a></header>
 <main><div class="card">{f'<img src="{html.escape(foto)}" alt="" width="160" height="160">' if foto else ""}<h1>{n_name}</h1>
-<p class="desde">Desde <b>{money(v)}</b> en {html.escape(stores.get(s, s))}</p>
+<p class="desde">Desde <b>{money(v)}</b> en {html.escape(stores.get(s, s))}</p>{ver_html}
 <table><tbody>{filas}</tbody></table>
-<a class="btn" href="{dest}">Ver ofertas, descuentos y dónde conviene »</a>
+<a class="btn" href="{dest}">Ver ofertas, descuentos y dónde conviene »</a>{enl}
 <p class="sub"><a href="../descuentos/">Descuentos de hoy con bancos y billeteras »</a></p>
 <p class="sub">Precio más bajo por comercio entre sucursales y tiendas online de CABA y GBA, sin descuentos de medios de pago. Precios de sucursales: base oficial SEPA (Precios Claros), del {html.escape(fecha)}. Pueden cambiar: confirmalos en el comercio.</p>
 </div></main></body></html>"""

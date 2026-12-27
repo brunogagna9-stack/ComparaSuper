@@ -92,6 +92,7 @@ h1{letter-spacing:-.03em}
 .prod:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(16,40,30,.16)}
 .prod .ph{height:96px;border-radius:12px;background:var(--gll);display:grid;place-items:center;font-size:44px}
 .prod h3{font-size:15px;margin:0;line-height:1.35;font-weight:600;min-height:38px}
+.prod h3 a.plink{color:inherit;text-decoration:none}/* mejoras 27/12 · 8: enlace a /p/ para Google; se ve igual que antes */
 .prod .from{font-size:14px;color:var(--mut)}
 .prod .price{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .prod .unit{font-size:14px;color:var(--mut)}

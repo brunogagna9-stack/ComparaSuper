@@ -685,6 +685,53 @@ def test_ofertas_vencidas():
     assert "promo" not in bd.build(snap, hist, STORES)[0]["offers"][0]
 
 
+def test_mejora8_veredicto_igual_en_paginas_y_web():
+    """mejoras 27/12 · 8 y 11: las páginas a las que llega la gente desde Google (/p/ y /precios/) dicen si el precio está
+    bien, con la misma regla y la misma frase corta que la ficha de la web (veredicto y verTxt de app.js)."""
+    import subprocess, regla_precio as RP
+    casos = [{"hab": [1000, 30], "ahora": 880, "oferta": False}, {"hab": [1000, 30], "ahora": 1080, "oferta": False},
+             {"hab": [1000, 19], "ahora": 1020, "oferta": False}, {"hab": [4800, 30, 1], "ahora": 4800, "oferta": False},
+             {"hab": [4800, 30, 0], "ahora": 4790, "oferta": True}, {"hab": [1000, 30], "ahora": 950, "oferta": False},
+             {"hab": [1000, 30], "ahora": 1050, "oferta": False}, {"hab": [1000, 30], "ahora": 1045, "oferta": False},
+             {"hab": [1000, 30], "ahora": 1125, "oferta": False}, {"hab": [0, 30], "ahora": 900, "oferta": False}, {"hab": None, "ahora": 900, "oferta": False}]
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "c.json"; f.write_text(json.dumps(casos), encoding="utf-8")
+        js = json.loads(subprocess.run(["node", str(ROOT / "tests/regla/veredicto.mjs"), str(f)], capture_output=True, text=True, check=True).stdout)
+    for c, j in zip(casos, js):
+        v = RP.veredicto(c["hab"], c["ahora"])
+        if j is None:
+            assert v is None, c; continue
+        t, k = RP.veredicto_txt(v, c["oferta"])
+        assert k == j[1] and t == j[0].replace("$\xa0", "$").replace("$ ", "$"), (c, t, j)   # la web pone «$ 4.800», las páginas «$4.800»
+    assert "habitual" not in json.dumps(js)   # la frase vieja repetía «habitual» dos veces
+    assert RP.veredicto_txt(RP.veredicto([1000, 30], 880))[0] == "<b>Buen precio:</b> 12% menos que lo normal en el último mes ($1.000)"
+    assert "últimos 19 días" in RP.veredicto_txt(RP.veredicto([1000, 19], 1020))[0]   # con menos de 4 semanas no dice «el último mes»
+
+
+def test_mejora8_paginas_y_guias_enlazadas():
+    """mejoras 27/12 · 8: las páginas /p/ y las 10 guías «Precio de … hoy» tienen enlaces que Google puede seguir."""
+    import re, make_pages as MP, make_guias as MG
+    # la portada enlaza todas las guías (antes solo la de yerba) y cada guía siempre tiene página
+    idx = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    for a, *_ in MG.GUIAS:
+        assert f'href="precios/{a}.html"' in idx, a
+    assert MG.enlaces_guias("", "yerba").count("<a ") == len(MG.GUIAS) - 1 and "yerba.html" not in MG.enlaces_guias("", "yerba")
+    g = (ROOT / "scripts/make_guias.py").read_text(encoding="utf-8")
+    assert "indexar=False" in g   # con pocos productos la guía existe igual (sin indexar), así el enlace no da error
+    assert "guias_pie(prefijo)" in (ROOT / "scripts/make_descuentos.py").read_text(encoding="utf-8")
+    # las tarjetas de la web enlazan p/<código>.html con el mismo mínimo de comercios con que se arman las páginas
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    assert int(re.search(r"\bPAG_MIN = (\d+)", app).group(1)) == MP.MIN_COMERCIOS
+    assert "${nomA(p, conTam(p))}" in app and 'closest("a.plink")) e.preventDefault()' in app
+    # guía y parecidos de cada página
+    mk = lambda i, n, cat, k: {"id": i, "name": n, "cat": cat, "offers": [{"s": f"s{j}"} for j in range(k)]}
+    prods = [mk("1", "Yerba Playadito 1 kg", "almacen", 9), mk("2", "Yerba Taragui 500 g", "almacen", 8), mk("3", "Yerba Amanda 1 kg", "almacen", 7),
+             mk("4", "Galletitas Oreo 118 g", "almacen", 9), mk("5", "Galletitas Toddy 200 g", "almacen", 6), mk("6", "Mate cocido saquitos", "almacen", 6)]
+    guia, par = MP.enlaces_entre_paginas(prods)
+    assert guia["1"] == ("yerba", "la yerba") and "4" not in guia and "6" not in guia   # «mate cocido» no es yerba
+    assert [x["id"] for x in par["1"]] == ["2", "3"] and [x["id"] for x in par["4"]] == ["5"] and par["6"] == []
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

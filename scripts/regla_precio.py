@@ -266,3 +266,29 @@ def contexto_caba(d, carpeta=None):
         leer = lambda f: json.loads((c / f).read_text(encoding="utf-8")) if (c / f).exists() else {}
         fuera = fuera_caba([s["id"] for s in stores], sucursales_amba(leer("sucursales.json"), leer("sucursales_extra.json")))
     return vj, envios, fuera & {s["id"] for s in stores}
+
+
+def veredicto(hab, ahora):
+    """mejoras 27/12 · 8: «¿está bien de precio?» con la misma regla que veredicto() en app.js, para las páginas a las que
+    llega la gente desde Google (/p/ y /precios/). hab = [habitual, días, subió hace poco y volvió, habitual con
+    regionales]; en estas páginas (CABA y GBA) se usa el habitual sin las cadenas regionales, como la web en CABA.
+    ±5 % del habitual es «normal». Devuelve None si no hay historial suficiente."""
+    if not hab or not isinstance(hab, list) or not hab[0] or not ahora or ahora <= 0:
+        return None
+    med, dias = hab[0], hab[1] if len(hab) > 1 else 0
+    d = (ahora - med) / med
+    return {"med": med, "dias": dias, "sube": bool(len(hab) > 2 and hab[2]), "q": math.floor(abs(d) * 100 + 0.5),   # como Math.round de JS
+            "k": "dn" if d <= -0.05 else "up" if d >= 0.05 else ""}
+
+
+def veredicto_txt(v, oferta=False):
+    """mejoras 27/12 · 11: la frase corta del veredicto, igual a verTxt() de app.js (tests/regla/veredicto.mjs compara las
+    dos). Devuelve (html, clase)."""
+    per = "el último mes" if (v["dias"] or 0) >= 28 else f"los últimos {v['dias']} días"
+    m = "$" + f"{math.floor(v['med'] + 0.5):,}".replace(",", ".")
+    if v["k"] == "dn":
+        return f"<b>Buen precio:</b> {v['q']}% menos que lo normal en {per} ({m})", "dn"
+    if v["k"] == "up":
+        return f"<b>Más caro que lo normal:</b> {v['q']}% más que lo normal en {per} ({m})", "up"
+    cola = ". Lo anuncian como oferta, pero es lo que suele costar" if oferta else ". Si lo ves anunciado como oferta, no es una rebaja real" if v["sube"] else ""
+    return f"<b>Precio normal:</b> en {per} costó parecido ({m}){cola}", ""

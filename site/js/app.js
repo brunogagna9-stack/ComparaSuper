@@ -397,7 +397,7 @@ function best(p, filter = null) {
 }
 /* ¿el precio de hoy es bueno? Una sola regla para la lista y la ficha, así nunca se contradicen.
    p.hab = [precio habitual, días, subió hace poco y volvió] (scripts/build_data.py, habitual):
-   ±5% del habitual es "normal"; más abajo, "Buen precio"; más arriba, "Más caro que lo habitual".
+   ±5% del habitual es "normal"; más abajo, "Buen precio"; más arriba, "Más caro que lo normal".
    Auditoría 18/12 · S1: el habitual se calcula sin las cadenas regionales (las que en CABA no se ven); si con ellas da
    otro valor, viene como 4.º dato y se usa solo cuando alguna regional se ve en tu zona (D.regionales). */
 function veredicto(p, ahora) {
@@ -406,6 +406,14 @@ function veredicto(p, ahora) {
   if (!med) return null;
   const d = (ahora - med) / med;
   return { med, dias, sube: !!sube, q: Math.round(Math.abs(d) * 100), k: d <= -0.05 ? "dn" : d >= 0.05 ? "up" : "" };
+}
+/* mejoras 27/12 · 11: la frase del veredicto, corta y sin repetir «habitual». Es la misma que ven las páginas /p/ y
+   /precios/ (scripts/regla_precio.py, veredicto_txt; tests/regla/veredicto.mjs comprueba que digan lo mismo) */
+function verTxt(v, oferta) {
+  const per = v.dias >= 28 ? "el último mes" : `los últimos ${v.dias} días`, m = money(v.med);
+  return v.k === "dn" ? [`<b>Buen precio:</b> ${v.q}% menos que lo normal en ${per} (${m})`, "dn"]
+    : v.k === "up" ? [`<b>Más caro que lo normal:</b> ${v.q}% más que lo normal en ${per} (${m})`, "up"]
+    : [`<b>Precio normal:</b> en ${per} costó parecido (${m})${oferta ? ". Lo anuncian como oferta, pero es lo que suele costar" : v.sube ? ". Si lo ves anunciado como oferta, no es una rebaja real" : ""}`, ""];
 }
 const hasPromo = p => p.offers.some(o => o.promo || o.promoo);
 const refPrice = o => o.p || o.po;
@@ -745,6 +753,10 @@ const where = b => `${storeChip(b.o.s, b.c)}`;
 /* el nombre con su presentación cuando el nombre no la dice ("Aceite Natura de girasol" · 1,5 l): hay productos
    con el mismo nombre en varios tamaños */
 const conTam = p => esc(p.name) + (!/\d/.test(p.name) && tamOK(p) ? ` <span class="ptam">· ${esc(tamTxt({ q: p.bq, u: p.bu }))}</span>` : "");
+/* mejoras 27/12 · 8: el nombre de la tarjeta lleva un enlace real a la página fija del producto (p/<código>.html), que
+   scripts/make_pages.py arma para los productos en PAG_MIN comercios o más (MIN_COMERCIOS), así Google puede seguirlo.
+   Al tocarlo se abre la ficha como siempre (ver el clic en [data-open]). Fuera del AMBA los precios son otros: sin enlace. */
+const PAG_MIN = 6, nomA = (p, h) => (enAMBA() && p.offers.length >= PAG_MIN ? `<a class="plink" href="p/${encodeURIComponent(p.id)}.html" tabindex="-1">${h}</a>` : h);
 function card(p) {
   const b = best(p, stFilter()), n = p.offers.length;
   /* la insignia de oferta es la del comercio cuyo precio se muestra; si la oferta es de otro, se dice de cuál
@@ -762,7 +774,7 @@ function card(p) {
   return `<article class="prod" data-open="${p.id}" tabindex="0" aria-label="${esc(p.name)}: desde ${money(b.v)} en ${esc(chanName(b.o.s, b.c))}">
     ${prodImg(p, "ph")}
     <div class="tags">${tags.join("")}</div>
-    <h3>${conTam(p)}</h3>
+    <h3>${nomA(p, conTam(p))}</h3>
     <div><div class="from">Más barato en ${where(b)}</div>
       <div class="price">${money(b.v)}${b.c === "online" ? '<span class="sub env"> + envío</span>' : ""}</div>
       <div class="unit">${unitTxt(p, b.v)}${dn ? ` · <span class="chg dn">▼ ${String(Math.abs(dn.chg.pct)).replace(".", ",")} % en ${esc(ST[dn.s].name)}</span>` : ""}</div></div>
@@ -1394,7 +1406,7 @@ function vOfertas() {
       const off = Math.round((1 - pr.pu / base(o, c)) * 100), b = best(p);
       return `<article class="prod" data-open="${p.id}" tabindex="0">${prodImg(p, "ph")}
         <div class="tags"><span class="tag">🏷️ ${esc(pr.txt)}</span></div>
-        <h3>${esc(p.name)}</h3>
+        <h3>${nomA(p, esc(p.name))}</h3>
         <div>${storeChip(o.s, c)}<div class="price">${money(pr.pu)} <span class="sub" style="font-size:12px;font-weight:600">c/u</span></div>
         <div class="unit">${bultoDe(o, c) ? `llevando el bulto de ${bultoDe(o, c)} · ` : pr.n > 1 ? `llevando ${pr.n} · ` : ""}<s>${money(base(o, c))}</s> · <b class="okc">−${off}%</b></div>
         ${b.o.s !== o.s && b.v < pr.pu ? `<div class="note">Ojo: sin oferta está más barato en ${esc(chanName(b.o.s, b.c))} (${money(b.v)})</div>` : ""}</div>
@@ -2054,11 +2066,8 @@ async function buenPrecio(p, ahora, oferta) {
   /* el veredicto (Buen precio / normal / más caro) usa la misma regla que la tarjeta de la lista: veredicto() */
   const v = veredicto(p, ahora);
   if (v) {
-    const hab = `su precio habitual de los últimos ${v.dias} días (${money(v.med)})`;
-    const [t, c] = v.k === "dn" ? [`${ic("trending-down")} <b>Buen precio:</b> ${v.q}% por debajo de ${hab}`, "dn"]
-      : v.k === "up" ? [`${ic("trending-up")} <b>Más caro que lo habitual:</b> ${v.q}% por encima de ${hab}`, "up"]
-      : [`${ic("minus")} <b>Precio normal:</b> está en ${hab}${oferta ? ". El comercio lo anuncia como oferta, pero es lo que suele costar" : v.sube ? ". Subió hace poco y volvió: si lo anuncian como oferta, no lo es" : ""}`, ""];
-    el.innerHTML = `<span class="chg ${c}">${t}</span>`;
+    const [t, c] = verTxt(v, oferta);   // mejoras 27/12 · 11: una frase corta (antes repetía «habitual»)
+    el.innerHTML = `<span class="chg ${c}">${ic(c === "dn" ? "trending-down" : c ? "trending-up" : "minus")} ${t}</span>`;
     return;
   }
   /* sin historial suficiente para saber el precio habitual: solo cómo se movió desde que lo seguimos */
@@ -2367,7 +2376,7 @@ document.addEventListener("click", e => {
   const inc = e.target.closest("[data-inc]"); if (inc) { e.stopPropagation(); const id = inc.dataset.inc; setQty(id, (LISTA[id] || 0) + 1, inc.dataset.sid); return; }
   const dec = e.target.closest("[data-dec]"); if (dec) { e.stopPropagation(); const id = dec.dataset.dec; setQty(id, (LISTA[id] || 0) - 1); return; }
   const add = e.target.closest("[data-add]"); if (add) { e.stopPropagation(); addToList(add.dataset.add); return; }
-  const op = e.target.closest("[data-open]"); if (op) { closeModal(); openProduct(op.dataset.open); return; }
+  const op = e.target.closest("[data-open]"); if (op) { if (e.target.closest("a.plink")) e.preventDefault(); closeModal(); openProduct(op.dataset.open); return; }   // mejoras 27/12 · 8
   if (e.target.closest("[data-close]")) { closeModal(); return; }
   if (e.target.closest("[data-medios]")) { e.preventDefault(); modalMedios(); return; }
   if (e.target.closest("[data-news]")) { e.preventDefault(); modalNews(); return; }
