@@ -47,11 +47,11 @@ const pinHtml = (st, grande) => `<span class="pin${grande ? " g" : ""}" style="-
 async function vMapa() {
   setTab("mapa");
   const marcar = MAPA.marcar; MAPA.marcar = false;
-  $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>🗺️ Sucursales cerca</h1>
+  $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>🗺️ Locales cerca</h1>
       <button class="btn sec sm" data-ubic>${ic("map-pin")} ${UBIC ? "Cambiar ubicación" : "Elegir ubicación"}</button></div>
     <p class="sub" id="mintro" style="margin:-4px 0 10px"></p>
     <div class="chips mchips" id="mchips"></div>
-    <div class="mapw"><div id="mapa" class="mapa" role="region" aria-label="Mapa de sucursales"><div class="loading" style="padding:40px">Cargando el mapa…</div></div>
+    <div class="mapw"><div id="mapa" class="mapa" role="region" aria-label="Mapa de locales"><div class="loading" style="padding:40px">Cargando el mapa…</div></div>
       <button type="button" class="btn sm mzona" id="mzona" hidden>${ic("search")} Buscar en esta zona</button></div>
     <div id="mlista" class="mlista" aria-live="polite"></div>
     <p class="sub" style="margin-top:8px">Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Ubicaciones de la base oficial de precios; algunas son aproximadas.</p>
@@ -65,7 +65,7 @@ async function vMapa() {
   if (items.length) for (const b of rankAll(items, HOY)) if (b.c === "tienda" && !b.miss.length && !(b.sid in tot)) tot[b.sid] = b.total;
   const cadenas = D.stores.filter(st => (SUC[st.id] || []).some(sucValida));
   const intro = () => { $("#mintro").innerHTML = (UBIC ? `Tu ubicación: <b>${esc(UBIC.label)}</b> (tocá el mapa o arrastrá el punto negro para cambiarla). ` : "<b>Tocá el mapa donde estás</b> para marcar tu ubicación, o usá el botón ➤. ")
-    + "Tocá una sucursal para ver la dirección" + (items.length ? " y cuánto te sale tu carrito ahí." : "."); };
+    + "Tocá un local para ver la dirección" + (items.length ? " y cuánto te sale tu carrito ahí." : "."); };
   intro();
   // en CABA, sin ubicación: el centro de la ciudad (el promedio de las sucursales caía en La Matanza)
   const centro = UBIC ? [UBIC.lat, UBIC.lon] : PROV === "AR-C" ? OBELISCO : (() => { const all = cadenas.flatMap(st => SUC[st.id].filter(sucValida)); if (!all.length) return OBELISCO; return [all.reduce((a, b) => a + b[0], 0) / all.length, all.reduce((a, b) => a + b[1], 0) / all.length]; })();
@@ -149,8 +149,8 @@ async function vMapa() {
     }
     const filas = Object.values(porCad).sort((a, b2) => items.length && (a.st.id in tot) !== (b2.st.id in tot) ? ((b2.st.id in tot) - (a.st.id in tot)) : items.length && a.st.id in tot ? tot[a.st.id] - tot[b2.st.id] : a.best.d - b2.best.d);
     const n = filas.reduce((a, f) => a + f.n, 0);
-    $("#mlista").innerHTML = !filas.length ? `<div class="empty" style="padding:18px">No hay sucursales en esta parte del mapa. Alejá el mapa o movelo.</div>`
-      : `<h3 class="mlh">${n} ${n === 1 ? "sucursal" : "sucursales"} en esta zona${items.length ? " · ordenadas por lo que te sale tu carrito" : ""}</h3>` + filas.map((f, i) => `<div class="mfila">
+    $("#mlista").innerHTML = !filas.length ? `<div class="empty" style="padding:18px">No hay locales en esta parte del mapa. Alejá el mapa o movelo.</div>`
+      : `<h3 class="mlh">${n} ${n === 1 ? "local" : "locales"} en esta zona${items.length ? " · ordenadas por lo que te sale tu carrito" : ""}</h3>` + filas.map((f, i) => `<div class="mfila">
         ${pinHtml(f.st)}<div class="mfi"><b>${esc(f.st.name)}</b>${f.n > 1 ? ` <span class="sub">· ${f.n} en la zona</span>` : ""}<br><span class="sub">La más cercana: ${esc(f.best.b[2] || "")}${f.best.b[3] ? `, ${esc(f.best.b[3])}` : ""} · a ${kmTxt(f.best.d)}${UBIC && ref[0] === UBIC.lat ? "" : " del centro del mapa"}</span></div>
         ${f.st.id in tot ? `<div class="mft"><b>${money(tot[f.st.id])}</b><span class="sub">tu carrito</span></div>` : ""}
         <div class="mfb"><button type="button" class="btn sec sm" data-mver="${i}">Ver</button><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1${UBIC ? `&origin=${UBIC.lat},${UBIC.lon}` : ""}&destination=${f.best.b[0]},${f.best.b[1]}">${ic("navigation")} Cómo llegar</a></div></div>`).join("");
@@ -169,9 +169,9 @@ function vNosotros() {
   const zona = enAMBA() ? "CABA y provincia de Buenos Aires" : provNombre(PROV);   // auditoría 18/12 · S11: la provincia elegida (mismo texto que la región de los datos)
   const faq = [
     ["¿Es gratis?", "Sí. No cobramos nada, no hace falta crear una cuenta y no vendemos productos: te mostramos dónde conviene y el botón «Ver» te lleva a la tienda de cada comercio." + (aporteUrl() ? " Se sostiene con aportes voluntarios de quienes la usan." : "")],
-    ["¿Por qué el precio de mi sucursal es distinto?", "Mostramos el precio más común entre las sucursales de cada cadena en tu provincia. Algunas sucursales tienen precios propios, así que puede variar un poco."],
+    ["¿Por qué el precio de mi local es distinto?", "Mostramos el precio más común entre los locales de cada cadena en tu provincia. Algunos locales tienen precios propios, así que puede variar un poco."],
     ["¿Los descuentos se suman entre sí?", "En general no: cada banco o billetera tiene su tope y sus condiciones. En cada descuento te decimos el tope, los días y cómo hay que pagar para que se aplique."],
-    ["¿Cada cuánto se actualizan los precios?", "Todos los días. Los precios de las sucursales salen de la base oficial que las cadenas informan a diario."],
+    ["¿Cada cuánto se actualizan los precios?", "Todos los días. Los precios de los locales salen de la base oficial que las cadenas informan a diario."],
     ["¿Por qué en mi provincia hay pocas cadenas?", "Solo podemos mostrar las cadenas que informan sus precios a la base oficial. Los descuentos con bancos y billeteras sí están completos, aunque la cadena no informe precios."],
     ["¿Cómo cambio de provincia?", "Con el botón 🗺️ que está arriba, al lado de «Elegí tu ubicación». Tu carrito se guarda aparte para cada provincia."],
     ["¿Qué hacen con mis datos?", "Tu carrito, tus medios de pago y tu ubicación quedan solo en tu navegador. Más detalles en la Política de privacidad."],
@@ -189,12 +189,12 @@ function vNosotros() {
     </ul>
     <h2 id="s-datos">De dónde salen los precios</h2>
     <ul>
-      <li><b>Precios de las sucursales:</b> base oficial <b>SEPA / Precios Claros</b>, que las cadenas grandes informan al Estado nacional todos los días, sucursal por sucursal. Es un conjunto de datos abiertos publicado como <a href="https://datos.gob.ar/dataset/produccion-precios-claros---base-sepa" target="_blank" rel="noopener">Precios Claros – Base SEPA</a> con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+      <li><b>Precios de los locales:</b> base oficial <b>SEPA / Precios Claros</b>, que las cadenas grandes informan al Estado nacional todos los días, local por local. Es un conjunto de datos abiertos publicado como <a href="https://datos.gob.ar/dataset/produccion-precios-claros---base-sepa" target="_blank" rel="noopener">Precios Claros – Base SEPA</a> con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
       <li><b>Precios online:</b> los de la tienda web o app de cada comercio, sin el costo de envío.</li>
       <li><b>Descuentos con medios de pago:</b> los leemos de las páginas oficiales de cada banco, billetera o tarjeta (y de MODO, que se actualiza solo). Cada descuento dice su fuente y la fecha en que se verificó.</li>
     </ul>
     <h2 id="s-aviso">Aviso sobre precios</h2>
-    <p>Mostramos el precio <b>más común</b> entre las sucursales de cada cadena; en tu sucursal puede variar. Los descuentos bancarios tienen topes, días y condiciones, y no suelen sumarse entre sí: <b>verificá siempre el precio y el descuento antes de pagar</b>.</p>
+    <p>Mostramos el precio <b>más común</b> entre los locales de cada cadena; en tu local puede variar. Los descuentos bancarios tienen topes, días y condiciones, y no suelen sumarse entre sí: <b>verificá siempre el precio y el descuento antes de pagar</b>.</p>
     <h2 id="s-preguntas">Preguntas frecuentes</h2>
     <div class="faq">${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
     <h2>Contacto</h2>
@@ -210,14 +210,14 @@ function vComo() {
   $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>ℹ️ Cómo funciona</h1></div>
       <div class="how4">
         <div class="box"><div class="n">1</div><h3>Mismo producto, de verdad</h3><p>Comparamos por código de barras, no por el nombre: la leche de 1 litro de un súper es exactamente la misma que la del otro.</p></div>
-        <div class="box"><div class="n">2</div><h3>Local, online o app</h3><p>Mostramos el precio en la sucursal y en la tienda web o app. Al armar tu compra sumamos el costo de envío. A veces online sale menos.</p></div>
+        <div class="box"><div class="n">2</div><h3>Local, online o app</h3><p>Mostramos el precio en el local y en la tienda web o app. Al armar tu compra sumamos el costo de envío. A veces online sale menos.</p></div>
         <div class="box"><div class="n">3</div><h3>Tu forma de pago cuenta</h3><p>Elegí tus bancos, billeteras y tarjetas. Te decimos el precio final y <b>cómo pagar</b> para que el descuento aplique (QR, tarjeta física, NFC…).</p></div>
         <div class="box"><div class="n">4</div><h3>Tu compra entera</h3><p>Armá tu compra y te decimos dónde, qué día y con qué medio sale menos, incluso mezclando dos comercios. Tu carrito lo mandás por WhatsApp o correo.</p></div>
       </div>
       <div class="cbtns"><button class="btn" data-tour>🧭 Ver la guía rápida</button><button class="btn sec" id="cwiz">⚙️ Configurar mis preferencias</button><button class="btn sec" data-instalar>📲 Instalar como app</button></div>
       <div class="box" style="margin-top:16px"><h3>📖 Palabras que vas a ver</h3><dl class="glos">${Object.values(GLOS).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></div>
       <div class="box" style="margin-top:16px"><h3>¿De dónde salen los datos?</h3>
-        <p class="sub">Los precios de las sucursales vienen de la base oficial de precios (SEPA) que las cadenas informan cada día. Los precios online, de las tiendas web de cada cadena. Los descuentos con bancos y billeteras los relevamos de las páginas oficiales y de notas periodísticas, y cada uno dice su fuente. Actualizamos todos los días: confirmá siempre antes de pagar.</p></div>
+        <p class="sub">Los precios de los locales vienen de la base oficial de precios (SEPA) que las cadenas informan cada día. Los precios online, de las tiendas web de cada cadena. Los descuentos con bancos y billeteras los relevamos de las páginas oficiales y de notas periodísticas, y cada uno dice su fuente. Actualizamos todos los días: confirmá siempre antes de pagar.</p></div>
     </section></div>`;
 }
 
