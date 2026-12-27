@@ -20,9 +20,9 @@ const matchTicket = lineas => new Promise(ok => {
   BUSC.w.postMessage({ t: "ticket", id, lineas: lineas.map(l => l.txt) });
 });
 function modalTicket() {
-  openModal(`<h2>🧾 ¿Cuánto te hubieras ahorrado?</h2>
+  openModal(`<h2>${ic("receipt")} ¿Cuánto te hubieras ahorrado?</h2>
     <p class="sub">Sacale una foto al ticket del súper y te decimos cuánto te hubiera salido lo mismo comprando cada cosa donde está más barato. La foto se lee en tu celular y no se manda a ningún lado.</p>
-    <label class="btn" style="display:inline-flex;gap:8px;cursor:pointer;margin:6px 0">📷 Sacar o elegir foto del ticket<input type="file" id="tkfile" accept="image/*" capture="environment" hidden></label>
+    <label class="btn" style="display:inline-flex;gap:8px;cursor:pointer;margin:6px 0">${ic("camera")} Sacar o elegir foto del ticket<input type="file" id="tkfile" accept="image/*" capture="environment" hidden></label>
     <p class="sub">Consejo: el ticket estirado, derecho, con buena luz y que se lea entero.</p>
     <div id="tkres" role="status"></div>`);
   $("#tkfile").onchange = async e => {

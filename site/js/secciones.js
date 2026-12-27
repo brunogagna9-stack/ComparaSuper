@@ -90,7 +90,7 @@ async function vMapa() {
   const fijarUbic = (lat, lon, label, gps) => {
     UBIC = { lat: +lat.toFixed(5), lon: +lon.toFixed(5), label, km: (UBIC && UBIC.km) || 3, ...(gps ? { gps: true } : { mapa: true }) };
     LS.set(PK("cs_ubic"), UBIC); calcCerca(); updUbic(); ponerYo(); intro(); m.closePopup(); buscarZona(); ubicCambio();
-    toast("📍 Ubicación guardada: «Cómo llegar» sale desde acá");
+    toast("Ubicación guardada: «Cómo llegar» sale desde acá");
   };
   ponerYo();
   // tocar el mapa: marcar mi ubicación en ese punto
@@ -173,14 +173,14 @@ function vNosotros() {
     ["¿Los descuentos se suman entre sí?", "En general no: cada banco o billetera tiene su tope y sus condiciones. En cada descuento te decimos el tope, los días y cómo hay que pagar para que se aplique."],
     ["¿Cada cuánto se actualizan los precios?", "Todos los días. Los precios de los locales salen de la base oficial que las cadenas informan a diario."],
     ["¿Por qué en mi provincia hay pocas cadenas?", "Solo podemos mostrar las cadenas que informan sus precios a la base oficial. Los descuentos con bancos y billeteras sí están completos, aunque la cadena no informe precios."],
-    ["¿Cómo cambio de provincia?", "Con el botón 🗺️ que está arriba, al lado de «Elegí tu ubicación». Tu carrito se guarda aparte para cada provincia."],
+    ["¿Cómo cambio de provincia?", "Con el botón del mapa que está arriba, al lado de «Elegí tu ubicación». Tu carrito se guarda aparte para cada provincia."],
     ["¿Qué hacen con mis datos?", "Tu carrito, tus medios de pago y tu ubicación quedan solo en tu navegador. Más detalles en la Política de privacidad."],
   ];
   $("#view").innerHTML = `<div class="wrap legal nosotros"><section class="blk first">
-    <h1>👋 Conocenos</h1>
+    <h1>${ic("hand")} Conocenos</h1>
     <p>SuperBarato nació con una idea simple: que hacer las compras del súper cueste menos. Juntamos en un solo lugar los precios de los supermercados y mayoristas, sus ofertas y los descuentos de bancos, billeteras y tarjetas de cada día, para que sepas <b>dónde, qué día y cómo pagar</b> para gastar menos.</p>
     <p>Es un <b>proyecto independiente</b>: ${hayAfil() || Object.keys(CFG.referidos || {}).length ? "algunos enlaces a tiendas online o a billeteras son de afiliado o de invitación: si comprás o te registrás, SuperBarato puede recibir una comisión. A vos no te cuesta más, y nunca cambia los precios, el orden ni cuál es el más barato." : "no tiene relación comercial con los comercios, las apps ni los bancos que aparecen, y ningún comercio paga para salir primero."}${hayAfil() || Object.keys(CFG.referidos || {}).length ? " Ningún comercio paga para salir primero." : ""}</p>
-    ${aporteUrl() ? `<div class="aporte-n"><p><b>☕ Apoyá el proyecto.</b> SuperBarato es gratis, sin publicidad que estorbe y sin que ningún comercio pague para salir primero. Se sostiene con aportes voluntarios: si te ayudó a ahorrar, podés invitarnos un café.</p>${aporteBtn("☕ Invitanos un café", "btn aporte")}</div>` : ""}
+    ${aporteUrl() ? `<div class="aporte-n"><p><b>${ic("coffee")} Apoyá el proyecto.</b> SuperBarato es gratis, sin publicidad que estorbe y sin que ningún comercio pague para salir primero. Se sostiene con aportes voluntarios: si te ayudó a ahorrar, podés invitarnos un café.</p>${aporteBtn(ic("coffee") + " Invitanos un café", "btn aporte")}</div>` : ""}
     <h2 id="s-acerca">Acerca de</h2>
     <ul>
       <li><b>Qué comparamos:</b> el mismo producto (por código de barras) en cada cadena de la provincia que elegiste (ahora: ${esc(zona)}), en el local y online.</li>
@@ -214,8 +214,8 @@ function vComo() {
         <div class="box"><div class="n">3</div><h3>Tu forma de pago cuenta</h3><p>Elegí tus bancos, billeteras y tarjetas. Te decimos el precio final y <b>cómo pagar</b> para que el descuento aplique (QR, tarjeta física, NFC…).</p></div>
         <div class="box"><div class="n">4</div><h3>Tu compra entera</h3><p>Armá tu compra y te decimos dónde, qué día y con qué medio sale menos, incluso mezclando dos comercios. Tu carrito lo mandás por WhatsApp o correo.</p></div>
       </div>
-      <div class="cbtns"><button class="btn" data-tour>🧭 Ver la guía rápida</button><button class="btn sec" id="cwiz">⚙️ Configurar mis preferencias</button><button class="btn sec" data-instalar>📲 Instalar como app</button></div>
-      <div class="box" style="margin-top:16px"><h3>📖 Palabras que vas a ver</h3><dl class="glos">${Object.values(GLOS).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></div>
+      <div class="cbtns"><button class="btn" data-tour>${ic("compass")} Ver la guía rápida</button><button class="btn sec" id="cwiz">${ic("settings")} Configurar mis preferencias</button><button class="btn sec" data-instalar>${ic("download")} Instalar como app</button></div>
+      <div class="box" style="margin-top:16px"><h3>${ic("book-open")} Palabras que vas a ver</h3><dl class="glos">${Object.values(GLOS).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></div>
       <div class="box" style="margin-top:16px"><h3>¿De dónde salen los datos?</h3>
         <p class="sub">Los precios de los locales vienen de la base oficial de precios (SEPA) que las cadenas informan cada día. Los precios online, de las tiendas web de cada cadena. Los descuentos con bancos y billeteras los relevamos de las páginas oficiales y de notas periodísticas, y cada uno dice su fuente. Actualizamos todos los días: confirmá siempre antes de pagar.</p></div>
     </section></div>`;
@@ -259,7 +259,7 @@ async function vSugerencias() {
   setTab("sugerencias");
   const cfg = CFG.sugerencias || {};
   $("#view").innerHTML = `<div class="wrap"><section class="blk">
-    <div class="toolbar"><div><h1>💬 Dejanos tu sugerencia</h1><span class="sub">¿Qué le falta a la página? Las sugerencias se publican después de revisarlas, y todos pueden votarlas.${(CFG.responsable || {}).email ? ` ¿Preferís escribirnos en privado? <a href="mailto:${esc(CFG.responsable.email)}">${esc(CFG.responsable.email)}</a>` : ""}</span></div></div>
+    <div class="toolbar"><div><h1>${ic("message-circle")} Dejanos tu sugerencia</h1><span class="sub">¿Qué le falta a la página? Las sugerencias se publican después de revisarlas, y todos pueden votarlas.${(CFG.responsable || {}).email ? ` ¿Preferís escribirnos en privado? <a href="mailto:${esc(CFG.responsable.email)}">${esc(CFG.responsable.email)}</a>` : ""}</span></div></div>
     <div class="sggrid">
       <form class="box nform" id="sform" novalidate><h3>Nueva sugerencia</h3>
         <label class="fl">Tu idea<textarea id="stxt" maxlength="500" rows="5" placeholder="Por ejemplo: que se pueda ordenar por precio por kilo en el carrito"></textarea></label>
@@ -277,8 +277,8 @@ async function vSugerencias() {
     $("#slist").innerHTML = (data.demo ? `<div class="note" style="margin-bottom:10px">Ejemplos de cómo se van a ver. Las sugerencias reales aparecen cuando conectes la planilla (ver README).</div>` : "")
       + (data.error ? `<div class="warn">No se pudieron cargar las sugerencias. Probá más tarde.</div>` : "")
       + (list.map(s => `<div class="sug"><p>${esc(s.texto)}</p><div class="sub">${s.nombre ? esc(s.nombre) + " · " : ""}${esc(s.fecha.split("-").reverse().join("/"))}</div>
-          <div class="votes"><button class="vote${VOTOS[s.id] === 1 ? " on" : ""}" data-vote="${esc(s.id)}|1" aria-label="Apoyar">👍 <b>${s.pos + (VOTOS[s.id] === 1 ? 1 : 0)}</b></button>
-          <button class="vote neg${VOTOS[s.id] === -1 ? " on" : ""}" data-vote="${esc(s.id)}|-1" aria-label="No hace falta">👎 <b>${s.neg + (VOTOS[s.id] === -1 ? 1 : 0)}</b></button></div></div>`).join("") || (data.error ? "" : `<div class="empty">Todavía no hay sugerencias publicadas. ¡Dejá la primera!</div>`));
+          <div class="votes"><button class="vote${VOTOS[s.id] === 1 ? " on" : ""}" data-vote="${esc(s.id)}|1" aria-label="Apoyar">${ic("thumbs-up")} <b>${s.pos + (VOTOS[s.id] === 1 ? 1 : 0)}</b></button>
+          <button class="vote neg${VOTOS[s.id] === -1 ? " on" : ""}" data-vote="${esc(s.id)}|-1" aria-label="No hace falta">${ic("thumbs-down")} <b>${s.neg + (VOTOS[s.id] === -1 ? 1 : 0)}</b></button></div></div>`).join("") || (data.error ? "" : `<div class="empty">Todavía no hay sugerencias publicadas. ¡Dejá la primera!</div>`));
     $$("[data-vote]").forEach(b => b.onclick = async () => {
       const [id, v] = b.dataset.vote.split("|");
       if (VOTOS[id]) { toast("Ya votaste esta sugerencia"); return; }
@@ -301,14 +301,14 @@ async function vSugerencias() {
     if (API()) {
       const bt = $("#sform [type=submit]"); if (bt) bt.disabled = true;   // auditoría 18/12 · S9: un solo envío a la vez y la respuesta real
       try { const r = await apiPost({ tipo: "sugerencia", texto: txt.slice(0, 1000), nombre: $("#snom").value.trim().slice(0, 60) });
-        if (r === false) err.textContent = envioMsg(r); else $("#sform").innerHTML = r ? `<h3>✅ ¡Gracias!</h3><p>Recibimos tu sugerencia. Cuando la revisemos va a aparecer en la lista para que otros la voten.</p>` : `<h3>📨 Enviada</h3><p>${envioMsg(r)}</p>`; }
+        if (r === false) err.textContent = envioMsg(r); else $("#sform").innerHTML = r ? `<h3>${ic("circle-check")} ¡Gracias!</h3><p>Recibimos tu sugerencia. Cuando la revisemos va a aparecer en la lista para que otros la voten.</p>` : `<h3>${ic("send")} Enviada</h3><p>${envioMsg(r)}</p>`; }
       catch (e) { err.textContent = e.aviso || "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
       if (bt && bt.isConnected) bt.disabled = false;
       return;
     }
-    if (!cfg.form_action) { err.innerHTML = "⚙️ El envío de sugerencias todavía no está conectado (prototipo): falta configurar el formulario en <code>config.json</code>. Tu sugerencia <b>no</b> se envió."; return; }
+    if (!cfg.form_action) { err.innerHTML = ic("settings") + " El envío de sugerencias todavía no está conectado (prototipo): falta configurar el formulario en <code>config.json</code>. Tu sugerencia <b>no</b> se envió."; return; }
     const fd = new FormData(); fd.append(cfg.campo_texto, txt); if (cfg.campo_nombre) fd.append(cfg.campo_nombre, $("#snom").value.trim());
-    try { await fetch(cfg.form_action, { method: "POST", mode: "no-cors", body: fd }); $("#sform").innerHTML = `<h3>📨 Enviada</h3><p>${envioMsg(null)}</p>`; }   // S9: un formulario de Google no deja confirmar
+    try { await fetch(cfg.form_action, { method: "POST", mode: "no-cors", body: fd }); $("#sform").innerHTML = `<h3>${ic("send")} Enviada</h3><p>${envioMsg(null)}</p>`; }   // S9: un formulario de Google no deja confirmar
     catch { err.textContent = "No se pudo enviar. Revisá tu conexión y probá de nuevo."; }
   };
 }
@@ -319,8 +319,8 @@ function vCuenta() {
   const u = Cuenta.user, d = Cuenta.doc || {};
   if (!Cuenta.activa()) { $("#view").innerHTML = `<div class="wrap"><section class="blk first"><h1>Mi cuenta</h1><p>Muy pronto vas a poder crear tu cuenta.</p></section></div>`; return; }
   if (!u) {
-    $("#view").innerHTML = `<div class="wrap"><section class="blk first cuenta"><h1>👤 Mi cuenta</h1>
-      <p>Con una cuenta gratis podés:</p><ul class="ok-list"><li>🔔 Marcar productos y enterarte cuando bajan de precio.</li><li>📬 Recibir por correo las ofertas de la semana, si querés.</li><li>📱 Ver tus productos marcados desde el celular o la computadora.</li></ul>
+    $("#view").innerHTML = `<div class="wrap"><section class="blk first cuenta"><h1>${ic("user")} Mi cuenta</h1>
+      <p>Con una cuenta gratis podés:</p><ul class="ok-list"><li>${ic("bell")} Marcar productos y enterarte cuando bajan de precio.</li><li>${ic("mail")} Recibir por correo las ofertas de la semana, si querés.</li><li>${ic("smartphone")} Ver tus productos marcados desde el celular o la computadora.</li></ul>
       <p>Vos elegís qué correos recibir, y lo podés cambiar cuando quieras.</p>
       <div class="sbtns"><button class="btn" id="cu-crear">Crear cuenta</button><button class="btn sec" id="cu-ing">Ingresar</button></div></section></div>`;
     $("#cu-crear").onclick = () => Cuenta.abrir({ modo: "crear" });
@@ -330,13 +330,13 @@ function vCuenta() {
   }
   const google = u.providerData.some(x => x.providerId === "google.com");
   const ids = Object.keys(AVISOS), { bajaron } = refreshAvisos();
-  $("#view").innerHTML = `<div class="wrap"><section class="blk first cuenta"><h1>👤 Mi cuenta</h1>
+  $("#view").innerHTML = `<div class="wrap"><section class="blk first cuenta"><h1>${ic("user")} Mi cuenta</h1>
     <p>Ingresaste como <b>${esc(u.email)}</b>${google ? " (con Google)" : ""}.</p>
-    ${u.emailVerified ? "" : `<div class="note">✉️ <b>Confirmá tu correo</b> para que te podamos escribir: te mandamos un enlace a ${esc(u.email)}. Revisá también Spam o Promociones.
+    ${u.emailVerified ? "" : `<div class="note">${ic("mail")} <b>Confirmá tu correo</b> para que te podamos escribir: te mandamos un enlace a ${esc(u.email)}. Revisá también Spam o Promociones.
       <div class="sbtns" style="margin-top:8px"><button class="btn sm sec" id="cu-reenv">Mandar el correo de nuevo</button><button class="btn sm sec" id="cu-ya">Ya lo confirmé</button></div></div>`}
-    <h2>📬 Qué querés recibir por correo</h2>
+    <h2>${ic("mail")} Qué querés recibir por correo</h2>
     <label class="sw"><input type="checkbox" id="cu-sem" ${d.semanal ? "checked" : ""}><span><b>Ofertas de la semana</b><br><span class="sub">Los lunes: lo que bajó, las mejores promos y qué banco o billetera conviene cada día.</span></span></label>
-    <label class="sw"><input type="checkbox" id="cu-baj" ${d.bajas ? "checked" : ""}><span><b>Avisos de baja de precio</b><br><span class="sub">Un correo cuando baja un producto que marcaste con la 🔔 (como máximo uno por día).</span></span></label>
+    <label class="sw"><input type="checkbox" id="cu-baj" ${d.bajas ? "checked" : ""}><span><b>Avisos de baja de precio</b><br><span class="sub">Un correo cuando baja un producto que marcaste con la campanita (como máximo uno por día).</span></span></label>
     <label class="sw"><input type="checkbox" id="cu-pro" ${d.promos ? "checked" : ""}><span><b>Promociones bancarias del día</b><br><span class="sub">Cada mañana: los descuentos de hoy ${FAV.size ? `en <b>tus ${FAV.size} comercios</b>` : "en los súper de tu zona"}, ${MEDIOS ? `con <b>tus ${MEDIOS.length} medios de pago</b>` : "de todos los bancos y billeteras"}. <a href="#" data-medios>${MEDIOS ? "Cambiar mis medios" : "Elegir mis medios"}</a></span></span></label>
     <p class="sub" id="cu-est" role="status"></p>
     <h2>${ic("bell")} Productos que seguís${enAMBA() ? "" : ` en ${esc(provNombre(PROV))}`}</h2>
@@ -347,7 +347,7 @@ function vCuenta() {
     <p class="sub">Si borrás la cuenta, eliminamos tu correo, tus preferencias y tus productos marcados. Más detalles en la <a href="#legal-privacidad">política de privacidad</a>.</p>
   </section></div>`;
   const est = $("#cu-est");
-  const pref = async () => { est.textContent = "Guardando…"; try { await Cuenta.guardar({ semanal: $("#cu-sem").checked, bajas: $("#cu-baj").checked, promos: $("#cu-pro").checked, medios: MEDIOS || [], zona: Cuenta.zona() }); est.textContent = ""; toast("✅ Guardado"); } catch { est.textContent = "No se pudo guardar. Revisá tu conexión y probá de nuevo."; } };
+  const pref = async () => { est.textContent = "Guardando…"; try { await Cuenta.guardar({ semanal: $("#cu-sem").checked, bajas: $("#cu-baj").checked, promos: $("#cu-pro").checked, medios: MEDIOS || [], zona: Cuenta.zona() }); est.textContent = ""; toast("Guardado"); } catch { est.textContent = "No se pudo guardar. Revisá tu conexión y probá de nuevo."; } };
   $("#cu-sem").onchange = pref; $("#cu-baj").onchange = pref; $("#cu-pro").onchange = pref;
   if ($("#cu-av")) $("#cu-av").onclick = modalAvisos;
   if ($("#cu-reenv")) $("#cu-reenv").onclick = () => Cuenta.reenviar().catch(() => toast("Esperá un momento antes de pedirlo de nuevo"));
@@ -365,7 +365,7 @@ async function vBaja(qs) {
   setTab("cuenta");
   const q = new URLSearchParams(qs), uid = q.get("u") || "", tok = q.get("t") || "", que = q.get("q") || "todo";
   const nombre = { semanal: "las ofertas de la semana", bajas: "los avisos de baja de precio", promos: "las promociones bancarias del día", todo: "ningún correo" }[que] || "estos correos";
-  const pinta = (h) => { $("#view").innerHTML = `<div class="wrap"><section class="blk first cuenta"><h1>📭 Dejar de recibir correos</h1>${h}</section></div>`; };
+  const pinta = (h) => { $("#view").innerHTML = `<div class="wrap"><section class="blk first cuenta"><h1>${ic("mail")} Dejar de recibir correos</h1>${h}</section></div>`; };
   const fb = (CFG && CFG.firebase) || (await fetch("config.json").then(r => r.json()).catch(() => ({}))).firebase;
   if (vBaja.hecho === qs) return; vBaja.hecho = qs;
   if (!/^[\w-]{10,64}$/.test(uid) || !/^[\w-]{16,64}$/.test(tok) || !fb) { pinta(`<p>El enlace está incompleto. Podés cambiar qué correos recibís desde <a href="#cuenta">Mi cuenta</a>.</p>`); return; }
@@ -380,7 +380,7 @@ async function vBaja(qs) {
     const ac = await Cuenta.tokenAC().catch(() => null);
     const r = await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json", ...(ac ? { "X-Firebase-AppCheck": ac } : {}) }, body: JSON.stringify({ fields: campos }) });
     if (!r.ok) throw new Error(r.status);
-    pinta(`<p>✅ Listo: ya no vas a recibir ${que === "todo" ? "ningún correo de SuperBarato" : esc(nombre)}.</p>
+    pinta(`<p>${ic("circle-check")} Listo: ya no vas a recibir ${que === "todo" ? "ningún correo de SuperBarato" : esc(nombre)}.</p>
       <p class="sub">Si fue un error, o querés elegir otros correos, entrá a <a href="#cuenta">Mi cuenta</a>.</p>`);
   } catch { pinta(`<p>No pudimos procesar la baja con este enlace (puede haber vencido). Entrá a <a href="#cuenta">Mi cuenta</a> para elegir qué correos recibir, o escribinos a <a href="mailto:contacto@superbarato.com.ar">contacto@superbarato.com.ar</a> y lo hacemos nosotros.</p>`); }
 }
@@ -424,21 +424,21 @@ async function scanFound(code) {
   if (SCAN.leido) return; SCAN.leido = true;   // el mismo código puede leerse dos veces seguidas: se usa una sola
   scanStop(); await loadProducts();
   const p = findEan(code);
-  if (p) { closeModal(); openProduct(p.id); toast(`📷 Código ${code}`); return; }
+  if (p) { closeModal(); openProduct(p.id); toast(`Código ${code}`); return; }
   SCAN.leido = false;
   const m = $("#scanmsg"); if (m) m.innerHTML = `No encontramos el código <b>${esc(code)}</b> entre los productos comparados. Probá <a href="#buscar" data-close>buscarlo por nombre</a>.`;
 }
 async function modalScan() {
-  openModal(`<h2>📷 Escanear código de barras</h2>
+  openModal(`<h2>${ic("camera")} Escanear código de barras</h2>
     <p class="sub">Apuntá la cámara al código de barras del producto (las rayitas con números) y te mostramos dónde está más barato.</p>
     <div class="scanbox"><video id="scanv" playsinline muted></video><div class="scanframe"></div></div>
     <p class="sub" id="scanmsg" role="status" style="min-height:22px;margin:8px 0">Pidiendo permiso para usar la cámara…</p>
     <div class="scanalt">
-      <label class="btn sec sm" for="scanfile">🖼️ Usar una foto del código</label>
+      <label class="btn sec sm" for="scanfile">${ic("image")} Usar una foto del código</label>
       <input id="scanfile" type="file" accept="image/*" capture="environment" hidden>
       <form id="scanman" class="scanman"><input class="inp" id="scancode" inputmode="numeric" pattern="[0-9]*" placeholder="o escribí los números" aria-label="Número del código de barras"><button class="btn sm">Buscar</button></form>
     </div>
-    <p class="sub" style="margin:12px 0 0">🧾 ¿Tenés el ticket de tu última compra? <a href="#" data-ticket>Calculá cuánto te hubieras ahorrado</a></p>`);
+    <p class="sub" style="margin:12px 0 0">${ic("receipt")} ¿Tenés el ticket de tu última compra? <a href="#" data-ticket>Calculá cuánto te hubieras ahorrado</a></p>`);
   const v = $("#scanv"), msg = $("#scanmsg");
   $("#scanman").onsubmit = e => { e.preventDefault(); const c = $("#scancode").value.replace(/\D/g, ""); if (c.length >= 8) scanFound(c); else msg.textContent = "El código tiene que tener al menos 8 números."; };
   $("#scanfile").onchange = async e => {
@@ -520,10 +520,10 @@ document.addEventListener("visibilitychange", () => {
 /* ---------- bienvenida y configuración en 3 preguntas ---------- */
 function modalBienvenida() {
   LS.set("cs_bienvenida", 1);
-  openModal(`<div class="wel"><div class="wic">👋</div><h2>¡Bienvenido a SuperBarato!</h2>
+  openModal(`<div class="wel"><div class="wic">${ic("hand")}</div><h2>¡Bienvenido a SuperBarato!</h2>
     <p>Compará el mismo producto en ${D.stores.length} supermercados y mayoristas, con sus ofertas y los descuentos de tu banco o billetera según el día.</p>
     <p class="sub">Si contestás 3 preguntas (menos de un minuto), te mostramos los precios y descuentos que te sirven a vos.</p>
-    <div class="wbtns"><button class="btn" id="wconf">⚙️ Configurar en 3 preguntas</button><button class="btn sec" id="wtour">🧭 Ver la guía rápida</button><button class="btn sec" type="button" data-letra>🔍 Agrandar la letra</button><button class="linkbtn" data-close>Ahora no</button></div></div>`);
+    <div class="wbtns"><button class="btn" id="wconf">${ic("settings")} Configurar en 3 preguntas</button><button class="btn sec" id="wtour">${ic("compass")} Ver la guía rápida</button><button class="btn sec" type="button" data-letra>${ic("search")} Agrandar la letra</button><button class="linkbtn" data-close>Ahora no</button></div></div>`);
   $("#wconf").onclick = () => wizard(1);
   $("#wtour").onclick = () => { closeModal(); startTour(); };
 }
@@ -541,7 +541,7 @@ async function wizard(paso) {
   } else if (paso === 2) {
     const Z = await zonasProv(), { nombres } = Z;
     openModal(`${head(2)}<h2>2. ¿Por dónde comprás?</h2><p class="sub">Así te mostramos primero los comercios que tenés cerca. Queda guardado solo en este navegador.</p>
-      <button class="btn" id="wgps" style="width:100%;justify-content:center;margin:6px 0 12px">📡 Usar mi ubicación actual</button>
+      <button class="btn" id="wgps" style="width:100%;justify-content:center;margin:6px 0 12px">${ic("locate-fixed")} Usar mi ubicación actual</button>
       <label class="flbl" for="wzona">O elegí tu barrio o localidad${PROV ? ` de ${esc(provNombre(PROV))}` : ""}</label>
       <div class="zwrap"><input class="inp" id="wzona" placeholder="Ej.: ${esc(Z.ej)}…" autocomplete="off" value="${UBIC && !UBIC.gps && !UBIC.mapa ? esc(UBIC.label) : ""}"></div>
       <p class="sub" id="wmsg" style="min-height:20px;margin:8px 0 0">${UBIC ? `Ya tenés marcada: <b>${esc(UBIC.gps ? "tu ubicación actual" : UBIC.label)}</b>.` : ""}</p>
@@ -551,7 +551,7 @@ async function wizard(paso) {
     $("#wback").onclick = () => wizard(1);
     $("#wgps").onclick = () => {
       $("#wmsg").textContent = "Buscando tu ubicación… (puede tardar unos segundos)";
-      pedirUbicacion(pos => { if (!Z.enProv(pos.coords.latitude, pos.coords.longitude)) { $("#wmsg").innerHTML = `Tu ubicación actual está fuera de <b>${esc(provNombre(PROV))}</b>. Elegí una localidad de la lista (o cambiá de provincia con el botón 🗺️ de arriba).`; return; } fijar({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: "tu ubicación actual", km: 3, gps: true }); $("#wmsg").innerHTML = `✓ Listo: ${Object.keys(CERCA || {}).length} comercios a menos de 3 km.`; },
+      pedirUbicacion(pos => { if (!Z.enProv(pos.coords.latitude, pos.coords.longitude)) { $("#wmsg").innerHTML = `Tu ubicación actual está fuera de <b>${esc(provNombre(PROV))}</b>. Elegí una localidad de la lista (o cambiá de provincia con el botón del mapa, arriba).`; return; } fijar({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: "tu ubicación actual", km: 3, gps: true }); $("#wmsg").innerHTML = `✓ Listo: ${Object.keys(CERCA || {}).length} comercios a menos de 3 km.`; },
         code => { $("#wmsg").textContent = geoError(code) + " También podés escribir tu barrio o localidad."; });
     };
     $("#wnext").onclick = () => {
@@ -572,8 +572,8 @@ async function wizard(paso) {
     $("#wback").onclick = () => wizard(2);
     $("#wfin").onclick = () => {
       FAV = new Set($$("#modal input:checked").map(i => i.value)); saveFav(); SOLOMIOS = true; LS.set("cs_solomios", true); comerciosCuenta();
-      openModal(`<div class="wel"><div class="wic">🎉</div><h2>¡Listo!</h2><p>La página ya muestra ${MEDIOS ? "tus descuentos" : "todos los descuentos"}${UBIC ? ", los comercios cerca tuyo" : ""}${FAV.size ? ` y solo tus ${FAV.size} comercios` : ""}. Lo podés cambiar cuando quieras desde «Mis medios», «Mis comercios» y «📍 ubicación» (en el menú).</p>
-        <div class="wbtns"><button class="btn" id="wtour">🧭 Ver la guía rápida</button><button class="btn sec" data-close>Empezar a comparar</button></div></div>`);
+      openModal(`<div class="wel"><div class="wic">${ic("party-popper")}</div><h2>¡Listo!</h2><p>La página ya muestra ${MEDIOS ? "tus descuentos" : "todos los descuentos"}${UBIC ? ", los comercios cerca tuyo" : ""}${FAV.size ? ` y solo tus ${FAV.size} comercios` : ""}. Lo podés cambiar cuando quieras desde «Mis medios», «Mis comercios» y «Ubicación» (en el menú).</p>
+        <div class="wbtns"><button class="btn" id="wtour">${ic("compass")} Ver la guía rápida</button><button class="btn sec" data-close>Empezar a comparar</button></div></div>`);
       $("#wtour").onclick = () => { closeModal(); startTour(); };
       route();
     };
@@ -582,19 +582,19 @@ async function wizard(paso) {
 
 /* ---------- guía rápida (globitos que señalan cada parte) ---------- */
 const TOUR = [
-  ["#q", "🔎 Buscá cualquier producto", "Escribí lo que necesitás (leche, yerba, aceite…). Aunque te equivoques al escribir, lo encontramos."],
-  ["#hform .qscan", "📷 Escaneá el código de barras", "¿Estás en el súper? Apuntá la cámara al código del producto y te decimos dónde está más barato.", "desk"],
-  [".bnav .bscan", "📷 Escaneá el código de barras", "¿Estás en el súper? Apuntá la cámara al código del producto y te decimos dónde está más barato.", "mob"],
-  ["#mbtn", "💳 Mis medios de pago", "Marcá tus bancos y billeteras: te mostramos el precio final con tus descuentos y cómo pagar."],
-  ["#pbtn", "🗺️ Tu provincia", "Ves los precios y descuentos de esta provincia. Tocá acá para cambiarla."],
-  ["#uloc", "📍 Tu ubicación", "Te mostramos los comercios que tenés cerca y sus promos."],
-  [".hbtn.cart", "🛒 Mi carrito", "Sumá productos con el +. Después lo mandás por WhatsApp o lo usás en el súper para ir tachando."],
-  [".tabs a[data-v=conviene]", "📊 Mi compra: dónde conviene", "Te dice en qué súper, qué día y con qué medio de pago sale menos toda tu compra.", "desk"],
+  ["#q", ic("search") + " Buscá cualquier producto", "Escribí lo que necesitás (leche, yerba, aceite…). Aunque te equivoques al escribir, lo encontramos."],
+  ["#hform .qscan", ic("scan-barcode") + " Escaneá el código de barras", "¿Estás en el súper? Apuntá la cámara al código del producto y te decimos dónde está más barato.", "desk"],
+  [".bnav .bscan", ic("scan-barcode") + " Escaneá el código de barras", "¿Estás en el súper? Apuntá la cámara al código del producto y te decimos dónde está más barato.", "mob"],
+  ["#mbtn", ic("credit-card") + " Mis medios de pago", "Marcá tus bancos y billeteras: te mostramos el precio final con tus descuentos y cómo pagar."],
+  ["#pbtn", ic("map") + " Tu provincia", "Ves los precios y descuentos de esta provincia. Tocá acá para cambiarla."],
+  ["#uloc", ic("map-pin") + " Tu ubicación", "Te mostramos los comercios que tenés cerca y sus promos."],
+  [".hbtn.cart", ic("shopping-cart") + " Mi carrito", "Sumá productos con el +. Después lo mandás por WhatsApp o lo usás en el súper para ir tachando."],
+  [".tabs a[data-v=conviene]", ic("chart-column") + " Mi compra: dónde conviene", "Te dice en qué súper, qué día y con qué medio de pago sale menos toda tu compra.", "desk"],
   ["#bmore", "☰ Más opciones", "Acá están Descuentos por día, Mi compra, tu carrito, la guía, el asistente, el modo oscuro, el tamaño de letra y más.", "mob"],
   ["#hsize", "Aa Tamaño de letra", "Si te cuesta leer, agrandá la letra de toda la página."],
-  ["#fmas", "🙋 Ayuda", "Tocá acá para ver esta guía otra vez, dejarnos una sugerencia o hablar con el asistente.", "desk"],
-  [".fab.guia", "❓ Guía rápida", "Si te perdés, tocá este botón y te volvemos a mostrar esta guía."],
-  ["#botbtn", "🤖 Asistente", "¿Dudas? Preguntale al asistente: precios, descuentos del día o cómo usar la página."],
+  ["#fmas", ic("circle-help") + " Ayuda", "Tocá acá para ver esta guía otra vez, dejarnos una sugerencia o hablar con el asistente.", "desk"],
+  [".fab.guia", ic("circle-help") + " Guía rápida", "Si te perdés, tocá este botón y te volvemos a mostrar esta guía."],
+  ["#botbtn", ic("bot") + " Asistente", "¿Dudas? Preguntale al asistente: precios, descuentos del día o cómo usar la página."],
 ];
 let TOURI = 0;
 /* guía rápida con Driver.js (licencia MIT); si no carga, la guía de siempre */
@@ -655,11 +655,11 @@ function vSuper() {
   const tot = items.length, hechos = items.filter(i => TACH[i.p.id]).length;
   const falta = Object.values(g).flat().filter(x => !TACH[x.p.id]).reduce((a, x) => a + x.v, 0), llevo = Object.values(g).flat().filter(x => TACH[x.p.id]).reduce((a, x) => a + x.v, 0);
   $("#view").innerHTML = `<div class="wrap super"><div class="shead"><div><h1>${ic("shopping-bag")} En el súper</h1><div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${hechos}" aria-label="Productos en el chango"><span style="transform:scaleX(${(hechos / tot).toFixed(3)})"></span></div>
-      <p class="sub" aria-live="polite"><b>${hechos} de ${tot}</b> en el chango${hechos ? ` (aprox. <b>${money(llevo)}</b>)` : ""}${hechos < tot ? ` · falta aprox. <b>${money(falta)}</b>` : " · ¡ya tenés todo! 🎉"}</p></div>
+      <p class="sub" aria-live="polite"><b>${hechos} de ${tot}</b> en el chango${hechos ? ` (aprox. <b>${money(llevo)}</b>)` : ""}${hechos < tot ? ` · falta aprox. <b>${money(falta)}</b>` : " · ¡ya tenés todo!"}</p></div>
       <div class="sbtns"><button class="btn sec sm" id="sreset">Destachar todo</button><a class="btn sm" href="#carrito">Salir</a></div></div>
     ${Object.entries(g).map(([sid, xs]) => `<section class="sgrp"><h2>${storeChip(sid)}</h2>${xs.sort((a, b) => (TACH[a.p.id] ? 1 : 0) - (TACH[b.p.id] ? 1 : 0)).map(({ p, qty, v }) => `
       <label class="sitem${TACH[p.id] ? " done" : ""}" style="view-transition-name:t${p.id}"><input type="checkbox" data-tach="${p.id}" ${TACH[p.id] ? "checked" : ""}>${prodImg(p, "si")}
-        <span class="sn"><b>${qty} × ${esc(p.name)}</b><span class="sub">${money(v)}${qtyHint(p, qty, sid) ? " · 🏷️ " + esc(qtyHint(p, qty, sid)) : ""}</span></span></label>`).join("")}</section>`).join("")}
+        <span class="sn"><b>${qty} × ${esc(p.name)}</b><span class="sub">${money(v)}${qtyHint(p, qty, sid) ? " · " + ic("tag") + " " + esc(qtyHint(p, qty, sid)) : ""}</span></span></label>`).join("")}</section>`).join("")}
     <p class="sub" style="text-align:center;margin:18px 0">La pantalla queda prendida mientras estás en esta lista. Los precios son de referencia: confirmalos en la góndola.</p></div>`;
   $$("[data-tach]").forEach(c => c.onchange = () => { if (c.checked) TACH[c.dataset.tach] = 1; else delete TACH[c.dataset.tach]; LS.set("cs_tach", TACH); if (navigator.vibrate) navigator.vibrate(15); suave(vSuper); });
   $("#sreset").onclick = () => { TACH = {}; LS.set("cs_tach", TACH); vSuper(); };
@@ -682,7 +682,7 @@ function modalAgendar(id) {
     `DTSTART;VALUE=DATE:${ymd(d0)}`, `DTEND;VALUE=DATE:${ymd(d1)}`, rrule, `SUMMARY:🛒 ${tit.replace(/[,;]/g, " ")}`, `DESCRIPTION:${desc.replace(/[,;]/g, " ").replace(/\n/g, "\\n")}`,
     "BEGIN:VALARM", "TRIGGER:-PT15H", "ACTION:DISPLAY", "DESCRIPTION:Hoy hay descuento en el súper", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-  openModal(`<h2>📅 Agendar este descuento</h2><p><b>${esc(tit)}</b><br><span class="sub">Todos los ${pr.dias.length === 7 ? "días" : pr.dias.map(d => DIAS[d].toLowerCase()).join(", ")} hasta el ${pr.hasta.split("-").reverse().join("/")}, con un aviso la noche anterior.</span></p>
+  openModal(`<h2>${ic("calendar")} Agendar este descuento</h2><p><b>${esc(tit)}</b><br><span class="sub">Todos los ${pr.dias.length === 7 ? "días" : pr.dias.map(d => DIAS[d].toLowerCase()).join(", ")} hasta el ${pr.hasta.split("-").reverse().join("/")}, con un aviso la noche anterior.</span></p>
     <div class="sharebtns"><a class="btn" href="${gurl}" target="_blank" rel="noopener">Google Calendar</a><a class="btn sec" href="${url}" download="descuento-${pr.id}.ics">Calendario del celular (iPhone u otros)</a></div>
     <p class="sub" style="margin-top:10px">En el celular, abrí el archivo que se descarga y tocá «Agregar».</p>`);
 }
@@ -690,7 +690,7 @@ function modalAgendar(id) {
 function vComparar() {
   setTab("comparar");
   const ps = CMP.map(id => BY[id]).filter(Boolean);
-  if (!ps.length) { $("#view").innerHTML = `<div class="wrap"><section class="blk first"><h1>${ic("scale")} Comparar productos</h1><div class="cv"><div class="empty" style="padding:40px">Abrí un producto y tocá <b>«⚖️ Comparar»</b> (en «⋯ Más opciones») para sumarlo acá (hasta 4).<br><br><a class="btn" href="#buscar">Buscar productos</a></div>${ayudaVacia("cmp")}</div></section></div>`; cmpBar(); return; }
+  if (!ps.length) { $("#view").innerHTML = `<div class="wrap"><section class="blk first"><h1>${ic("scale")} Comparar productos</h1><div class="cv"><div class="empty" style="padding:40px">Abrí un producto y tocá <b>«Comparar»</b> (en «⋯ Más opciones») para sumarlo acá (hasta 4).<br><br><a class="btn" href="#buscar">Buscar productos</a></div>${ayudaVacia("cmp")}</div></section></div>`; cmpBar(); return; }
   const rows = ps.map(p => { const b = best(p); let bp = null; for (const o of p.offers) for (const c of chans(o)) { const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; } return { p, b, bp, u: perUnit(p, b.v), of: p.offers.find(o => o.promo || o.promoo) }; });
   // por kilo/litro/unidad: solo entre los que se miden igual; el más barato de cada medida es la referencia
   const minV = Math.min(...rows.map(r => r.b.v)), minU = {}, ref = {};
@@ -726,7 +726,7 @@ function vComparar() {
 async function instalar() {
   if (INSTALL) { INSTALL.prompt(); await INSTALL.userChoice; INSTALL = null; return; }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  openModal(`<h2>📲 Instalar SuperBarato</h2><p>Queda un ícono en la pantalla de tu celular, abre más rápido y podés ver tu carrito aunque no tengas señal en el súper.</p>
+  openModal(`<h2>${ic("download")} Instalar SuperBarato</h2><p>Queda un ícono en la pantalla de tu celular, abre más rápido y podés ver tu carrito aunque no tengas señal en el súper.</p>
     ${ios ? `<ol class="steps"><li>Abrí esta página en <b>Safari</b>.</li><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elegí <b>«Agregar a inicio»</b> y tocá <b>Agregar</b>.</li></ol>`
       : `<ol class="steps"><li>Abrí el menú del navegador (los tres puntitos <b>⋮</b>).</li><li>Tocá <b>«Instalar app»</b> o <b>«Agregar a la pantalla principal»</b>.</li><li>Confirmá con <b>Instalar</b>.</li></ol>`}
     <div class="mfoot"><span></span><button class="btn" data-close>Entendido</button></div>`);
