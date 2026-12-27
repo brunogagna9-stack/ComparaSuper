@@ -665,7 +665,7 @@ test("guías para Google: «Precio de la yerba hoy» con productos reales, «Có
   await expect(page.locator("main")).toContainText("Buen precio");
   await page.goto("#inicio"); await listo(page);
   await expect(page.locator("footer.site a[href='como-calculamos.html']")).toHaveCount(1);
-  await expect(page.locator("footer.site .ffam a")).toHaveAttribute("href", "https://kyranohard.com.ar/");
+  await expect(page.locator("footer.site .ffam a[href*='kyranohard']")).toHaveAttribute("href", "https://kyranohard.com.ar/");   // mejoras 27/12 · 8: el pie suma los links a las guías
 });
 
 /* ---------- auditoría 18/12 (ayudante s-web) ---------- */

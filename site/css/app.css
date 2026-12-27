@@ -1658,8 +1658,8 @@ header.site :focus-visible,.hero2 :focus-visible,.win :focus-visible{outline-col
 .qsug button:focus,.qsug a:focus,.hmenu a:focus-visible{box-shadow:inset 0 0 0 2px var(--gtx)}
 /* 4) celular: el aviso amarillo en un renglón (lo de «hace N días», en «Ver más») y el encabezado algo más bajo */
 @media (max-width:640px){
-  #view > .avisodatos{padding:4px 4px 4px 12px;text-align:left}
-  .avisodatos summary{flex-wrap:nowrap;justify-content:flex-start}
+  #view > .avisodatos{padding:4px 4px 4px 46px}   /* 46 = lo que ocupa la × a la derecha: el texto sigue centrado */
+  .avisodatos summary{flex-wrap:nowrap}
   .avisodatos summary>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .avisodatos details[open] summary>span:first-child{white-space:normal}
   .avisodatos .avl{display:none}
