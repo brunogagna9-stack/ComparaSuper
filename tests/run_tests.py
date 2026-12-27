@@ -807,6 +807,115 @@ def test_navegacion_letra_foco_y_fotos():
     pi = app.split("function prodImg(p, cls) {")[1].split("\n}")[0]
     assert 'data-e="${e}"' in pi and 'onload="fotoOk(this)"' in pi and "window.fotoOk = img =>" in app
     assert '<span class="avl"> (hace ${atraso} días)' in app
+def test_mejora8_veredicto_igual_en_paginas_y_web():
+    """mejoras 27/12 · 8 y 11: las páginas a las que llega la gente desde Google (/p/ y /precios/) dicen si el precio está
+    bien, con la misma regla y la misma frase corta que la ficha de la web (veredicto y verTxt de app.js)."""
+    import subprocess, regla_precio as RP
+    casos = [{"hab": [1000, 30], "ahora": 880, "oferta": False}, {"hab": [1000, 30], "ahora": 1080, "oferta": False},
+             {"hab": [1000, 19], "ahora": 1020, "oferta": False}, {"hab": [4800, 30, 1], "ahora": 4800, "oferta": False},
+             {"hab": [4800, 30, 0], "ahora": 4790, "oferta": True}, {"hab": [1000, 30], "ahora": 950, "oferta": False},
+             {"hab": [1000, 30], "ahora": 1050, "oferta": False}, {"hab": [1000, 30], "ahora": 1045, "oferta": False},
+             {"hab": [1000, 30], "ahora": 1125, "oferta": False}, {"hab": [0, 30], "ahora": 900, "oferta": False}, {"hab": None, "ahora": 900, "oferta": False}]
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "c.json"; f.write_text(json.dumps(casos), encoding="utf-8")
+        js = json.loads(subprocess.run(["node", str(ROOT / "tests/regla/veredicto.mjs"), str(f)], capture_output=True, text=True, check=True).stdout)
+    for c, j in zip(casos, js):
+        v = RP.veredicto(c["hab"], c["ahora"])
+        if j is None:
+            assert v is None, c; continue
+        t, k = RP.veredicto_txt(v, c["oferta"])
+        assert k == j[1] and t == j[0].replace("$\xa0", "$").replace("$ ", "$"), (c, t, j)   # la web pone «$ 4.800», las páginas «$4.800»
+    assert "habitual" not in json.dumps(js)   # la frase vieja repetía «habitual» dos veces
+    assert RP.veredicto_txt(RP.veredicto([1000, 30], 880))[0] == "<b>Buen precio:</b> 12% menos que lo normal en el último mes ($1.000)"
+    assert "últimos 19 días" in RP.veredicto_txt(RP.veredicto([1000, 19], 1020))[0]   # con menos de 4 semanas no dice «el último mes»
+
+
+def test_mejora8_paginas_y_guias_enlazadas():
+    """mejoras 27/12 · 8: las páginas /p/ y las 10 guías «Precio de … hoy» tienen enlaces que Google puede seguir."""
+    import re, make_pages as MP, make_guias as MG
+    # la portada enlaza todas las guías (antes solo la de yerba) y cada guía siempre tiene página
+    idx = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    for a, *_ in MG.GUIAS:
+        assert f'href="precios/{a}.html"' in idx, a
+    assert MG.enlaces_guias("", "yerba").count("<a ") == len(MG.GUIAS) - 1 and "yerba.html" not in MG.enlaces_guias("", "yerba")
+    g = (ROOT / "scripts/make_guias.py").read_text(encoding="utf-8")
+    assert "indexar=False" in g   # con pocos productos la guía existe igual (sin indexar), así el enlace no da error
+    assert "guias_pie(prefijo)" in (ROOT / "scripts/make_descuentos.py").read_text(encoding="utf-8")
+    # las tarjetas de la web enlazan p/<código>.html con el mismo mínimo de comercios con que se arman las páginas
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    assert int(re.search(r"\bPAG_MIN = (\d+)", app).group(1)) == MP.MIN_COMERCIOS
+    assert "${nomA(p, conTam(p))}" in app and 'closest("a.plink")) e.preventDefault()' in app
+    # guía y parecidos de cada página
+    mk = lambda i, n, cat, k: {"id": i, "name": n, "cat": cat, "offers": [{"s": f"s{j}"} for j in range(k)]}
+    prods = [mk("1", "Yerba Playadito 1 kg", "almacen", 9), mk("2", "Yerba Taragui 500 g", "almacen", 8), mk("3", "Yerba Amanda 1 kg", "almacen", 7),
+             mk("4", "Galletitas Oreo 118 g", "almacen", 9), mk("5", "Galletitas Toddy 200 g", "almacen", 6), mk("6", "Mate cocido saquitos", "almacen", 6)]
+    guia, par = MP.enlaces_entre_paginas(prods)
+    assert guia["1"] == ("yerba", "la yerba") and "4" not in guia and "6" not in guia   # «mate cocido» no es yerba
+    assert [x["id"] for x in par["1"]] == ["2", "3"] and [x["id"] for x in par["4"]] == ["5"] and par["6"] == []
+
+
+def test_mejora10_portada_sin_esperar_el_catalogo():
+    """mejoras 27/12 · 10: el archivo chico de portada (scripts/make_inicio.py) tiene lo que la portada muestra en
+    «Ofertas destacadas» y «Lo más buscado»: con las funciones de la propia web (tests/regla/inicio.mjs) elige los mismos
+    productos que con el catálogo entero, sin cadenas sacadas y sin las que en CABA no se ven. Y pesa poco."""
+    import subprocess, gzip, make_inicio as MI, regla_precio as RP
+    from build_data import descolumnar
+    src = ROOT / "site/data/products.json"
+    d = json.loads(src.read_text(encoding="utf-8"))
+    assert len(MI.canasta_de_app()) >= 10   # la lista de búsquedas se lee de app.js (una sola fuente)
+    with tempfile.TemporaryDirectory() as td:
+        for f in ("products.json", "sucursales.json", "sucursales_extra.json"):   # con las sucursales, como al publicar
+            (Path(td) / f).write_text((ROOT / "site/data" / f).read_text(encoding="utf-8"), encoding="utf-8")
+        out, n = MI.armar(td, MI.canasta_de_app())
+        assert n <= 2 * (MI.N_OFERTAS + MI.N_CANASTA * len(MI.canasta_de_app())), n
+        assert len(gzip.compress(out.read_bytes(), 9)) < 20_000, "el archivo de portada tiene que ser chico"
+        regionales = ",".join(sorted(RP.contexto_caba(d)[2]))
+        for fuera in ("", regionales):
+            r = json.loads(subprocess.run(["node", str(ROOT / "tests/regla/inicio.mjs"), str(src), str(out), fuera], capture_output=True, text=True, check=True).stdout)
+            assert r["ofertas"][0] == r["ofertas"][1] and len(r["ofertas"][0]) == min(8, len(r["ofertas"][1])), (fuera, r["ofertas"])
+            assert r["canasta"][0] == r["canasta"][1] and r["canasta"][0], (fuera, r["canasta"])
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    assert 'fetch(DIR() + "inicio.json")' in app and "destacadasTodas(L)" in app and "canasta(L)" in app
+    wf = (ROOT / ".github/workflows/publicar.yml").read_text(encoding="utf-8")
+    assert wf.count("python3 scripts/make_inicio.py") == 2   # al publicar y en las pruebas
+
+
+def test_mejora10_sin_senal_abre_lo_guardado():
+    """mejoras 27/12 · 10: sin señal (o con «una rayita») la página principal y el código se abren desde lo guardado
+    (StaleWhileRevalidate) y no esperan a la red; si se publicó una versión nueva, la web lo avisa."""
+    sw = (ROOT / "site/sw.js").read_text(encoding="utf-8")
+    assert 'VERSION = "cs-v18"' in sw   # versión de caché nueva, para que se instale el service worker nuevo
+    i = sw.index("new StaleWhileRevalidate({ cacheName: APP")
+    assert "raiz(url)" in sw[sw.rfind("registerRoute(", 0, i):i] and "woff2" in sw[sw.rfind("registerRoute(", 0, i):i]
+    assert "networkTimeoutSeconds: 2," in sw and "networkTimeoutSeconds: 3.5" not in sw
+    assert 'c.postMessage({ t: "nueva" })' in sw
+    assert 'e.data.t === "nueva") nuevaVer()' in (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+
+
+def test_mejora13_iconos_de_linea():
+    """mejoras 27/12 · 13: los íconos que más se ven (categorías del inicio, etiquetas de oferta y de descuento,
+    ficha del producto, carrito, ubicación) son íconos de línea del sprite y no emojis; cada ícono pedido existe."""
+    import re
+    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    js = {f: (ROOT / "site/js" / f).read_text(encoding="utf-8") for f in ("app.js", "secciones.js")}
+    hay = set(re.findall(r'<symbol id="i-([\w-]+)"', html))
+    usados = set()
+    for t in js.values():
+        usados |= set(re.findall(r'\bic\("([\w-]+)"\)', t))
+    cic = re.search(r"const CIC = \{(.*?)\};", js["app.js"]).group(1)
+    chips = next(l for l in js["app.js"].split("\n") if l.startswith("const canalChips"))   # chips de «Dónde comprar»
+    usados |= set(re.findall(r'\["[a-z]+", "[^"]+", "([\w-]+)"\]', chips))
+    usados |= set(re.findall(r':\s*"([\w-]+)"', cic))
+    assert usados - hay == set(), usados - hay
+    for k in ("bebes_mascotas", "limpieza", "perfumeria", "bebidas", "lacteos", "almacen", "otros"):
+        assert f"{k}:" in cic, k
+    app = js["app.js"]
+    app = app[:app.index("function vConviene(")] + app[app.index("function bindPlanner("):]   # ¿Dónde conviene? no se tocó
+    assert '<span class="e" aria-hidden="true">${catIc(c)}</span>' in app
+    for emo in ("🏷️ ${esc(", "💳 Hoy", "🛒 Online", "🏬 En el local", "📍 Cerca de", "⚠️ Desactualizado"):
+        assert emo not in app, emo
+    assert '<span class="lg-ic" aria-hidden="true"><svg class="ic">' in html
+
 
 if __name__ == "__main__":
     fails = 0

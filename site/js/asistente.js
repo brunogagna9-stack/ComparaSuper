@@ -15,9 +15,9 @@ const tiendas = pr => pr.stores.map(x => ST[x] ? ST[x].name : x[0].toUpperCase()
 function conFecha(r) {
   const hoyAR = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), dias = Math.round((new Date(hoyAR) - new Date(D.updated)) / 864e5);
   const on = D.online_updated && D.online_updated !== D.updated ? `; los online, del ${fdm(D.online_updated)}` : "";
-  return `${r}<div class="sub" style="margin-top:6px">📅 Precios de las sucursales del ${fdm(D.updated)}${on}.${dias >= 2 ? " Pueden haber cambiado." : ""}</div>`;
+  return `${r}<div class="sub" style="margin-top:6px">📅 Precios de los locales del ${fdm(D.updated)}${on}.${dias >= 2 ? " Pueden haber cambiado." : ""}</div>`;
 }
-const DATOS = () => `Los precios de las sucursales son del <b>${fdm(D.updated)}</b> y salen de la <b>base oficial SEPA</b>, donde las cadenas informan sus precios.${D.online_updated ? ` Los de las tiendas online son del <b>${fdm(D.online_updated)}</b>.` : ""} Los descuentos de bancos y billeteras se revisaron el ${fdm(P.relevado)} y cada uno dice su fuente. Se actualiza todos los días. <a href="#nosotros-datos">Más sobre de dónde salen los precios</a>`;
+const DATOS = () => `Los precios de los locales son del <b>${fdm(D.updated)}</b> y salen de la <b>base oficial SEPA</b>, donde las cadenas informan sus precios.${D.online_updated ? ` Los de las tiendas online son del <b>${fdm(D.online_updated)}</b>.` : ""} Los descuentos de bancos y billeteras se revisaron el ${fdm(P.relevado)} y cada uno dice su fuente. Se actualiza todos los días. <a href="#nosotros-datos">Más sobre de dónde salen los precios</a>`;
 /* preguntas frecuentes: van antes que todo porque usan palabras (tope, reintegro, comprar) que confundirían a la búsqueda */
 const BOT_FAQ = [
   [/(que es|que significa|como funciona|no entiendo|explica).*(tope|reintegro|devolucion)|^(el |que )?(tope|reintegro)$/, () => `<b>Reintegro</b>: el descuento no se resta en la caja; te lo devuelven después, en tu cuenta o en el resumen de la tarjeta.<br><b>Tope</b>: es lo máximo que te devuelven. Ejemplo: 20% con tope de $ 10.000. Si gastás $ 50.000, te devuelven $ 10.000. Si gastás $ 100.000, te siguen devolviendo $ 10.000 (no $ 20.000). Por eso conviene no pasar de $ 50.000.<br>Cada descuento dice si es en la caja o con reintegro, y su tope. <a href="descuentos/">Ver los descuentos de hoy →</a>`],
@@ -25,7 +25,7 @@ const BOT_FAQ = [
   [/gratis|cobran|es pago|cuesta (usar|la pagina)|(hay que|tengo que) pagar (para|por) (usar|entrar)/, () => `Sí, SuperBarato es <b>gratis</b>. No hace falta registrarse para ver precios ni descuentos. Solo pedimos una cuenta si querés que te avisemos cuando baja un producto.`],
   [/(puedo|se puede) (comprar|pedir|encargar)( (aca|desde|en) (la |esta )?(pagina|web|app))?$|hacen (envios|delivery)|venden ustedes|me lo (traen|mandan)/, () => `No vendemos nada: <b>solo comparamos precios</b>. Para comprar, andá al súper o entrá a su tienda online. En la ficha de cada producto con precio online hay un botón para verlo en esa tienda.`],
   [/hablar con (alguien|una persona|un humano)|persona real|humano|contacto|contactar|(mail|correo|telefono|whatsapp) de (ustedes|superbarato)|queja/, () => `Soy un asistente automático. Para hablar con una persona, escribí a <a href="mailto:contacto@superbarato.com.ar">contacto@superbarato.com.ar</a> o dejá tu mensaje en <a href="#sugerencias">Sugerencias</a>.`],
-  [/horario|a que hora|\b(abre|cierra|atiende)n?\b|esta abierto|direccion de|donde queda/, () => `No tenemos los horarios ni la dirección exacta de cada sucursal. En el <a href="#mapa">Mapa</a> ves los comercios cerca tuyo; el horario está en la página de cada cadena.`],
+  [/horario|a que hora|\b(abre|cierra|atiende)n?\b|esta abierto|direccion de|donde queda/, () => `No tenemos los horarios ni la dirección exacta de cada local. En el <a href="#mapa">Mapa</a> ves los comercios cerca tuyo; el horario está en la página de cada cadena.`],
   [/(cual|que) (es el )?(super|supermercado|comercio)( es)? (mas barato|mas economico|conviene)|(super|supermercado) mas (barato|economico)|canasta/, () => botCanasta()],
   [/que es (super ?barato|esta (pagina|web|app))|para que sirve|como funciona (la pagina|esto|esta pagina|super ?barato)/, () => `SuperBarato compara gratis los precios de ${D.stores.filter(s => !s.viejo).length} comercios (${esc(D.region || "tu zona")}) y los descuentos de bancos y billeteras, para que sepas dónde te conviene comprar. No vendemos nada. <a href="#como">Cómo funciona</a>`],
 ];
@@ -39,7 +39,7 @@ const BOT_TEMAS = [
   [/oscuro|claro|tema|color de la pagina/, () => `Arriba tenés el botón <b>Modo Oscuro / Modo Claro</b> para cambiar los colores.`],
   [/vista|columna|lista de productos|iconos/, () => `En <a href="#buscar">Productos</a> el botón <b>«Ver»</b> cambia entre íconos grandes, íconos chicos o lista.`],
   [/de donde|datos|fuente|confiable|oficial/, DATOS],
-  [/envio|online|delivery|a domicilio/, () => `Mostramos el precio <b>online</b> de cada cadena aparte del de la sucursal. El envío se suma en <a href="#conviene">¿Dónde conviene?</a>.`],
+  [/envio|online|delivery|a domicilio/, () => `Mostramos el precio <b>online</b> de cada cadena aparte del precio en el local. El envío se suma en <a href="#conviene">¿Dónde conviene?</a>.`],
   [/oferta|2x1|3x2|2da|segunda unidad/, () => `En <a href="#ofertas">Ofertas</a> están todas las ofertas vigentes de los comercios (2x1, 2da al 70%, etc.). Al sumar una al carrito te avisa cuántas unidades llevar.`],
 ];
 /* electro y hogar: van a su rubro, así «heladera» no trae desodorantes ni accesorios */

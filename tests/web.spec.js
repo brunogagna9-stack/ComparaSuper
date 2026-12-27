@@ -233,7 +233,7 @@ test("asistente: entiende preguntas naturales, usa la ficha abierta y no inventa
   expect(await pregunta("Comparame yerba playadito y yerba taragui")).toContain("para comparar");
   expect(await pregunta("agregá yerba al carrito")).toContain("no agrego nada hasta que toques");
   // respuestas claras: fecha de los precios, rubro correcto, enlaces a descuentos y preguntas frecuentes
-  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de las sucursales del");
+  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de los locales del");
   const hel = await pregunta("¿Cuánto sale una heladera?");
   expect(hel).toContain("#c-e-heladeras"); expect(hel).not.toMatch(/[Dd]esodorante/);
   expect(await pregunta("¿Qué descuentos hay con Mercado Pago?")).toContain('href="descuentos/mercado-pago.html"');
@@ -441,10 +441,25 @@ test("el aviso amarillo de precios de sucursales queda centrado", async ({ page 
 test("el inicio muestra categorías y productos (ofertas y lo más buscado) cuando cargan los precios", async ({ page }) => {
   await page.goto("#inicio"); await listo(page);
   await expect(page.locator(".icat")).toHaveCount(6);
+  await expect(page.locator(".icat .e svg.ic")).toHaveCount(6);   // mejoras 27/12 · 13: íconos de línea, no emojis
   await expect(page.locator("#ifil-ofertas .prod").first()).toBeVisible();
   await expect(page.locator("#ifil-canasta .prod").first()).toBeVisible();
   await page.locator(".icat").first().click();
   await expect(page).toHaveURL(/#c-/);
+});
+
+// mejoras 27/12 · 10: la portada dibuja «Ofertas destacadas» y «Lo más buscado» con el archivo chico data/inicio.json
+// (scripts/make_inicio.py), sin esperar el catálogo: se prueba con el catálogo bloqueado.
+test.describe("portada sin esperar el catálogo", () => {
+  test.use({ serviceWorkers: "block" });
+  test("las ofertas y lo más buscado salen con el archivo chico de portada", async ({ page, context }) => {
+    test.skip(!require("fs").existsSync(path.join(__dirname, "../site/data/inicio.json")), "falta data/inicio.json (scripts/make_inicio.py)");
+    await context.route(/\/data\/products(-top)?\.json/, r => r.abort());
+    await page.goto("#inicio");
+    await expect(page.locator("#ifil-ofertas .prod").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("#ifil-canasta .prod").first()).toBeVisible();
+    expect(await page.evaluate(() => READY)).toBe(false);   // el catálogo no llegó: salieron del archivo chico
+  });
 });
 
 test("en la ficha, cada precio dice de qué día es y «¿Precio mal?» manda el aviso a la planilla sin publicarlo", async ({ page }) => {
@@ -515,7 +530,7 @@ test("electro y hogar va aparte: banner en el inicio, su propio apartado, y no s
 test("la tarjeta de la lista y la ficha dicen lo mismo del precio", async ({ page }) => {
   await page.goto("#inicio"); await listo(page);
   const id = await page.evaluate(() => D.products.find(p => p.offers.length >= 2 && !p.offers.some(o => o.anom)).id);
-  for (const [f, buen, ficha] of [[0.8, true, /Buen precio/], [1, false, /Precio normal/], [1.25, false, /Más caro que lo habitual/]]) {
+  for (const [f, buen, ficha] of [[0.8, true, /Buen precio/], [1, false, /Precio normal/], [1.25, false, /Más caro que lo normal/]]   // mejoras 27/12 · 11: frase más corta) {
     // como texto: BY, best, stFilter y card son de la web (igual que la prueba de las fichas)
     const r = await page.evaluate(`(() => {
       const p = BY[${JSON.stringify(id)}], b = best(p, stFilter()); p.hab = [b.v / ${f}, 30];
@@ -658,7 +673,7 @@ test("asistente: recuerda la última búsqueda («¿y en …?»), entiende canti
   await page.goto("#inicio"); await listo(page);
   await page.evaluate(`lib("js/asistente.js")`);
   const pregunta = async q => page.evaluate(`botResponder(${JSON.stringify(q)})`);
-  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de las sucursales del");
+  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de los locales del");
   const tienda = await page.evaluate(`ST[ULT.ps.flatMap(p => p.offers.map(o => o.s)).find(s => ST[s])].name`);
   expect(await pregunta(`¿y en ${tienda}?`)).toContain(`en <b>${tienda.replace(/&/g, "&amp;")}</b>`);   // antes: la ficha de la cadena, sin la leche
   expect(await pregunta("3 leches")).toContain("Para 3 unidades del primero");
