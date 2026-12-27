@@ -994,7 +994,7 @@ function vInicio() {
   <div class="wrap">
     <div class="hmov"><p>Compará el súper antes de salir · ${D.stores.length} comercios · Gratis</p><a class="btn hmov-b" href="#pagos" data-semana>${ic("credit-card")} Descuentos con tu banco, día por día</a></div>
     <nav class="atajos" aria-label="Accesos rápidos">
-      <a href="#conviene">${ic("chart-column")}<span><b>¿Dónde conviene?</b><small>Tu compra completa, más barata</small></span></a>
+      <a href="#conviene">${ic("chart-column")}<span><b>Mi compra</b><small>Dónde sale más barata toda tu compra</small></span></a>
       <a href="#" data-scan>${ic("scan-barcode")}<span><b>Escanear</b><small>El código de barras, en el súper</small></span></a>
       <a href="#pagos">${ic("credit-card")}<span><b>Descuentos</b><small>Bancos y billeteras de cada día</small></span></a>
       <a href="#comparar">${ic("scale")}<span><b>Comparar</b><small>Productos lado a lado</small></span></a>
@@ -1526,7 +1526,7 @@ function vPagos() {
     </div>
     <h2 style="font-size:18px;margin:18px 0 10px">${DIAS[day]}${day === HOY ? " (hoy)" : ""}: ${list.length} ${list.length === 1 ? "descuento" : "descuentos"}</h2>
     <p class="sub" id="pcuenta">${S.pstore || S.pmine || S.ptipo || misOn() ? `Con los filtros que elegiste. Sin filtros hay ${cuentaTxt(promosDia(day, promoCerca), CERCA)}.` : `${cuentaTxt(list, CERCA)}.`}</p>
-    ${list.length ? `<details class="acumleg"><summary><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> ¿Qué significa «se acumula»?</summary><p>Indica si el descuento del banco o la billetera <b>se suma a las ofertas del propio súper</b> (2x1, 2.ª unidad al 70%, precios rebajados). Si <b>no se acumula</b>, en los productos que ya están en oferta pagás el precio de oferta o el de lista con el descuento, no las dos cosas. En «¿Dónde conviene mi compra?» ya lo tenemos en cuenta.</p><p>«Se suma a otros descuentos de bancos» quiere decir que las bases solo hablan de otros descuentos bancarios o de MODO, sin aclarar nada sobre las ofertas del súper. Debajo de cada aviso figura la frase de las bases en que nos basamos y el enlace para leerlas. Si dice «sin datos», conviene mirar las bases antes de pagar.</p><p>Aparte de eso, <b>dos descuentos por medio de pago nunca se suman</b> en una misma compra: pagás con un solo medio.</p></details>` : ""}
+    ${list.length ? `<details class="acumleg"><summary><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> ¿Qué significa «se acumula»?</summary><p>Indica si el descuento del banco o la billetera <b>se suma a las ofertas del propio súper</b> (2x1, 2.ª unidad al 70%, precios rebajados). Si <b>no se acumula</b>, en los productos que ya están en oferta pagás el precio de oferta o el de lista con el descuento, no las dos cosas. En «Mi compra» ya lo tenemos en cuenta.</p><p>«Se suma a otros descuentos de bancos» quiere decir que las bases solo hablan de otros descuentos bancarios o de MODO, sin aclarar nada sobre las ofertas del súper. Debajo de cada aviso figura la frase de las bases en que nos basamos y el enlace para leerlas. Si dice «sin datos», conviene mirar las bases antes de pagar.</p><p>Aparte de eso, <b>dos descuentos por medio de pago nunca se suman</b> en una misma compra: pagás con un solo medio.</p></details>` : ""}
     <div class="plist">${list.map(promoCard).join("") || `<div class="empty">No hay beneficios para ese día con esos filtros.</div>`}</div>
 
     <h2 style="font-size:18px;margin:30px 0 10px">La semana de un vistazo <span class="sub" style="font-weight:500">· mayor descuento de cada día${S.ptipo ? " (" + esc(P.tipos[S.ptipo]) + ")" : ""}</span></h2>
@@ -1774,7 +1774,7 @@ function vConviene() {
   if (cambio && firma(PLAN) === cc) { desdeCarrito(); toast("Actualizamos la lista con los cambios de tu carrito"); }
   const items = itemsOf(PLAN);
   const day = S.lday;
-  const head = `<div class="toolbar"><div><h1>📊 ¿Dónde conviene mi compra?</h1><span class="sub">Te decimos en qué comercio te sale más barata toda tu compra. Lo que cambies acá no toca tu carrito.</span>${vConviene.auto && items.length ? `<div class="note ok" style="margin-top:8px">${ic("check")} Usamos los productos de tu carrito. Podés sumar o sacar acá.</div>` : ""}<div class="chips" style="margin-top:10px">${misChip()}</div>${cambio && firma(PLAN) !== firma(LISTA) ? `<div class="note" id="ccambio" style="margin-top:8px">🛒 Tu carrito cambió desde que armaste esta lista. <button class="btn sec sm" id="ccact">Actualizar con mi carrito</button></div>` : ""}</div></div>`;
+  const head = `<div class="toolbar"><div><h1>📊 Mi compra: dónde conviene</h1><span class="sub">Te decimos en qué comercio te sale más barata toda tu compra. Lo que cambies acá no toca tu carrito.</span>${vConviene.auto && items.length ? `<div class="note ok" style="margin-top:8px">${ic("check")} Usamos los productos de tu carrito. Podés sumar o sacar acá.</div>` : ""}<div class="chips" style="margin-top:10px">${misChip()}</div>${cambio && firma(PLAN) !== firma(LISTA) ? `<div class="note" id="ccambio" style="margin-top:8px">🛒 Tu carrito cambió desde que armaste esta lista. <button class="btn sec sm" id="ccact">Actualizar con mi carrito</button></div>` : ""}</div></div>`;
   const editor = `<section class="box"><div class="blk-h"><h2>Productos a comparar <span class="sub" style="font-weight:500">· ${items.length}</span></h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${Object.keys(LISTA).length ? `<button class="btn sec sm" id="fromcart">⬇️ Traer mi carrito</button>` : ""}<button class="btn sec sm" type="button" data-pegar>📋 Pegar una lista</button>${items.length ? `<button class="btn sec sm" id="tocart">🛒 Enviar al carrito</button><button class="btn sec sm" id="pclear">Vaciar</button>` : ""}</div></div>
     <div class="psearch"><input id="pq" type="search" placeholder="Sumá un producto: leche, yerba, aceite…" autocomplete="off" aria-label="Buscar producto para sumar"><div class="pres" id="pres" hidden></div></div>
@@ -2035,7 +2035,7 @@ async function openProduct(id) {
           ${q ? `<div class="incart"><span>En tu carrito${PREF[id] ? ` (${esc(ST[PREF[id]].name)})` : ""}:</span> ${addCtl(id)}</div>` : `<button class="btn" data-inc="${id}">${ic("shopping-cart")} Agregar al carrito</button>`}
           <div class="pmas"><button class="btn sec" id="pmasb" type="button" aria-expanded="${!!openProduct.menu}" aria-controls="pmenu">${ic("ellipsis")} Más opciones</button>
           <div class="pmenu" id="pmenu" ${openProduct.menu ? "" : "hidden"}>
-          <button type="button" data-plan="${id}">${ic("chart-column")} Sumar a ¿Dónde conviene?</button>
+          <button type="button" data-plan="${id}">${ic("chart-column")} Sumar a Mi compra</button>
           <button type="button" id="watch">${ic("bell")} ${watching ? "Avisando si baja (tocá para quitar)" : "Avisarme si baja"}</button>
           <button type="button" data-cmp="${id}">${CMP.includes(id) ? ic("check") + " En comparación" : ic("scale") + " Comparar"}</button>
           <a id="pwa" target="_blank" rel="noopener" href="#">${ic("message-circle")} Mandar por WhatsApp</a>
@@ -2434,7 +2434,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-ticket]")) { e.preventDefault(); scanStop(); if (!$("#bsheet").hidden) masShow(false); conTicket(() => window.modalTicket()); return; }
   const cn = e.target.closest("[data-canal]"); if (cn) { S.canal = cn.dataset.canal; route(); return; }
   if (e.target.closest("[data-canasta]")) { e.preventDefault(); canasta().forEach(({ p }) => (PLAN[p.id] = PLAN[p.id] || 1)); savePlan(); toast("Canasta básica cargada para comparar"); location.hash === "#conviene" ? route() : (location.hash = "conviene"); return; }
-  const pl = e.target.closest("[data-plan]"); if (pl) { const id = pl.dataset.plan; PLAN[id] = (PLAN[id] || 0) + 1; savePlan(); if (pl.hasAttribute("data-replan")) vConviene(); const h = qtyHint(BY[id], PLAN[id]); toast(`Sumado a ¿Dónde conviene mi compra? 📊 (${PLAN[id]})${h ? " · " + h : ""}`, h ? 5500 : 4500); return; }
+  const pl = e.target.closest("[data-plan]"); if (pl) { const id = pl.dataset.plan; PLAN[id] = (PLAN[id] || 0) + 1; savePlan(); if (pl.hasAttribute("data-replan")) vConviene(); const h = qtyHint(BY[id], PLAN[id]); toast(`Sumado a Mi compra 📊 (${PLAN[id]})${h ? " · " + h : ""}`, h ? 5500 : 4500); return; }
   const so = e.target.closest("[data-sort]"); if (so) { S.sort = so.dataset.sort; S.cat = ""; S.q = ""; }
 });
 document.addEventListener("keydown", e => {
@@ -2619,7 +2619,7 @@ function abrirMisComercios() {
   const grupos = [["super", "Supermercados"], ["mayorista", "Mayoristas"], ["app", "Apps de compra"]];
   const orden = (a, b) => (cerca.includes(b.id) - cerca.includes(a.id)) || a.name.localeCompare(b.name, "es");
   const fila = st => `<label class="wchip"><input type="checkbox" value="${st.id}" ${FAV.has(st.id) ? "checked" : ""}>${badge("s", st.id, st.name, st.color, st.sigla)}<span>${esc(st.name)}${CERCA && CERCA[st.id] ? `<small>${kmTxt(CERCA[st.id].d)}</small>` : ""}${st.viejo ? "<small>precios desactualizados</small>" : ""}</span></label>`;
-  openModal(`<h2>${ic("store")} Mis comercios</h2><p class="sub">Elegí dónde comprás o te queda cómodo ir. Las búsquedas, las ofertas, los descuentos y «¿Dónde conviene?» van a mostrar solo esos comercios (podés ver todos con un toque en cada sección).</p>
+  openModal(`<h2>${ic("store")} Mis comercios</h2><p class="sub">Elegí dónde comprás o te queda cómodo ir. Las búsquedas, las ofertas, los descuentos y «Mi compra» van a mostrar solo esos comercios (podés ver todos con un toque en cada sección).</p>
     ${grupos.map(([t, n]) => { const xs = D.stores.filter(s => (s.tipo || "super") === t).sort(orden); return xs.length ? `<h3 class="misg">${n}</h3><div class="wchips st">${xs.map(fila).join("")}</div>` : ""; }).join("")}
     <div class="mfoot"><button class="btn sec sm" id="mcall">Usar todos</button><button class="btn" id="mcsave">Guardar</button></div>`);
   $("#mcsave").onclick = () => {

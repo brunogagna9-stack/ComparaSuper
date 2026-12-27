@@ -57,7 +57,7 @@
       ]
     },
     {
-      "name": "¿Dónde conviene?",
+      "name": "Mi compra",
       "url": "./#conviene",
       "icons": [
         {
@@ -95,7 +95,7 @@
       "sizes": "1080x2340",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "¿Dónde conviene mi compra?"
+      "label": "Mi compra: dónde conviene"
     },
     {
       "src": "img/capturas/pc-inicio.png",

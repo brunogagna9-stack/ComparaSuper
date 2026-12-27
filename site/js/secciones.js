@@ -566,7 +566,7 @@ async function wizard(paso) {
   } else {
     const cerca = CERCA ? Object.keys(CERCA) : [];
     const lista = [...D.stores].sort((a, b) => (cerca.includes(b.id) - cerca.includes(a.id)) || a.name.localeCompare(b.name, "es"));
-    openModal(`${head(3)}<h2>3. ¿En qué comercios comprás?</h2><p class="sub">Las búsquedas, ofertas, descuentos y «¿Dónde conviene?» van a mostrar solo esos (con un toque ves todos). Si no elegís ninguno, comparamos todos.</p>
+    openModal(`${head(3)}<h2>3. ¿En qué comercios comprás?</h2><p class="sub">Las búsquedas, ofertas, descuentos y «Mi compra» van a mostrar solo esos (con un toque ves todos). Si no elegís ninguno, comparamos todos.</p>
       <div class="wchips st">${lista.map(st => `<label class="wchip"><input type="checkbox" value="${st.id}" ${FAV.has(st.id) ? "checked" : ""}>${badge("s", st.id, st.name, st.color, st.sigla)}<span>${esc(st.name)}${CERCA && CERCA[st.id] ? `<small>${kmTxt(CERCA[st.id].d)}</small>` : ""}</span></label>`).join("")}</div>
       <div class="mfoot"><button class="btn sec sm" id="wback">← Atrás</button><button class="btn" id="wfin">Terminar ✓</button></div>`);
     $("#wback").onclick = () => wizard(2);
@@ -589,8 +589,8 @@ const TOUR = [
   ["#pbtn", "🗺️ Tu provincia", "Ves los precios y descuentos de esta provincia. Tocá acá para cambiarla."],
   ["#uloc", "📍 Tu ubicación", "Te mostramos los comercios que tenés cerca y sus promos."],
   [".hbtn.cart", "🛒 Mi carrito", "Sumá productos con el +. Después lo mandás por WhatsApp o lo usás en el súper para ir tachando."],
-  [".tabs a[data-v=conviene]", "📊 ¿Dónde conviene mi compra?", "Te dice en qué súper, qué día y con qué medio de pago sale menos toda tu compra.", "desk"],
-  ["#bmore", "☰ Más opciones", "Acá están Descuentos por día, ¿Dónde conviene?, tu carrito, la guía, el asistente, el modo oscuro, el tamaño de letra y más.", "mob"],
+  [".tabs a[data-v=conviene]", "📊 Mi compra: dónde conviene", "Te dice en qué súper, qué día y con qué medio de pago sale menos toda tu compra.", "desk"],
+  ["#bmore", "☰ Más opciones", "Acá están Descuentos por día, Mi compra, tu carrito, la guía, el asistente, el modo oscuro, el tamaño de letra y más.", "mob"],
   ["#hsize", "Aa Tamaño de letra", "Si te cuesta leer, agrandá la letra de toda la página."],
   ["#fmas", "🙋 Ayuda", "Tocá acá para ver esta guía otra vez, dejarnos una sugerencia o hablar con el asistente.", "desk"],
   [".fab.guia", "❓ Guía rápida", "Si te perdés, tocá este botón y te volvemos a mostrar esta guía."],

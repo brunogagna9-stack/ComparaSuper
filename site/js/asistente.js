@@ -31,7 +31,7 @@ const BOT_FAQ = [
 ];
 const BOT_TEMAS = [
   [/carrit|lista/, () => `<b>🛒 Mi carrito</b>: tocá el <b>+</b> de cualquier producto para sumarlo; si ya está, aparecen <b>− cantidad +</b>. Desde el carrito lo compartís por WhatsApp o correo. <a href="#carrito">Ir a mi carrito</a>`],
-  [/(donde|que) conviene (mi |la |hacer la )?compra$|calcul|compar.*compra|mezcl/, () => `<b>📊 ¿Dónde conviene mi compra?</b>: cargá productos (o traé tu carrito) y te muestra cuánto sale todo en cada comercio, mezclando dos, y el mejor día con tus medios de pago. <a href="#conviene">Abrir</a>`],
+  [/(donde|que) conviene (mi |la |hacer la )?compra$|calcul|compar.*compra|mezcl/, () => `<b>📊 Mi compra</b>: cargá productos (o traé tu carrito) y te muestra cuánto sale todo en cada comercio, mezclando dos, y el mejor día con tus medios de pago. <a href="#conviene">Abrir</a>`],
   [/medio|tarjeta mia|mis tarjetas|mis bancos/, () => `<b>💳 Mis medios</b>: arriba a la derecha marcás tus bancos, billeteras y tarjetas, y te mostramos solo los descuentos que podés usar. <button class="linkbtn" data-medios>Elegir mis medios</button>`],
   [/ubicaci|cerca|barrio|localidad|gps/, () => `<b>📍 Ubicación</b>: tocá «Elegí tu ubicación» debajo del logo. Podés usar el GPS o escribir tu barrio, y te mostramos los comercios cercanos y sus promos. <button class="linkbtn" data-ubic>Marcar mi ubicación</button>`],
   [/aviso|alerta|baje|bajo de precio|avisame/, () => `<b>🔔 Avisos</b>: en la ficha de un producto tocá «Avisarme si baja». Cuando baje, aparece una campanita arriba.`],
@@ -39,7 +39,7 @@ const BOT_TEMAS = [
   [/oscuro|claro|tema|color de la pagina/, () => `Arriba tenés el botón <b>Modo Oscuro / Modo Claro</b> para cambiar los colores.`],
   [/vista|columna|lista de productos|iconos/, () => `En <a href="#buscar">Productos</a> el botón <b>«Ver»</b> cambia entre íconos grandes, íconos chicos o lista.`],
   [/de donde|datos|fuente|confiable|oficial/, DATOS],
-  [/envio|online|delivery|a domicilio/, () => `Mostramos el precio <b>online</b> de cada cadena aparte del precio en el local. El envío se suma en <a href="#conviene">¿Dónde conviene?</a>.`],
+  [/envio|online|delivery|a domicilio/, () => `Mostramos el precio <b>online</b> de cada cadena aparte del precio en el local. El envío se suma en <a href="#conviene">Mi compra</a>.`],
   [/oferta|2x1|3x2|2da|segunda unidad/, () => `En <a href="#ofertas">Ofertas</a> están todas las ofertas vigentes de los comercios (2x1, 2da al 70%, etc.). Al sumar una al carrito te avisa cuántas unidades llevar.`],
 ];
 /* electro y hogar: van a su rubro, así «heladera» no trae desodorantes ni accesorios */
@@ -101,8 +101,8 @@ function botTienda(st) {
 function botCanasta() {
   const items = canasta(), rk = rankAll(items, HOY).filter(b => !b.miss.length).slice(0, 3);
   const intro = `Depende de lo que compres y de cómo pagues: un súper puede tener la yerba más barata y la carne más cara.`;
-  if (!rk.length) return `${intro} Cargá tu compra en <a href="#conviene">¿Dónde conviene?</a> y te digo dónde sale menos.`;
-  return conFecha(`${intro} Con una <b>canasta básica de ${items.length} productos</b>, hoy sale menos en:<ul>${rk.map(b => `<li><b>${money(b.total)}</b> en ${esc(chanName(b.sid, b.c))}</li>`).join("")}</ul><span class="sub">${MEDIOS ? "Con tus medios de pago." : "Sin descuentos de bancos (no elegiste tus medios de pago)."}</span><br><button type="button" class="linkbtn" data-canasta>Ver la canasta producto por producto →</button><br>Para tu propia compra, sumá productos al carrito y abrí <a href="#conviene">¿Dónde conviene?</a>.`);
+  if (!rk.length) return `${intro} Cargá tu compra en <a href="#conviene">Mi compra</a> y te digo dónde sale menos.`;
+  return conFecha(`${intro} Con una <b>canasta básica de ${items.length} productos</b>, hoy sale menos en:<ul>${rk.map(b => `<li><b>${money(b.total)}</b> en ${esc(chanName(b.sid, b.c))}</li>`).join("")}</ul><span class="sub">${MEDIOS ? "Con tus medios de pago." : "Sin descuentos de bancos (no elegiste tus medios de pago)."}</span><br><button type="button" class="linkbtn" data-canasta>Ver la canasta producto por producto →</button><br>Para tu propia compra, sumá productos al carrito y abrí <a href="#conviene">Mi compra</a>.`);
 }
 /* productos que pide: los más baratos de la búsqueda. Si se miden igual (kg, litros), se ordenan por precio por kilo
    o litro, que es lo justo entre paquetes de distinto tamaño; si no, por precio. Primero los que tienen todas las palabras. */
@@ -171,9 +171,9 @@ function botDeProducto(p, n) {
 function botLista() {
   const enPlan = location.hash === "#conviene" && Object.keys(PLAN).length, src = enPlan ? PLAN : LISTA;
   const items = Object.entries(src).map(([id, qty]) => ({ p: BY[id], qty })).filter(x => x.p);
-  if (!items.length) return `Tu ${enPlan ? "lista" : "carrito"} está vacío. Sumá productos con el <b>+</b> y te digo dónde conviene. <a href="#conviene">Abrir ¿Dónde conviene?</a>`;
+  if (!items.length) return `Tu ${enPlan ? "lista" : "carrito"} está vacío. Sumá productos con el <b>+</b> y te digo dónde conviene. <a href="#conviene">Abrir Mi compra</a>`;
   const rk = rankAll(items, HOY).filter(b => b.lines.length >= Math.ceil(items.length * 0.7)).slice(0, 3);   // con poca cobertura no compite
-  if (!rk.length) return `Ningún comercio tiene la mayoría de tus ${items.length} productos. Mirá el detalle en <a href="#conviene">¿Dónde conviene?</a>, donde se puede mezclar comercios.`;
+  if (!rk.length) return `Ningún comercio tiene la mayoría de tus ${items.length} productos. Mirá el detalle en <a href="#conviene">Mi compra</a>, donde se puede mezclar comercios.`;
   return conFecha(`Para tus ${items.length} productos, hoy:<ul>${rk.map(b => `<li><b>${money(b.total)}</b> en ${esc(chanName(b.sid, b.c))}${b.miss.length ? ` <span class="sub">(le faltan ${b.miss.length})</span>` : ""}</li>`).join("")}</ul><span class="sub">${MEDIOS ? "Con tus medios de pago." : "Sin descuentos de pago (no elegiste tus medios)."}</span> <a href="#conviene">Ver el detalle y mezclar comercios</a>`);
 }
 /* "comparame X y Y": busca cada uno y los manda a Comparar */

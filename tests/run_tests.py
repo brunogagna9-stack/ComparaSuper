@@ -884,7 +884,7 @@ def test_mejora10_sin_senal_abre_lo_guardado():
     """mejoras 27/12 · 10: sin señal (o con «una rayita») la página principal y el código se abren desde lo guardado
     (StaleWhileRevalidate) y no esperan a la red; si se publicó una versión nueva, la web lo avisa."""
     sw = (ROOT / "site/sw.js").read_text(encoding="utf-8")
-    assert 'VERSION = "cs-v18"' in sw   # versión de caché nueva, para que se instale el service worker nuevo
+    assert 'VERSION = "cs-v19"' in sw   # versión de caché nueva, para que se instale el service worker nuevo
     i = sw.index("new StaleWhileRevalidate({ cacheName: APP")
     assert "raiz(url)" in sw[sw.rfind("registerRoute(", 0, i):i] and "woff2" in sw[sw.rfind("registerRoute(", 0, i):i]
     assert "networkTimeoutSeconds: 2," in sw and "networkTimeoutSeconds: 3.5" not in sw

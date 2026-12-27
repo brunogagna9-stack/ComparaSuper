@@ -11,7 +11,7 @@
 importScripts("js/vendor/workbox/workbox-sw.js");
 workbox.setConfig({ modulePathPrefix: "js/vendor/workbox/", debug: false });
 
-const VERSION = "cs-v18";   // mejoras 27/12 · 10: página y código se abren desde lo guardado
+const VERSION = "cs-v19";   // mejoras 27/12 · 3: «Conviene» pasa a «Mi compra» (antes v18: página y código se abren desde lo guardado)
 const { registerRoute, setCatchHandler } = workbox.routing;
 const { NetworkFirst, CacheFirst, StaleWhileRevalidate } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
