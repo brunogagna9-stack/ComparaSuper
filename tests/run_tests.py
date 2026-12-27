@@ -685,6 +685,129 @@ def test_ofertas_vencidas():
     assert "promo" not in bd.build(snap, hist, STORES)[0]["offers"][0]
 
 
+
+def _conviene(ent, app=None):
+    """Corre «¿Dónde conviene?» de app.js (tests/regla/conviene.mjs) sobre un carrito de ejemplo."""
+    import subprocess
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "e.json"
+        f.write_text(json.dumps(ent), encoding="utf-8")
+        cmd = ["node", str(ROOT / "tests/regla/conviene.mjs"), str(f)] + ([app] if app else [])
+        return json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+
+
+def _caso_dia():
+    """El caso medido el 27/12 (juez 10), con precios de ejemplo que dan los mismos totales: sábado, MODO 20 % en Día con
+    tope de $20.000 y compra mínima de $35.000. Día no tiene el arroz; Disco es más caro en todo."""
+    P = lambda i, **pr: {"id": i, "name": i, "offers": [{"s": s, "p": v} for s, v in pr.items()]}
+    return {"stores": [{"id": "dia", "name": "Día", "tipo": "super"}, {"id": "disco", "name": "Disco", "tipo": "super"},
+                       {"id": "carrefourmaxi", "name": "Carrefour Maxi", "tipo": "super"}],
+            "promos": [{"id": "d004", "medio": "modo", "stores": ["dia"], "dias": [5, 6], "pct": 20, "tope": 20000, "periodo_tope": "mes",
+                        "minimo": 35000, "canal": "ambos", "pago": ["qr_modo"], "reintegro": "reintegro", "nota": "", "requiere": [], "bancos": [], "acumulable": "banco"}],
+            "medios": ["modo"], "day": 6, "exhaustivo": True,
+            "products": [P("leche", dia=1850, disco=2313, carrefourmaxi=2000), P("panales", dia=17000, disco=21250, carrefourmaxi=23536),
+                         P("yerba", dia=6000, disco=7500, carrefourmaxi=4800), P("aceite", dia=4898, disco=6123, carrefourmaxi=3999),
+                         P("detergente", dia=10000, disco=12500, carrefourmaxi=7800), P("fideos", dia=2310, disco=2888, carrefourmaxi=1700),
+                         P("arroz", disco=3900, carrefourmaxi=3200)],
+            "items": [[i, 1] for i in ("leche", "panales", "yerba", "aceite", "detergente", "fideos", "arroz")]}
+
+
+def test_conviene_mezcla_con_descuento_minimo():
+    """Mejoras 27/12 · 1: la mezcla de dos comercios repartía los productos ANTES del descuento del banco. Con MODO en Día
+    (mínimo $35.000) recomendaba Día + Disco $37.546 cuando Día + Carrefour Maxi salía $36.698."""
+    import subprocess
+    r = _conviene(_caso_dia())
+    sp = r["split"]
+    assert sp["total"] == 36698, sp
+    assert sorted(x["s"] for x in sp["parts"]) == ["carrefourmaxi", "dia"], sp
+    dia = next(x for x in sp["parts"] if x["s"] == "dia")
+    assert sorted(dia["ids"]) == ["aceite", "detergente", "leche", "panales", "yerba"] and dia["desc"] == 7950, dia
+    assert r["exhaustivo"]["total"] == sp["total"]            # es la mejor de todas las formas de repartir entre dos
+    assert r["multi"]["total"] <= sp["total"]                  # ③ nunca más caro que ②
+    assert r["uno"]["s"] == "carrefourmaxi" and r["uno"]["total"] == 47035
+    # la pantalla: la respuesta primero, con los nombres; la condición del descuento; la ganadora con su etiqueta
+    import re
+    ent = _caso_dia(); ent["html"] = True; ent["exhaustivo"] = False
+    h = _conviene(ent)["html"]
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", h))
+    assert "Te conviene comprar en Día y Carrefour Maxi: $ 36.698 en total. Si vas solo a Carrefour Maxi pagás $ 47.035 ($ 10.337 más)." in t, t[:400]
+    assert "es un reintegro: te lo devuelven después, no en la caja · tope $ 20.000 por mes · pide gastar al menos $ 35.000 en Día (con esta lista, $ 39.748)" in t
+    assert h.index("cvgana") < h.index("sumgrid") and '<div class="sumc win"><div class="wtag">' in h and "② Mezclando" in h.split('class="wtag"')[1][:300]
+    assert "no encontramos nada más barato que la opción ②" in t and "no baja el total" not in t
+    # la versión anterior (antes de este cambio) daba Día + Disco $37.546: así se ve que la prueba reproduce el error
+    antes = subprocess.run(["git", "-C", str(ROOT), "show", "6af5a76:site/js/app.js"], capture_output=True, text=True)
+    if antes.returncode == 0:
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "app.js"; f.write_text(antes.stdout, encoding="utf-8")
+            v = _conviene(_caso_dia(), str(f))["split"]
+        assert v["total"] == 37546 and sorted(x["s"] for x in v["parts"]) == ["dia", "disco"], v
+
+
+def test_conviene_contra_todas_las_formas():
+    """Mejoras 27/12 · 1: con carritos de ejemplo (descuentos con mínimo y tope, envío, mínimo online) la opción ② queda a
+    menos de 2 % de la mejor forma posible de repartir entre dos comercios, y la ③ nunca sale más cara que la ②."""
+    import random
+    rnd = random.Random(27)
+    for n in (6, 11, 11, 12):
+        stores = [{"id": f"s{i}", "name": f"S{i}", "tipo": "super", **({"online": {"envio": rnd.randint(0, 5000), "gratis_desde": rnd.choice([0, 30000]),
+                   "minimo": rnd.choice([0, 0, 15000])}} if rnd.random() < .3 else {})} for i in range(4)]
+        promos = [{"id": f"p{i}", "medio": "modo", "stores": [s["id"]], "dias": [6], "pct": rnd.choice([10, 15, 20, 25, 30]),
+                   "tope": rnd.choice([None, rnd.randint(2000, 12000)]), "minimo": rnd.choice([0, rnd.randint(5000, 40000)]), "canal": "ambos",
+                   "pago": [], "requiere": [], "bancos": [], "acumulable": rnd.choice([True, True, False])} for i, s in enumerate(stores) if rnd.random() < .6]
+        prods = []
+        for k in range(n):
+            b = rnd.randint(1000, 16000)
+            ofs = []
+            for s in stores:
+                if rnd.random() < .85:
+                    o = {"s": s["id"], "p": round(b * rnd.uniform(.8, 1.3))}
+                    if "online" in s: o["po"] = round(b * rnd.uniform(.8, 1.3))
+                    ofs.append(o)
+            prods.append({"id": f"x{k}", "name": f"Producto {k}", "offers": ofs})
+        r = _conviene({"stores": stores, "promos": promos, "medios": ["modo"], "day": 6, "exhaustivo": True, "products": prods,
+                       "items": [[p["id"], 1] for p in prods]})
+        if not r["exhaustivo"]:
+            continue
+        assert r["split"]["total"] <= r["exhaustivo"]["total"] * 1.02, (n, r["split"], r["exhaustivo"])
+        assert r["multi"]["total"] <= r["split"]["total"], (r["multi"], r["split"])
+
+
+def test_conviene_textos_y_fechas():
+    """Mejoras 27/12 · 1 y 7: la respuesta dice los comercios; no se afirma «Ir a más comercios no baja el total»;
+    «hoy» solo con precios de hoy o de ayer; el aviso amarillo vuelve si los precios siguen envejeciendo."""
+    import subprocess
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    assert "no baja el total: lo más barato" not in app and "Te conviene comprar" in app and "es un reintegro" in app
+    assert "Más barato hoy" not in app and "Ofertas destacadas de hoy" not in app
+    assert "${hace(D.updated)}" in app.split("function avisoArmar")[1].split("\n")[1]   # la clave del aviso cerrado cambia cada día
+    js = r"""
+const fs = require("fs"), vm = require("vm"), app = fs.readFileSync(process.argv[1], "utf8");
+const linea = n => app.match(new RegExp("^const " + n + " = .*$", "m"))[0].replace(/^const /, "var ");
+const ctx = { Math, JSON, Date: class extends Date { constructor(...a) { super(...(a.length ? a : [Date.parse("2026-12-26T21:00:00Z")])); } static now() { return Date.parse("2026-12-26T21:00:00Z"); } } };
+vm.createContext(ctx); vm.runInContext(["fechaDM", "hoyAR", "hace", "alDia"].map(linea).join("\n"), ctx);
+console.log(JSON.stringify([ctx.hoyAR(), ctx.hace("2026-12-23"), ctx.alDia("2026-12-23"), ctx.alDia("2026-12-25"), ctx.alDia("2026-12-26"), ctx.alDia(null)]));
+"""
+    out = json.loads(subprocess.run(["node", "-e", js, str(ROOT / "site/js/app.js")], capture_output=True, text=True, check=True).stdout)
+    assert out == ["2026-12-26", 3, "· precios del 23/12", "", "", ""], out   # 21 h del 26/12 en UTC = 18 h del 26/12 en Argentina
+
+
+def test_navegacion_letra_foco_y_fotos():
+    """Mejoras 27/12 · 3, 4 y 6: letra de la navegación de 13 px o más (y «Aa» la agranda), foco blanco sobre el verde,
+    aviso en un renglón en el celular, y el dibujito del producto mientras la foto carga o si llega vacía."""
+    import re
+    css = (ROOT / "site/css/app.css").read_text(encoding="utf-8")
+    bloque = css.split("/* ---- mejoras 27/12 ----")[1]
+    tam = lambda sel: [float(x) for x in re.findall(r"(?:^|[}\n] *)" + re.escape(sel) + r"\{font-size:([\d.]+)px\}", bloque)]
+    assert tam("header.site .hin .hbtn .hl") == [13] and tam(".bnav a,.bnav button") == [13] and tam(".atajos a b") == [13]
+    assert "html.letra2 header.site .hin .hbtn .hl{font-size:14.5px}" in css and tam("html.letra2 .bnav a,html.letra2 .bnav button")[0] > 13
+    assert "html.letra2 .atajos a b{font-size:16px}" in bloque
+    assert "header.site :focus-visible,.hero2 :focus-visible,.win :focus-visible{outline-color:#fff" in bloque
+    assert ".avisodatos .avl{display:none}" in bloque and ".hasimg::before{content:attr(data-e)" in bloque
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    pi = app.split("function prodImg(p, cls) {")[1].split("\n}")[0]
+    assert 'data-e="${e}"' in pi and 'onload="fotoOk(this)"' in pi and "window.fotoOk = img =>" in app
+    assert '<span class="avl"> (hace ${atraso} días)' in app
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

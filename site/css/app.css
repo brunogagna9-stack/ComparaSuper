@@ -671,9 +671,6 @@ body.noscroll{overflow:hidden}
   .incart{flex-wrap:wrap}
 }
 /* ubicación */
-.ubic{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--bl);color:var(--btx);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;font-weight:600}
-.ubic.on{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
-.ubic .ubtn{display:flex;gap:6px}
 .unear{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .uchip{display:inline-flex;align-items:center;gap:6px;background:var(--gll);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:14px;font-weight:600}
 .uchip .logo-img,.uchip .logo-img.wide{height:22px;max-width:56px}
@@ -1630,7 +1627,53 @@ header.site .hin .hbtn .dot{top:2px;right:6px}
   header.site .hin .hbtn .hl{font-size:11px}
   .hrow2 #hsize{display:inline-flex;align-items:center;min-height:36px;flex:none}
 }
-html.letra1 header.site .hin .hbtn .hl{font-size:12.5px}html.letra2 header.site .hin .hbtn .hl{font-size:13.5px}
+html.letra1 header.site .hin .hbtn .hl{font-size:13.5px}html.letra2 header.site .hin .hbtn .hl{font-size:14.5px}
+/* ---- mejoras 27/12 ----
+   1) ¿Dónde conviene?: la respuesta con nombres va fija en la columna derecha en PC y arriba de la lista en el celular.
+      La tarjeta ganadora, verde parejo (texto blanco 7,3:1; en el degradado daba 3,98:1) y con la etiqueta «Te conviene». */
+.cvgana{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:15px}
+.cvgana>.ic{flex:none;margin-top:3px}
+.cvgana .linkbtn{display:block;margin:6px 0 0}
+@media (min-width:901px){.cv>section:first-child{grid-row:span 2}.cv>.cvgana{grid-column:2;position:sticky;top:calc(var(--hh,120px) + 12px)}}
+@media (max-width:900px){.cv>.cvgana{order:-1}}
+.win{background:#0b6346}
+[data-theme="dark"] .win{background:#0f5a40}
+.win .k{color:#e6f6ee}
+.win .sv{background:rgba(0,0,0,.2)}
+.wtag{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0b6346;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:800;margin-bottom:8px}
+.cv3{margin:-6px 0 18px}
+.sumgrid{scroll-margin-top:calc(var(--hh,120px) + 12px)}
+/* 3) letra de la navegación de 13 a 14 px (antes 11 a 12,5) y «Aa» también la agranda; foco que se ve sobre el verde
+      (blanco con anillo oscuro: 5,3:1; antes verde oscuro, 1,36:1) y verde oscuro sobre blanco (antes ámbar, 2,15:1) */
+header.site .hin .hbtn .hl{font-size:13px}
+.bnav a,.bnav button{font-size:13px}
+html.letra1 .bnav a,html.letra1 .bnav button{font-size:13.5px}html.letra2 .bnav a,html.letra2 .bnav button{font-size:14.5px}
+.atajos small{font-size:13px}
+@media (max-width:640px){
+  .atajos a b{font-size:13px}
+  html.letra1 .atajos,html.letra2 .atajos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.letra1 .atajos a b{font-size:14.5px}html.letra2 .atajos a b{font-size:16px}
+}
+header.site :focus-visible,.hero2 :focus-visible,.win :focus-visible{outline-color:#fff;box-shadow:0 0 0 2px #06281c}
+.icat:focus-visible,.stile:focus-visible,.day:focus-visible,.chip:focus-visible{outline-color:#0b6346}
+[data-theme="dark"] .icat:focus-visible,[data-theme="dark"] .stile:focus-visible,[data-theme="dark"] .day:focus-visible,[data-theme="dark"] .chip:focus-visible{outline-color:#5fd6a7}
+.qsug button:focus,.qsug a:focus,.hmenu a:focus-visible{box-shadow:inset 0 0 0 2px var(--gtx)}
+/* 4) celular: el aviso amarillo en un renglón (lo de «hace N días», en «Ver más») y el encabezado algo más bajo */
+@media (max-width:640px){
+  #view > .avisodatos{padding:4px 4px 4px 12px;text-align:left}
+  .avisodatos summary{flex-wrap:nowrap;justify-content:flex-start}
+  .avisodatos summary>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .avisodatos details[open] summary>span:first-child{white-space:normal}
+  .avisodatos .avl{display:none}
+  .hin{padding-top:8px;row-gap:6px}
+  header.site .hin .hbtn .ic,header.site .hin .hbtn .cart-ic{padding:7px}
+  .hrow2{padding-bottom:6px}
+}
+/* 6) fotos: mientras carga (o si llega vacía) se ve el dibujito del producto, no un cuadro en blanco */
+.hasimg{position:relative}
+.hasimg::before{content:attr(data-e);position:absolute;inset:0;display:grid;place-items:center;opacity:.4}
+.hasimg.ok::before{content:none}
+.hasimg img{position:relative}
 .fabs{transition:transform .2s ease}
 html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% + 24px))}
 @media (prefers-reduced-motion:reduce){.fabs{transition:none}}
