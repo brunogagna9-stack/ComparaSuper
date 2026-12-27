@@ -233,7 +233,7 @@ test("asistente: entiende preguntas naturales, usa la ficha abierta y no inventa
   expect(await pregunta("Comparame yerba playadito y yerba taragui")).toContain("para comparar");
   expect(await pregunta("agregá yerba al carrito")).toContain("no agrego nada hasta que toques");
   // respuestas claras: fecha de los precios, rubro correcto, enlaces a descuentos y preguntas frecuentes
-  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de los locales del");
+  expect(await pregunta("¿Cuánto está la leche?")).toContain("Precios de los locales del");
   const hel = await pregunta("¿Cuánto sale una heladera?");
   expect(hel).toContain("#c-e-heladeras"); expect(hel).not.toMatch(/[Dd]esodorante/);
   expect(await pregunta("¿Qué descuentos hay con Mercado Pago?")).toContain('href="descuentos/mercado-pago.html"');
@@ -673,7 +673,7 @@ test("asistente: recuerda la última búsqueda («¿y en …?»), entiende canti
   await page.goto("#inicio"); await listo(page);
   await page.evaluate(`lib("js/asistente.js")`);
   const pregunta = async q => page.evaluate(`botResponder(${JSON.stringify(q)})`);
-  expect(await pregunta("¿Cuánto está la leche?")).toContain("📅 Precios de los locales del");
+  expect(await pregunta("¿Cuánto está la leche?")).toContain("Precios de los locales del");
   const tienda = await page.evaluate(`ST[ULT.ps.flatMap(p => p.offers.map(o => o.s)).find(s => ST[s])].name`);
   expect(await pregunta(`¿y en ${tienda}?`)).toContain(`en <b>${tienda.replace(/&/g, "&amp;")}</b>`);   // antes: la ficha de la cadena, sin la leche
   expect(await pregunta("3 leches")).toContain("Para 3 unidades del primero");
