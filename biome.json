@@ -42,6 +42,7 @@
   },
   "javascript": {
     "globals": [
+      "ic",
       "BarcodeDetector",
       "READY",
       "BUSC",
@@ -97,6 +98,7 @@
       ],
       "javascript": {
         "globals": [
+          "ic",
           "ENOTA",
           "zonaPromos",
           "S",
