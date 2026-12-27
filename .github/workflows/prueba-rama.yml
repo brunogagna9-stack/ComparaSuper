@@ -3,7 +3,7 @@ on:
   push:
     branches: [prueba-emojis-2026-12-27]
 permissions:
-  contents: read
+  contents: write
 jobs:
   pruebas:
     runs-on: ubuntu-latest
@@ -49,13 +49,13 @@ jobs:
       - name: Capturas para mostrar (temporal)
         if: always()
         run: npx playwright test tests/zz-capturas-temp.spec.js || true
-      - name: Guardar capturas (temporal)
+      - name: Guardar capturas en una rama aparte (temporal)
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: capturas-temp
-          path: capturas-temp
-          retention-days: 3
+        run: |
+          mkdir -p /tmp/cap && cp capturas-temp/*.png /tmp/cap/ || exit 0
+          cd /tmp/cap && git init -q -b prueba-emojis-capturas && git add -A
+          git -c user.name=capturas -c user.email=capturas@example.invalid commit -q -m "Capturas temporales ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prueba-emojis-capturas
       - name: Peso (achicado, como al publicar)
         if: always()
         run: |
