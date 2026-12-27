@@ -447,6 +447,20 @@ test("el inicio muestra categorías y productos (ofertas y lo más buscado) cuan
   await expect(page).toHaveURL(/#c-/);
 });
 
+// mejoras 27/12 · 10: la portada dibuja «Ofertas destacadas» y «Lo más buscado» con el archivo chico data/inicio.json
+// (scripts/make_inicio.py), sin esperar el catálogo: se prueba con el catálogo bloqueado.
+test.describe("portada sin esperar el catálogo", () => {
+  test.use({ serviceWorkers: "block" });
+  test("las ofertas y lo más buscado salen con el archivo chico de portada", async ({ page, context }) => {
+    test.skip(!require("fs").existsSync(path.join(__dirname, "../site/data/inicio.json")), "falta data/inicio.json (scripts/make_inicio.py)");
+    await context.route(/\/data\/products(-top)?\.json/, r => r.abort());
+    await page.goto("#inicio");
+    await expect(page.locator("#ifil-ofertas .prod").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("#ifil-canasta .prod").first()).toBeVisible();
+    expect(await page.evaluate(() => READY)).toBe(false);   // el catálogo no llegó: salieron del archivo chico
+  });
+});
+
 test("en la ficha, cada precio dice de qué día es y «¿Precio mal?» manda el aviso a la planilla sin publicarlo", async ({ page }) => {
   const avisos = [];
   // auditoría 18/12 · S9: la web ahora lee la respuesta del Apps Script ({ok:true} = guardado), así que la planilla falsa

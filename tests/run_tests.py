@@ -732,6 +732,44 @@ def test_mejora8_paginas_y_guias_enlazadas():
     assert [x["id"] for x in par["1"]] == ["2", "3"] and [x["id"] for x in par["4"]] == ["5"] and par["6"] == []
 
 
+def test_mejora10_portada_sin_esperar_el_catalogo():
+    """mejoras 27/12 · 10: el archivo chico de portada (scripts/make_inicio.py) tiene lo que la portada muestra en
+    «Ofertas destacadas» y «Lo más buscado»: con las funciones de la propia web (tests/regla/inicio.mjs) elige los mismos
+    productos que con el catálogo entero, sin cadenas sacadas y sin las que en CABA no se ven. Y pesa poco."""
+    import subprocess, gzip, make_inicio as MI, regla_precio as RP
+    from build_data import descolumnar
+    src = ROOT / "site/data/products.json"
+    d = json.loads(src.read_text(encoding="utf-8"))
+    assert len(MI.canasta_de_app()) >= 10   # la lista de búsquedas se lee de app.js (una sola fuente)
+    with tempfile.TemporaryDirectory() as td:
+        for f in ("products.json", "sucursales.json", "sucursales_extra.json"):   # con las sucursales, como al publicar
+            (Path(td) / f).write_text((ROOT / "site/data" / f).read_text(encoding="utf-8"), encoding="utf-8")
+        out, n = MI.armar(td, MI.canasta_de_app())
+        assert n <= 2 * (MI.N_OFERTAS + MI.N_CANASTA * len(MI.canasta_de_app())), n
+        assert len(gzip.compress(out.read_bytes(), 9)) < 20_000, "el archivo de portada tiene que ser chico"
+        regionales = ",".join(sorted(RP.contexto_caba(d)[2]))
+        for fuera in ("", regionales):
+            r = json.loads(subprocess.run(["node", str(ROOT / "tests/regla/inicio.mjs"), str(src), str(out), fuera], capture_output=True, text=True, check=True).stdout)
+            assert r["ofertas"][0] == r["ofertas"][1] and len(r["ofertas"][0]) == min(8, len(r["ofertas"][1])), (fuera, r["ofertas"])
+            assert r["canasta"][0] == r["canasta"][1] and r["canasta"][0], (fuera, r["canasta"])
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    assert 'fetch(DIR() + "inicio.json")' in app and "destacadasTodas(L)" in app and "canasta(L)" in app
+    wf = (ROOT / ".github/workflows/publicar.yml").read_text(encoding="utf-8")
+    assert wf.count("python3 scripts/make_inicio.py") == 2   # al publicar y en las pruebas
+
+
+def test_mejora10_sin_senal_abre_lo_guardado():
+    """mejoras 27/12 · 10: sin señal (o con «una rayita») la página principal y el código se abren desde lo guardado
+    (StaleWhileRevalidate) y no esperan a la red; si se publicó una versión nueva, la web lo avisa."""
+    sw = (ROOT / "site/sw.js").read_text(encoding="utf-8")
+    assert 'VERSION = "cs-v18"' in sw   # versión de caché nueva, para que se instale el service worker nuevo
+    i = sw.index("new StaleWhileRevalidate({ cacheName: APP")
+    assert "raiz(url)" in sw[sw.rfind("registerRoute(", 0, i):i] and "woff2" in sw[sw.rfind("registerRoute(", 0, i):i]
+    assert "networkTimeoutSeconds: 2," in sw and "networkTimeoutSeconds: 3.5" not in sw
+    assert 'c.postMessage({ t: "nueva" })' in sw
+    assert 'e.data.t === "nueva") nuevaVer()' in (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

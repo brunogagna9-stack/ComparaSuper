@@ -286,7 +286,19 @@ function cargarCatalogo(ya) {
 }
 /* lo que necesita los productos y antes corría al terminar la carga inicial */
 function trasCatalogo() { if (trasCatalogo.hecho) return; trasCatalogo.hecho = true; saveLista(); refreshAvisos(); setTimeout(avisoBajas, 1500); }
+/* mejoras 27/12 · 10: la portada ya no espera el catálogo. Baja un archivo chico (data/inicio.json, unos 7 KB; lo arma
+   scripts/make_inicio.py al publicar) con los productos que pueden salir en «Ofertas destacadas» y «Lo más buscado», y
+   las dibuja enseguida con las mismas funciones de siempre (destacadasTodas y canasta). Cuando llega el catálogo, se
+   vuelven a calcular. Si el archivo no está (provincias o datos viejos), se espera el catálogo como antes. */
+let INI = null;
+function usarInicio(d) {
+  if (!d || (D.products && D.products.length)) return;
+  try { INI = decodificar(d, [...FUERA]); } catch { return; }
+  for (const p of INI) if (!BY[p.id]) BY[p.id] = p;   // para abrir la ficha o sumar al carrito antes de que llegue el resto
+  inicioFilas();
+}
 async function load() {
+  const iniP = /^#?(inicio)?$/.test(location.hash) ? fetch(DIR() + "inicio.json").then(r => (r.ok ? r.json() : null)).catch(() => null) : null;   // mejoras 27/12 · 10
   const metaP = PROV === "AR-C" || UBIC ? Promise.all([loadSuc(), fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null)]).then(([, m]) => m) :   // a la vez, no uno detrás del otro
     fetch(DIR() + "meta.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
   const [m, p, c] = await Promise.all([
@@ -313,6 +325,7 @@ async function load() {
   if (FUERA.size) P.promos = P.promos.filter(pr => (pr.stores = pr.stores.filter(x => !FUERA.has(x))).length);
   if (MEDIOS) MEDIOS = MEDIOS.filter(id => P.medioBy[id]);
   if (UBIC) { await loadSuc(); calcCerca(); }
+  if (iniP) iniP.then(usarInicio);
 }
 /* el historial viene compacto (v: 2): por comercio, [día, precio, día, precio…] con los días en que cambia el precio.
    Se expande solo el producto que se mira, para no ocupar memoria con los 29.000 productos. */
@@ -913,14 +926,14 @@ async function modalUbic() {
 const CANASTA = ["leche entera 1 l", "yerba mate 1 kg", "azucar 1 kg", "harina 0000 1 kg", "aceite girasol 1,5 l", "arroz largo fino 1 kg",
   "fideos spaghetti 500", "pure tomate", "huevos -kinder -choc -sorpresa -pascua", "pan lactal", "papel higienico", "detergente 500"];
 let CAN = null, CAN_DE = null;
-function canasta() {
-  if (!CAN || CAN_DE !== D.products) {
-    CAN_DE = D.products;
-    const used = new Set(), nom = D.products.map(p => nrm(p.name).replace(/(\d),(\d)/g, "$1.$2"));   // 19/12: los nombres se preparan una sola vez (antes, una vez por cada producto de la canasta)
+function canasta(L = D.products) {   // mejoras 27/12 · 10: L = el archivo de portada mientras no llega el catálogo
+  if (!CAN || CAN_DE !== L) {
+    CAN_DE = L;
+    const used = new Set(), nom = L.map(p => nrm(p.name).replace(/(\d),(\d)/g, "$1.$2"));   // 19/12: los nombres se preparan una sola vez (antes, una vez por cada producto de la canasta)
     CAN = CANASTA.map(q => {
       const all = nrm(q).replace(/(\d),(\d)/g, "$1.$2").split(/\s+/).filter(Boolean);
       const ws = all.filter(w => w[0] !== "-"), no = all.filter(w => w[0] === "-").map(w => w.slice(1));
-      const hits = D.products.filter((p, i) => { if (used.has(p.id)) return false; const n = nom[i];
+      const hits = L.filter((p, i) => { if (used.has(p.id)) return false; const n = nom[i];
         return ws.every(w => n.includes(w)) && !no.some(w => n.includes(w)); });
       const p = hits.sort((a, b) => b.offers.length - a.offers.length)[0];
       if (p) used.add(p.id);
@@ -995,7 +1008,8 @@ function vInicio() {
    mientras tanto, tarjetas grises. Con ahorro de datos no se bajan solos: un botón los trae. */
 function inicioFilas() {
   const fo = $("#ifil-ofertas .ifila"), fc = $("#ifil-canasta .ifila"); if (!fo || !fc) return;
-  if (!D.products || !D.products.length) {
+  const L = D.products && D.products.length ? D.products : INI;   // mejoras 27/12 · 10: mientras tanto, el archivo de portada
+  if (!L) {
     const cn = navigator.connection || {}, lento = cn.saveData || /2g|3g/.test(cn.effectiveType || "");
     if (lento && !cargarCatalogo.hecho) {
       const b = `<div class="empty ifempty"><p>Para cuidar tus datos, los productos se cargan cuando los pedís.</p><button class="btn" type="button" data-ifcargar>Ver productos y ofertas</button></div>`;
@@ -1004,7 +1018,7 @@ function inicioFilas() {
     } else if (!fo.firstElementChild) { fo.innerHTML = esqueleto(4); fc.innerHTML = esqueleto(4); }
     return;
   }
-  const ofs = destacadasTodas().slice(0, 8).map(x => x.p), can = canasta().slice(0, 8).map(x => x.p);
+  const ofs = destacadasTodas(L).slice(0, 8).map(x => x.p), can = canasta(L).slice(0, 8).map(x => x.p);
   fo.innerHTML = ofs.length ? `<div class="grid ifgrid">${ofs.map(card).join("")}</div>` : `<p class="sub">Hoy no encontramos ofertas destacadas. <a href="#ofertas">Ver todas las ofertas</a></p>`;
   fc.innerHTML = can.length ? `<div class="grid ifgrid">${can.map(card).join("")}</div>` : "";
   $("#ifil-canasta").hidden = !can.length;
@@ -1316,15 +1330,15 @@ function destacadas() {   // las 8 primeras, de «mis comercios» si están acti
   const xs = destacadasTodas(), mias = misOn() ? xs.filter(x => mio(x.o.s)) : xs;
   return (mias.length >= 3 ? mias : xs).slice(0, 8);
 }
-function destacadasTodas() {
-  if (destacadasTodas.de === D.products) return destacadasTodas.xs;   // mismos datos: mismo resultado
+function destacadasTodas(L = D.products) {   // mejoras 27/12 · 10: L = el archivo de portada mientras no llega el catálogo
+  if (destacadasTodas.de === L) return destacadasTodas.xs;   // mismos datos: mismo resultado
   /* una oferta del comercio cuyo precio la ficha llamaría "normal" o "más caro" (veredicto) no se destaca */
   const vistos = new Set();   // un producto una sola vez (antes se buscaba repetido en toda la lista: muy lento)
-  destacadasTodas.xs = D.products.filter(p => p.img && p.offers.length >= 2 && !esE(p)).flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]]
+  destacadasTodas.xs = L.filter(p => p.img && p.offers.length >= 2 && !esE(p)).flatMap(p => p.offers.flatMap(o => [["tienda", o.promo], ["online", o.promoo]]
     .filter(([c, pr]) => pr && base(o, c)).map(([c, pr]) => ({ p, o, c, pr, off: 1 - pr.pu / base(o, c) }))))
     .filter(x => x.off >= 0.15 && x.off <= 0.7 && (v => !v || v.k === "dn")(veredicto(x.p, x.pr.pu))).sort((a, b) => b.p.offers.length - a.p.offers.length || b.off - a.off)
     .filter(x => !vistos.has(x.p.id) && vistos.add(x.p.id));
-  destacadasTodas.de = D.products;
+  destacadasTodas.de = L;
   return destacadasTodas.xs;
 }
 function banner() {
@@ -2698,11 +2712,11 @@ document.addEventListener("click", e => { if (e.target.closest("[data-instalar]"
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   // versión nueva publicada mientras la app estaba abierta: se avisa (con un botón) en vez de quedar con la vieja
-  const habia = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!habia || $("#nuevaver")) return;
-    document.body.insertAdjacentHTML("beforeend", `<div id="nuevaver" class="nuevaver" role="status">Hay una versión nueva de SuperBarato <button type="button" class="btn sm" onclick="location.reload()">Actualizar</button></div>`);
-  });
+  const habia = !!navigator.serviceWorker.controller, nuevaVer = () => {
+    if (!$("#nuevaver")) document.body.insertAdjacentHTML("beforeend", `<div id="nuevaver" class="nuevaver" role="status">Hay una versión nueva de SuperBarato <button type="button" class="btn sm" onclick="location.reload()">Actualizar</button></div>`);
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (habia) nuevaVer(); });
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.t === "nueva") nuevaVer(); });   // mejoras 27/12 · 10: la página se abre desde lo guardado (sw.js)
 }
 
 /* ---------- ASISTENTE VIRTUAL ----------

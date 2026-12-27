@@ -19,6 +19,8 @@ revision_bases.md
 data/promos_bases.json
 correo/
 site/precios/
+# mejoras 27/12 · 10: archivo de portada, lo arma scripts/make_inicio.py al publicar
+site/data/inicio.json
 # auditoría 18/12 · S12: archivos que se generan al correr los scripts y no van al repositorio
 data/estado_sepa.json
 data/estado_sepa_prov.json

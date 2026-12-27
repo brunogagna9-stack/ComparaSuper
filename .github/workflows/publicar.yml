@@ -59,6 +59,8 @@ jobs:
         run: python3 scripts/make_descuentos.py
       - name: Armar las guías de precios (para probarlas)
         run: python3 scripts/make_guias.py
+      - name: Archivo de portada (para probarlo; mejoras 27/12 · 10)
+        run: python3 scripts/make_inicio.py
       - name: Revisar el código (Biome)
         run: npx --yes @biomejs/biome@2 lint
       - name: Probar la web (PC y celular)
@@ -179,6 +181,11 @@ jobs:
       # Electro y hogar va en su apartado propio, separado del súper (también arregla los datos que ya estaban armados).
       - name: Separar electro y hogar
         run: python3 scripts/electro.py site/data
+      # mejoras 27/12 · 10: archivo chico de portada (data/inicio.json y el de cada provincia): la portada muestra
+      # «Ofertas destacadas» y «Lo más buscado» sin esperar el catálogo. Si falla, la portada espera el catálogo como antes.
+      - name: Archivo de portada (ofertas sin esperar el catálogo)
+        continue-on-error: true
+        run: python3 scripts/make_inicio.py
       # Los pasos de arriba rearman datos que ya habían pasado el control en "Actualizar precios": se vuelve a
       # controlar lo que de verdad se publica (auditoría 18/12 · S12). Si algo quedó roto, no se publica.
       - name: Control de los datos que se publican
