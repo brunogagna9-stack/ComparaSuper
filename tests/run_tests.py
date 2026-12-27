@@ -917,6 +917,20 @@ def test_mejora13_iconos_de_linea():
     assert '<span class="lg-ic" aria-hidden="true"><svg class="ic">' in html
 
 
+
+def test_mejoras_27_12_marca_en_mayusculas():
+    """mejoras 27/12 · 2 (Bruno eligió hacerlo): la marca en MAYÚSCULAS dentro del nombre pasa a letra normal; el resto
+    del nombre no cambia (ni palabras, ni orden, ni lo que lleva números)."""
+    m = bd.marca_en_nombre
+    assert m("Leche UAT Entera LA SERENISIMA 3% Bot 1L", "LA SERENISIMA") == "Leche UAT Entera La Serenisima 3% Bot 1L"
+    assert m("Agua ECO DE LOS ANDES Sin Gas 2lt", "Eco De Los Andes") == "Agua Eco de los Andes Sin Gas 2lt"
+    assert m("PAMPERS baby dry M 26 un (z)", "PAMPERS") == "Pampers baby dry M 26 un (z)"
+    assert m("Vino SANTA JULIA RESERVA chardonnay", "Santa Julia") == "Vino Santa Julia RESERVA chardonnay"   # solo la marca
+    assert m("Licuadora BGH 600W", "BGH") == "Licuadora BGH 600W"   # sigla sin vocales: igual
+    assert m("Fideos Sin Marca SPAGHETTI", "Sin Marca") == "Fideos Sin Marca SPAGHETTI"
+    assert m("Yerba Taragui 1kg", "Taragui") == "Yerba Taragui 1kg"   # ya bien escrita: igual
+    assert m("Té INTI ZEN en saquitos", "INTI ZEN") == "Té Inti Zen en saquitos"
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

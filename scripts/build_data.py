@@ -116,6 +116,38 @@ def nice_name(raw):
         n = n[:1].upper() + n[1:]
     return n
 
+_CHICAS = {"de", "del", "la", "las", "el", "los", "y", "e", "con", "sin", "en", "a", "al", "o"}
+
+
+def _sin_tildes(s):
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+
+
+def marca_en_nombre(nombre, marca):
+    """mejoras 27/12 · 2 (Bruno): la marca escrita en MAYÚSCULAS dentro del nombre pasa a letra normal, como marca
+    («Agua ECO DE LOS ANDES Sin Gas» → «Agua Eco de los Andes Sin Gas»). No cambia ninguna otra palabra; lo que lleva
+    números y las siglas sin vocales (BGH) quedan igual."""
+    m = (marca or "").strip()
+    base = _sin_tildes(nombre)
+    if len(re.sub(r"[^a-z]", "", _sin_tildes(m))) < 2 or _sin_tildes(m) in ("sin marca", "generico", "generica") or len(base) != len(nombre):
+        return nombre
+    pat = re.compile(r"(?<!\w)" + r"\s+".join(re.escape(_sin_tildes(w)) for w in m.split()) + r"(?!\w)")
+    for x in pat.finditer(base):
+        trozo = nombre[x.start():x.end()]
+        letras = [c for c in trozo if c.isalpha()]
+        if not letras or not all(c.isupper() for c in letras):
+            continue
+        out = []
+        for i, w in enumerate(trozo.split()):
+            if any(c.isdigit() for c in w) or not re.search(r"[AEIOUÁÉÍÓÚ]", w):
+                out.append(w)
+            elif i and _sin_tildes(w) in _CHICAS:
+                out.append(w.lower())
+            else:
+                out.append("-".join(p[:1] + p[1:].lower() for p in w.split("-")))
+        return nombre[:x.start()] + " ".join(out) + nombre[x.end():]
+    return nombre
+
 
 UNI_RE = r"(kgs?|kgm|grs?|grm|g|ml|cc|cm3|lts?|ltr|l)\b"
 
@@ -501,7 +533,7 @@ def build(snap, hist, stores, min_offers=1, viejas=frozenset(), regionales=froze
             offers.append(o)
         marcar_raros(offers)
         offers.sort(key=lambda o: o.get("p") or o.get("po"))
-        name = nice_name(first["name"])
+        name = marca_en_nombre(nice_name(first["name"]), first.get("brand"))
         pk = pack_from_name(name)
         if es_bulto(name, pk) and abs(base_qty(pk[1], pk[2])[0] - bq) / bq <= 0.2:
             name = sin_bulto_en_nombre(name, pk[0])
