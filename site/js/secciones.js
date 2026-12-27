@@ -47,7 +47,7 @@ const pinHtml = (st, grande) => `<span class="pin${grande ? " g" : ""}" style="-
 async function vMapa() {
   setTab("mapa");
   const marcar = MAPA.marcar; MAPA.marcar = false;
-  $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>🗺️ Locales cerca</h1>
+  $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>${ic("map")} Locales cerca</h1>
       <button class="btn sec sm" data-ubic>${ic("map-pin")} ${UBIC ? "Cambiar ubicación" : "Elegir ubicación"}</button></div>
     <p class="sub" id="mintro" style="margin:-4px 0 10px"></p>
     <div class="chips mchips" id="mchips"></div>
@@ -339,7 +339,7 @@ function vCuenta() {
     <label class="sw"><input type="checkbox" id="cu-baj" ${d.bajas ? "checked" : ""}><span><b>Avisos de baja de precio</b><br><span class="sub">Un correo cuando baja un producto que marcaste con la 🔔 (como máximo uno por día).</span></span></label>
     <label class="sw"><input type="checkbox" id="cu-pro" ${d.promos ? "checked" : ""}><span><b>Promociones bancarias del día</b><br><span class="sub">Cada mañana: los descuentos de hoy ${FAV.size ? `en <b>tus ${FAV.size} comercios</b>` : "en los súper de tu zona"}, ${MEDIOS ? `con <b>tus ${MEDIOS.length} medios de pago</b>` : "de todos los bancos y billeteras"}. <a href="#" data-medios>${MEDIOS ? "Cambiar mis medios" : "Elegir mis medios"}</a></span></span></label>
     <p class="sub" id="cu-est" role="status"></p>
-    <h2>🔔 Productos que seguís${enAMBA() ? "" : ` en ${esc(provNombre(PROV))}`}</h2>
+    <h2>${ic("bell")} Productos que seguís${enAMBA() ? "" : ` en ${esc(provNombre(PROV))}`}</h2>
     ${ids.length ? `<p>${ids.length} producto${ids.length > 1 ? "s" : ""}${bajaron.length ? ` · <b class="okc">${bajaron.length} bajaron</b>` : ""}. <button class="linkbtn" id="cu-av">Ver la lista</button></p>`
       : `<p class="sub">Todavía no marcaste ninguno. Abrí un producto y tocá «Avisarme si baja».</p>`}
     <h2>Tu cuenta</h2>
@@ -654,7 +654,7 @@ function vSuper() {
   }
   const tot = items.length, hechos = items.filter(i => TACH[i.p.id]).length;
   const falta = Object.values(g).flat().filter(x => !TACH[x.p.id]).reduce((a, x) => a + x.v, 0), llevo = Object.values(g).flat().filter(x => TACH[x.p.id]).reduce((a, x) => a + x.v, 0);
-  $("#view").innerHTML = `<div class="wrap super"><div class="shead"><div><h1>🛍️ En el súper</h1><div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${hechos}" aria-label="Productos en el chango"><span style="transform:scaleX(${(hechos / tot).toFixed(3)})"></span></div>
+  $("#view").innerHTML = `<div class="wrap super"><div class="shead"><div><h1>${ic("shopping-bag")} En el súper</h1><div class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${hechos}" aria-label="Productos en el chango"><span style="transform:scaleX(${(hechos / tot).toFixed(3)})"></span></div>
       <p class="sub" aria-live="polite"><b>${hechos} de ${tot}</b> en el chango${hechos ? ` (aprox. <b>${money(llevo)}</b>)` : ""}${hechos < tot ? ` · falta aprox. <b>${money(falta)}</b>` : " · ¡ya tenés todo! 🎉"}</p></div>
       <div class="sbtns"><button class="btn sec sm" id="sreset">Destachar todo</button><a class="btn sm" href="#carrito">Salir</a></div></div>
     ${Object.entries(g).map(([sid, xs]) => `<section class="sgrp"><h2>${storeChip(sid)}</h2>${xs.sort((a, b) => (TACH[a.p.id] ? 1 : 0) - (TACH[b.p.id] ? 1 : 0)).map(({ p, qty, v }) => `
@@ -690,7 +690,7 @@ function modalAgendar(id) {
 function vComparar() {
   setTab("comparar");
   const ps = CMP.map(id => BY[id]).filter(Boolean);
-  if (!ps.length) { $("#view").innerHTML = `<div class="wrap"><section class="blk first"><h1>⚖️ Comparar productos</h1><div class="cv"><div class="empty" style="padding:40px">Abrí un producto y tocá <b>«⚖️ Comparar»</b> (en «⋯ Más opciones») para sumarlo acá (hasta 4).<br><br><a class="btn" href="#buscar">Buscar productos</a></div>${ayudaVacia("cmp")}</div></section></div>`; cmpBar(); return; }
+  if (!ps.length) { $("#view").innerHTML = `<div class="wrap"><section class="blk first"><h1>${ic("scale")} Comparar productos</h1><div class="cv"><div class="empty" style="padding:40px">Abrí un producto y tocá <b>«⚖️ Comparar»</b> (en «⋯ Más opciones») para sumarlo acá (hasta 4).<br><br><a class="btn" href="#buscar">Buscar productos</a></div>${ayudaVacia("cmp")}</div></section></div>`; cmpBar(); return; }
   const rows = ps.map(p => { const b = best(p); let bp = null; for (const o of p.offers) for (const c of chans(o)) { const pay = payDiscount(o.s, HOY, c, price1(o, c), true, base(o, c), [{ p, qty: 1, o, lc: { total: price1(o, c) } }]); const v = price1(o, c) - pay.disc; if (pay.promo && (!bp || v < bp.v)) bp = { o, c, v, pay }; } return { p, b, bp, u: perUnit(p, b.v), of: p.offers.find(o => o.promo || o.promoo) }; });
   // por kilo/litro/unidad: solo entre los que se miden igual; el más barato de cada medida es la referencia
   const minV = Math.min(...rows.map(r => r.b.v)), minU = {}, ref = {};
@@ -705,7 +705,7 @@ function vComparar() {
     if (r === ref[u]) return `<b class="okc">${unitTxt(r.p, r.b.v)}</b> <span class="tag g sm">menor precio por ${UNIT[u]}</span>`;
     const igual = m * r.p.bq, ah = r.b.v - igual;
     return `<b>${unitTxt(r.p, r.b.v)}</b><br><span class="sub">${dif >= 0.5 ? `${Math.round(dif)}% más por ${UNIT[u]} que ${esc(ref[u].p.name.replace(/\.+$/, ""))}.` : "Casi igual por " + UNIT[u] + "."}${ah >= 1 ? ` La misma cantidad (${esc(tamTxt({ q: r.p.bq, u }))}) en la otra presentación sale ${money(igual)}: ${money(ah)} menos.` : ""}</span>`; };
-  $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>⚖️ Comparar productos</h1><button class="btn sec sm" id="cmpclr">Vaciar</button></div>
+  $("#view").innerHTML = `<div class="wrap"><section class="blk first"><div class="blk-h"><h1>${ic("scale")} Comparar productos</h1><button class="btn sec sm" id="cmpclr">Vaciar</button></div>
     ${avisos.length ? `<div class="note" style="margin-bottom:12px">${avisos.map(esc).join("<br>")}</div>` : ""}
     <div class="cmpgrid" style="--n:${rows.length}">${rows.map(r => { const { p, b, bp, u, of } = r; return `<article class="cmpc${u && r === ref[p.bu] && deMedida(p.bu) > 1 ? " gana" : ""}">
       <button class="rm" data-cmpq="${p.id}" aria-label="Sacar de la comparación">✕</button>

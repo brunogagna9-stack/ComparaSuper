@@ -770,6 +770,31 @@ def test_mejora10_sin_senal_abre_lo_guardado():
     assert 'e.data.t === "nueva") nuevaVer()' in (ROOT / "site/js/app.js").read_text(encoding="utf-8")
 
 
+def test_mejora13_iconos_de_linea():
+    """mejoras 27/12 · 13: los íconos que más se ven (categorías del inicio, etiquetas de oferta y de descuento,
+    ficha del producto, carrito, ubicación) son íconos de línea del sprite y no emojis; cada ícono pedido existe."""
+    import re
+    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    js = {f: (ROOT / "site/js" / f).read_text(encoding="utf-8") for f in ("app.js", "secciones.js")}
+    hay = set(re.findall(r'<symbol id="i-([\w-]+)"', html))
+    usados = set()
+    for t in js.values():
+        usados |= set(re.findall(r'\bic\("([\w-]+)"\)', t))
+    cic = re.search(r"const CIC = \{(.*?)\};", js["app.js"]).group(1)
+    chips = next(l for l in js["app.js"].split("\n") if l.startswith("const canalChips"))   # chips de «Dónde comprar»
+    usados |= set(re.findall(r'\["[a-z]+", "[^"]+", "([\w-]+)"\]', chips))
+    usados |= set(re.findall(r':\s*"([\w-]+)"', cic))
+    assert usados - hay == set(), usados - hay
+    for k in ("bebes_mascotas", "limpieza", "perfumeria", "bebidas", "lacteos", "almacen", "otros"):
+        assert f"{k}:" in cic, k
+    app = js["app.js"]
+    app = app[:app.index("function vConviene(")] + app[app.index("function bindPlanner("):]   # ¿Dónde conviene? no se tocó
+    assert '<span class="e" aria-hidden="true">${catIc(c)}</span>' in app
+    for emo in ("🏷️ ${esc(", "💳 Hoy", "🛒 Online", "🏬 En el local", "📍 Cerca de", "⚠️ Desactualizado"):
+        assert emo not in app, emo
+    assert '<span class="lg-ic" aria-hidden="true"><svg class="ic">' in html
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

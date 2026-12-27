@@ -441,6 +441,7 @@ test("el aviso amarillo de precios de sucursales queda centrado", async ({ page 
 test("el inicio muestra categorías y productos (ofertas y lo más buscado) cuando cargan los precios", async ({ page }) => {
   await page.goto("#inicio"); await listo(page);
   await expect(page.locator(".icat")).toHaveCount(6);
+  await expect(page.locator(".icat .e svg.ic")).toHaveCount(6);   // mejoras 27/12 · 13: íconos de línea, no emojis
   await expect(page.locator("#ifil-ofertas .prod").first()).toBeVisible();
   await expect(page.locator("#ifil-canasta .prod").first()).toBeVisible();
   await page.locator(".icat").first().click();

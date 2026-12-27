@@ -29,7 +29,6 @@ button{font:inherit;cursor:pointer;color:inherit}
 input,select,textarea{font:inherit;color:var(--ink)}
 [hidden]{display:none!important}
 .sub{color:var(--mut);font-size:14px}
-.tiny{display:block;font-size:13px;font-weight:500;text-align:right}
 .ink{color:var(--ink)}
 .okc{color:var(--gtx)}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
@@ -44,7 +43,7 @@ header.site{background:var(--hdr);color:#fff;position:sticky;top:0;z-index:30;bo
 .hin{max-width:1200px;margin:0 auto;padding:12px 20px 8px;display:flex;gap:10px;align-items:center}
 .logo{color:#fff;text-decoration:none;font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .logo .lt span{color:var(--y)}
-.lg-ic{background:#fff;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:19px}
+.lg-ic{background:#fff;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:19px;color:#0b6346}/* mejoras 27/12 · 13: carrito de línea, verde sobre blanco también en modo oscuro */
 .hsearch{flex:1;position:relative;max-width:520px;margin-left:12px}
 .hsearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round}
 .hsearch input{width:100%;border:0;border-radius:999px;padding:11px 16px 11px 42px;font-size:15px;background:var(--card);color:var(--ink)}
@@ -275,7 +274,6 @@ table.offers .pay{margin-top:4px}
 .sl{display:flex;flex-direction:column;gap:8px}
 .so{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
 .so.first{border-color:var(--g);background:var(--gll)}
-.so .r1{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .so .t{font-weight:800;font-size:18px;text-align:right}
 .daysel{display:flex;gap:6px;flex-wrap:wrap}
 .daysel button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 9px;font-size:14px;font-weight:700}
@@ -672,9 +670,6 @@ body.noscroll{overflow:hidden}
   .incart{flex-wrap:wrap}
 }
 /* ubicación */
-.ubic{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--bl);color:var(--btx);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;font-weight:600}
-.ubic.on{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
-.ubic .ubtn{display:flex;gap:6px}
 .unear{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .uchip{display:inline-flex;align-items:center;gap:6px;background:var(--gll);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:14px;font-weight:600}
 .uchip .logo-img,.uchip .logo-img.wide{height:22px;max-width:56px}
@@ -769,7 +764,6 @@ body.noscroll{overflow:hidden}
 .bprod .li{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--gll);overflow:hidden;font-size:20px}
 .bprod .li.hasimg{background:#fff}
 .bprod .li img{width:100%;height:100%;object-fit:contain}
-.bprod .bpa{display:flex;flex-direction:column;align-items:center;gap:4px}
 .bprod .add,.bprod .qmini{height:30px}.bprod .add{width:30px}
 .chf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
 .chf input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:15px;background:var(--card);color:var(--ink)}
@@ -1529,7 +1523,7 @@ section.blk{margin-top:34px}
 /* categorías: botones grandes con su dibujo */
 .icats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .icat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;padding:12px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px;line-height:1.25;text-align:center;transition:border-color .15s,transform .12s,box-shadow .15s}
-.icat .e{font-size:32px;line-height:1}
+.icat .e{font-size:32px;line-height:1}.icat .e .ic{width:34px;height:34px;color:var(--gtx)}
 .icat:hover{border-color:var(--g);box-shadow:var(--sh);transform:translateY(-2px)}
 .icat:focus-visible,.stile:focus-visible,.day:focus-visible,.chip:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 @media (max-width:900px){.icats{grid-template-columns:repeat(3,minmax(0,1fr))}}
