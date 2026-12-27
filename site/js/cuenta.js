@@ -125,7 +125,7 @@ const Cuenta = (() => {
             <label class="fl">Contraseña<input type="password" id="cpass" required minlength="8" autocomplete="${crear ? "new-password" : "current-password"}" placeholder="${crear ? "Al menos 8 caracteres" : ""}"></label>
             ${crear ? `<fieldset><legend>Quiero recibir por correo <span class="sub">(opcional, lo podés cambiar cuando quieras)</span></legend>
               <label class="ck"><input type="checkbox" id="csem" ${op.semanal ? "checked" : ""}> Las ofertas de la semana (los lunes)</label>
-              <label class="ck"><input type="checkbox" id="cbaj" ${op.bajas ? "checked" : ""}> Un aviso cuando baja un producto que marqué con la 🔔</label>
+              <label class="ck"><input type="checkbox" id="cbaj" ${op.bajas ? "checked" : ""}> Un aviso cuando baja un producto que marqué con la campanita</label>
               <label class="ck"><input type="checkbox" id="cpro" ${op.promos ? "checked" : ""}> Las promociones bancarias del día (cada mañana)</label></fieldset>` : ""}
             <label class="ck"><input type="checkbox" id="cok"> Acepto los <a href="#legal" data-close>términos de uso</a> y la <a href="#legal-privacidad" data-close>política de privacidad</a>.</label>
             <div class="ferr" id="cerr" role="alert"></div>

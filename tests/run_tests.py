@@ -884,7 +884,7 @@ def test_mejora10_sin_senal_abre_lo_guardado():
     """mejoras 27/12 · 10: sin señal (o con «una rayita») la página principal y el código se abren desde lo guardado
     (StaleWhileRevalidate) y no esperan a la red; si se publicó una versión nueva, la web lo avisa."""
     sw = (ROOT / "site/sw.js").read_text(encoding="utf-8")
-    assert 'VERSION = "cs-v19"' in sw   # versión de caché nueva, para que se instale el service worker nuevo
+    assert 'VERSION = "cs-v20"' in sw   # versión de caché nueva, para que se instale el service worker nuevo
     i = sw.index("new StaleWhileRevalidate({ cacheName: APP")
     assert "raiz(url)" in sw[sw.rfind("registerRoute(", 0, i):i] and "woff2" in sw[sw.rfind("registerRoute(", 0, i):i]
     assert "networkTimeoutSeconds: 2," in sw and "networkTimeoutSeconds: 3.5" not in sw
@@ -916,6 +916,38 @@ def test_mejora13_iconos_de_linea():
         assert emo not in app, emo
     assert '<span class="lg-ic" aria-hidden="true"><svg class="ic">' in html
 
+
+
+def test_emojis_a_iconos():
+    """27/12 (Bruno: «Cambiar los emojis»): en lo que se ve en la página ya no quedan emojis, son íconos de línea del
+    sprite. Quedan a propósito: el dibujito de los productos sin foto, el texto que se manda por WhatsApp o correo,
+    el título del evento de calendario y el lector de tickets (saca las tildes ✅ de una lista pegada)."""
+    import re
+    emo = re.compile("[\U0001F300-\U0001FAFF\u2600-\u26FF\u2700-\u27BF\u2B50\u23F0-\u23FA\u2B07]")
+    sigue = ("✕", "✓", "↗", "➤", "☰", "✔", "✖")
+    permitido = ("const EMO = ", "const emoji = ", "let t = `🛒 Mi carrito", "t += `\\n", "calendar.google.com", "SUMMARY:🛒", "✅☑️🔲⬜")
+    malos = []
+    for f in sorted((ROOT / "site").rglob("*")):
+        if f.suffix not in (".js", ".html", ".css") or "vendor" in f.parts or "data" in f.parts:
+            continue
+        t = re.sub(r"/\*.*?\*/|<!--.*?-->", "", f.read_text(encoding="utf-8"), flags=re.S)
+        for n, l in enumerate(t.split("\n"), 1):
+            l2 = re.sub(r"^\s*//.*|\s//\s.*$", "", l)
+            if any(e for e in emo.findall(l2) if e not in sigue) and not any(k in l2 for k in permitido):
+                malos.append(f"{f.name}: {l2.strip()[:80]}")
+    assert not malos, malos
+    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    hay = set(re.findall(r'<symbol id="i-([\w-]+)"', html))
+    usados = set()
+    for f in (ROOT / "site/js").glob("*.js"):
+        usados |= set(re.findall(r'\bic\("([\w-]+)"\)', f.read_text(encoding="utf-8")))
+    app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
+    usados |= set(re.findall(r':\s*"([\w-]+)"', re.search(r"const FPI = \{(.*?)\};", app).group(1)))
+    usados |= set(re.findall(r':\s*"([\w-]+)"', re.search(r"const CIC = \{(.*?)\};", app, re.S).group(1)))
+    assert usados - hay == set(), usados - hay
+    for k in ("e-heladeras", "e-lavado", "e-aires", "e-cocina", "e-clima", "e-pequenos", "e-cuidado", "e-tecno"):
+        assert f'"{k}":' in app, k
+    assert 'pz.innerHTML = BAN.pausa ? ic("play")' in app and "⏸" not in app
 
 
 def test_mejoras_27_12_marca_en_mayusculas():

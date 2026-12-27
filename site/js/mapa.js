@@ -109,20 +109,20 @@
     const root = document.createElement("div");
     root.id = "pmapa"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Elegí tu provincia");
     root.innerHTML = `<div class="pm-in">
-      <div class="pm-top"><div class="pm-logo">🛒 Super<span>Barato</span></div>${primera ? "" : '<button class="pm-x" type="button" data-pmx>✕ Cerrar</button>'}</div>
+      <div class="pm-top"><div class="pm-logo">${ic("shopping-cart")} Super<span>Barato</span></div>${primera ? "" : '<button class="pm-x" type="button" data-pmx>✕ Cerrar</button>'}</div>
       <h1 tabindex="-1">${primera ? "¡Bienvenido! ¿Desde qué provincia comprás?" : "Cambiar de provincia"}</h1>
-      <p class="pm-sub">Elegí tu provincia en el mapa (o en la lista) y te mostramos solo los supermercados, precios y descuentos de ahí. La podés cambiar cuando quieras desde el botón 🗺️ de arriba.</p>
+      <p class="pm-sub">Elegí tu provincia en el mapa (o en la lista) y te mostramos solo los supermercados, precios y descuentos de ahí. La podés cambiar cuando quieras desde el botón del mapa, arriba.</p>
       <div class="pm-box"><div class="mapwrap">
         <div class="stage"><div class="plano"></div><div class="tt"></div></div>
         <div class="lado">
-          <h2>🔍 Zoom</h2>
+          <h2>${ic("search")} Zoom</h2>
           <p>Acá ves de cerca la provincia que señalás. También podés tocarla acá para elegirla.</p>
           <div class="zoombox"><svg id="pmzoom" viewBox="0 0 100 100"></svg><div class="zname"></div></div>
-          <div class="zbtns"><button type="button" data-zcaba>🔍 Ver CABA y alrededores</button><button type="button" data-zpais>🔍 Ver todo el país</button></div>
+          <div class="zbtns"><button type="button" data-zcaba>${ic("search")} Ver CABA y alrededores</button><button type="button" data-zpais>${ic("search")} Ver todo el país</button></div>
           <div class="lista"><p>¿Preferís elegir de una lista?</p><select aria-label="Elegí tu provincia de la lista"><option value="">Elegí tu provincia…</option></select></div>
         </div>
       </div>
-      <div class="elegido"><span class="txt">👆 Tocá tu provincia en el mapa.</span></div></div>
+      <div class="elegido"><span class="txt">Tocá tu provincia en el mapa.</span></div></div>
       <p class="creditos">Fotos: Unsplash (uso libre). Mapa: Natural Earth (dominio público).</p>
     </div>`;
     document.body.appendChild(root);
@@ -251,7 +251,7 @@
         <image href="${foto(n)}" x="${bb.x}" y="${bb.y}" width="${bb.width}" height="${bb.height}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pmclipzoom)"/>
         <path class="borde" d="${d}"/>
         ${n === elegida && lab ? `<g transform="translate(${lab[0] - pinH * .35} ${lab[1] - pinH}) scale(${pinH / 40})">${PIN.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>` : ""}`;
-      zname.innerHTML = `${esc(corto(n))}<small>Tierra ${de(POR_NOMBRE[n][3])}${n === elegida ? " · 📍 elegida" : ""}</small>`;
+      zname.innerHTML = `${esc(corto(n))}<small>Tierra ${de(POR_NOMBRE[n][3])}${n === elegida ? " · " + ic("map-pin") + " elegida" : ""}</small>`;
       irA(destino, modo);
     }
     const zoomPronto = n => { clearTimeout(zT); zT = setTimeout(() => zoomA(n), 90); };
@@ -276,7 +276,7 @@
     }
     const x = $("[data-pmx]"); if (x) x.onclick = () => cerrar(null);
     document.addEventListener("keydown", tecla);
-    if (!primera) $(".elegido .txt").textContent = "👆 Tocá la provincia nueva en el mapa.";
+    if (!primera) $(".elegido .txt").textContent = "Tocá la provincia nueva en el mapa.";
     const ini = actual && POR_COD[actual] ? POR_COD[actual][1] : null;
     if (ini) elegir(ini); else zoomVista("ins");
     $("h1").focus({ preventScroll: true });

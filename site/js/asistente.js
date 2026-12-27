@@ -15,7 +15,7 @@ const tiendas = pr => pr.stores.map(x => ST[x] ? ST[x].name : x[0].toUpperCase()
 function conFecha(r) {
   const hoyAR = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), dias = Math.round((new Date(hoyAR) - new Date(D.updated)) / 864e5);
   const on = D.online_updated && D.online_updated !== D.updated ? `; los online, del ${fdm(D.online_updated)}` : "";
-  return `${r}<div class="sub" style="margin-top:6px">📅 Precios de los locales del ${fdm(D.updated)}${on}.${dias >= 2 ? " Pueden haber cambiado." : ""}</div>`;
+  return `${r}<div class="sub" style="margin-top:6px">${ic("calendar")} Precios de los locales del ${fdm(D.updated)}${on}.${dias >= 2 ? " Pueden haber cambiado." : ""}</div>`;
 }
 const DATOS = () => `Los precios de los locales son del <b>${fdm(D.updated)}</b> y salen de la <b>base oficial SEPA</b>, donde las cadenas informan sus precios.${D.online_updated ? ` Los de las tiendas online son del <b>${fdm(D.online_updated)}</b>.` : ""} Los descuentos de bancos y billeteras se revisaron el ${fdm(P.relevado)} y cada uno dice su fuente. Se actualiza todos los días. <a href="#nosotros-datos">Más sobre de dónde salen los precios</a>`;
 /* preguntas frecuentes: van antes que todo porque usan palabras (tope, reintegro, comprar) que confundirían a la búsqueda */
@@ -30,12 +30,12 @@ const BOT_FAQ = [
   [/que es (super ?barato|esta (pagina|web|app))|para que sirve|como funciona (la pagina|esto|esta pagina|super ?barato)/, () => `SuperBarato compara gratis los precios de ${D.stores.filter(s => !s.viejo).length} comercios (${esc(D.region || "tu zona")}) y los descuentos de bancos y billeteras, para que sepas dónde te conviene comprar. No vendemos nada. <a href="#como">Cómo funciona</a>`],
 ];
 const BOT_TEMAS = [
-  [/carrit|lista/, () => `<b>🛒 Mi carrito</b>: tocá el <b>+</b> de cualquier producto para sumarlo; si ya está, aparecen <b>− cantidad +</b>. Desde el carrito lo compartís por WhatsApp o correo. <a href="#carrito">Ir a mi carrito</a>`],
-  [/(donde|que) conviene (mi |la |hacer la )?compra$|calcul|compar.*compra|mezcl/, () => `<b>📊 Mi compra</b>: cargá productos (o traé tu carrito) y te muestra cuánto sale todo en cada comercio, mezclando dos, y el mejor día con tus medios de pago. <a href="#conviene">Abrir</a>`],
-  [/medio|tarjeta mia|mis tarjetas|mis bancos/, () => `<b>💳 Mis medios</b>: arriba a la derecha marcás tus bancos, billeteras y tarjetas, y te mostramos solo los descuentos que podés usar. <button class="linkbtn" data-medios>Elegir mis medios</button>`],
-  [/ubicaci|cerca|barrio|localidad|gps/, () => `<b>📍 Ubicación</b>: tocá «Elegí tu ubicación» debajo del logo. Podés usar el GPS o escribir tu barrio, y te mostramos los comercios cercanos y sus promos. <button class="linkbtn" data-ubic>Marcar mi ubicación</button>`],
-  [/aviso|alerta|baje|bajo de precio|avisame/, () => `<b>🔔 Avisos</b>: en la ficha de un producto tocá «Avisarme si baja». Cuando baje, aparece una campanita arriba.`],
-  [/sugerenc|reclam|idea|mejora/, () => `<b>💬 Sugerencias</b>: tocá el globo de abajo a la derecha o <a href="#sugerencias">entrá acá</a>. Se publican después de revisarlas y todos pueden votarlas.`],
+  [/carrit|lista/, () => `<b>${ic("shopping-cart")} Mi carrito</b>: tocá el <b>+</b> de cualquier producto para sumarlo; si ya está, aparecen <b>− cantidad +</b>. Desde el carrito lo compartís por WhatsApp o correo. <a href="#carrito">Ir a mi carrito</a>`],
+  [/(donde|que) conviene (mi |la |hacer la )?compra$|calcul|compar.*compra|mezcl/, () => `<b>${ic("chart-column")} Mi compra</b>: cargá productos (o traé tu carrito) y te muestra cuánto sale todo en cada comercio, mezclando dos, y el mejor día con tus medios de pago. <a href="#conviene">Abrir</a>`],
+  [/medio|tarjeta mia|mis tarjetas|mis bancos/, () => `<b>${ic("credit-card")} Mis medios</b>: arriba a la derecha marcás tus bancos, billeteras y tarjetas, y te mostramos solo los descuentos que podés usar. <button class="linkbtn" data-medios>Elegir mis medios</button>`],
+  [/ubicaci|cerca|barrio|localidad|gps/, () => `<b>${ic("map-pin")} Ubicación</b>: tocá «Elegí tu ubicación» debajo del logo. Podés usar el GPS o escribir tu barrio, y te mostramos los comercios cercanos y sus promos. <button class="linkbtn" data-ubic>Marcar mi ubicación</button>`],
+  [/aviso|alerta|baje|bajo de precio|avisame/, () => `<b>${ic("bell")} Avisos</b>: en la ficha de un producto tocá «Avisarme si baja». Cuando baje, aparece una campanita arriba.`],
+  [/sugerenc|reclam|idea|mejora/, () => `<b>${ic("message-circle")} Sugerencias</b>: tocá el globo de abajo a la derecha o <a href="#sugerencias">entrá acá</a>. Se publican después de revisarlas y todos pueden votarlas.`],
   [/oscuro|claro|tema|color de la pagina/, () => `Arriba tenés el botón <b>Modo Oscuro / Modo Claro</b> para cambiar los colores.`],
   [/vista|columna|lista de productos|iconos/, () => `En <a href="#buscar">Productos</a> el botón <b>«Ver»</b> cambia entre íconos grandes, íconos chicos o lista.`],
   [/de donde|datos|fuente|confiable|oficial/, DATOS],
@@ -55,7 +55,7 @@ function botElectro(n, cat, re) {
   if (ws.length && !conPal.length) return null;   // «vanish para lavarropas»: no es un electro, que lo busque el buscador
   const pref = kw.length > 3 ? conPal.filter(p => nrm(p.name).includes(kw)) : [], hits = [...(pref.length ? pref : conPal)].sort((a, b) => best(a).v - best(b).v).slice(0, 3);
   return conFecha(`${esc(cn)}: lo más barato que encontré${ws.length ? ` de «${esc(ws.join(" "))}»` : ""}:${hits.map(p => filaProd(p, best(p))).join("")}
-    <span class="sub">Tocá un producto para ver su precio en cada comercio.</span><br><a href="#c-${cat}">Ver los ${todos.length} productos de ${esc(cn)} →</a><div class="sub" style="margin-top:6px">📺 ${esc(ENOTA)}</div>`);
+    <span class="sub">Tocá un producto para ver su precio en cada comercio.</span><br><a href="#c-${cat}">Ver los ${todos.length} productos de ${esc(cn)} →</a><div class="sub" style="margin-top:6px">${ic("tv")} ${esc(ENOTA)}</div>`);
 }
 /* una promo en palabras simples: cuánto, dónde, cómo se paga y hasta cuánto te devuelven */
 function promoTxt(pr, conDias) {
@@ -246,5 +246,5 @@ async function botResponder(q) {
   const st = D.stores.find(x => n === nrm(x.name) || n === x.id);
   if (st) return botTienda(st);
   if (ctx && /barat|conviene|ahorr|donde/.test(n) && sinNombre) return botDeProducto(ctx, n);
-  return (await botProductos(q, /calidad|buena|bueno|mejor|recomend/.test(n))) || `No estoy seguro de haber entendido 🤔. Probá con una pregunta corta, por ejemplo:${chipsB(AYUDA)}También puedo explicarte cómo usar la página: carrito, mis medios de pago, ubicación y avisos.`;
+  return (await botProductos(q, /calidad|buena|bueno|mejor|recomend/.test(n))) || `No estoy seguro de haber entendido. Probá con una pregunta corta, por ejemplo:${chipsB(AYUDA)}También puedo explicarte cómo usar la página: carrito, mis medios de pago, ubicación y avisos.`;
 }
