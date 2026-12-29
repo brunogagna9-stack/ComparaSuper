@@ -8,7 +8,7 @@ test("capturas changomas", async ({ page }, info) => {
   await pre(page); await page.goto("#buscar"); await listo(page);
   await page.evaluate(`S.stores = new Set(["changomas"]); S.bpage = 1; vBuscar()`);
   await page.locator("#view .grid .prod .logo-img.wide").first().waitFor().catch(() => {}); await page.waitForTimeout(2500);
-  await page.locator("#view .grid .prod").first().scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, esCel(page) ? 380 : -120));
+  await page.locator("#view .grid .prod").first().scrollIntoViewIfNeeded(); { const dy = esCel(page) ? 380 : -120; await page.evaluate(d => window.scrollBy(0, d), dy); }
   await page.waitForTimeout(500); await foto(page, info, "1-productos-changomas");
 });
 test("capturas changomas 360", async ({ page }, info) => {
