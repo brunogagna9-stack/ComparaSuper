@@ -1,17 +1,5 @@
 {
  "incidentes": {
-  "CONSULTA_sin_respuesta_precios": {
-   "id": "CONSULTA_sin_respuesta_precios-2026-12-24",
-   "desde": "2026-12-24T22:09:26+00:00",
-   "corridas": 4,
-   "avisado": "2026-12-25T22:09:55+00:00",
-   "nivel": "advertencia",
-   "ultima": "2026-12-27T21:57:13+00:00",
-   "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
-   "proceso": "precios",
-   "fecha_base": "2026-12-23",
-   "nivel_actual": "advertencia"
-  },
   "CONSULTA_sin_respuesta_provincias": {
    "id": "CONSULTA_sin_respuesta_provincias-2026-12-24",
    "desde": "2026-12-24T23:13:44+00:00",
@@ -22,20 +10,31 @@
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "provincias",
    "fecha_base": "2026-12-23",
-   "nivel_actual": "advertencia",
-   "agrupado_con": "CONSULTA_sin_respuesta_precios"
+   "nivel_actual": "advertencia"
+  },
+  "CONTROL_precios": {
+   "id": "CONTROL_precios-2026-12-28",
+   "desde": "2026-12-29T01:17:30+00:00",
+   "corridas": 1,
+   "avisado": "2026-12-29T01:17:30+00:00",
+   "nivel": "crítico",
+   "ultima": "2026-12-29T01:17:30+00:00",
+   "detalle": "El control antes de publicar frenó los datos nuevos: diarco: pasó de 1070 a 0 ofertas (perdió más de la mitad en un día); makro: pasó de 8127 a 0 ofertas (perdió más de la mitad en un día).",
+   "proceso": "precios",
+   "fecha_base": "2026-12-28",
+   "nivel_actual": "crítico"
   }
  },
  "ultima_corrida": {
-  "precios": "2026-12-27T21:57:13+00:00",
+  "precios": "2026-12-29T01:17:30+00:00",
   "provincias": "2026-12-27T22:37:11+00:00"
  },
  "ultima_importacion": {
   "precios": {
-   "fecha": "2026-12-23",
-   "cuando": "2026-12-23T22:11:28+00:00",
-   "precios": 162695,
-   "guardado": true
+   "fecha": "2026-12-28",
+   "cuando": "2026-12-29T01:17:30+00:00",
+   "precios": 150483,
+   "guardado": false
   },
   "provincias": {
    "fecha": "2026-12-23",
@@ -2119,6 +2118,39 @@
    "notas": [
     "sin correo: CONSULTA_sin_respuesta_provincias ya avisado el 25/12/2026 20:10"
    ]
+  },
+  {
+   "cuando": "2026-12-29T01:17:30+00:00",
+   "proceso": "precios",
+   "estados": [
+    "FUENTE_DISPONIBLE",
+    "CONSULTA_EXITOSA",
+    "FUENTE_ACTUALIZADA",
+    "PROCESAMIENTO_EXITOSO",
+    "IMPORTACION_EXITOSA",
+    "CONTROL_FRENO",
+    "BASE_ACTUALIZADA",
+    "RECUPERADO"
+   ],
+   "resultado": "ok",
+   "consulta": "2026-12-28T16:19:25.950516",
+   "precios": 150483,
+   "fecha_base": "2026-12-28",
+   "fecha_web": "2026-12-28",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "failure",
+    "nutricion": "skipped",
+    "guardar": "skipped"
+   },
+   "correos": [
+    "SuperBarato — [Crítico] El control de datos frenó la actualización · precios",
+    "SuperBarato — Actualización de precios recuperada · era: el portal SEPA no responde a nuestro servidor"
+   ],
+   "notas": []
   }
  ],
  "correos": [
@@ -2151,10 +2183,20 @@
    "cuando": "2026-12-25T22:09:55+00:00",
    "asunto": "SuperBarato — [Aviso] El portal SEPA no responde a nuestro servidor (GitHub) · precios y provincias",
    "enviado": true
+  },
+  {
+   "cuando": "2026-12-29T01:17:30+00:00",
+   "asunto": "SuperBarato — [Crítico] El control de datos frenó la actualización · precios",
+   "enviado": true
+  },
+  {
+   "cuando": "2026-12-29T01:17:30+00:00",
+   "asunto": "SuperBarato — Actualización de precios recuperada · era: el portal SEPA no responde a nuestro servidor",
+   "enviado": true
   }
  ],
  "fecha_base": {
-  "precios": "2026-12-23",
+  "precios": "2026-12-28",
   "provincias": "2026-12-23"
  },
  "carga_manual": {}
