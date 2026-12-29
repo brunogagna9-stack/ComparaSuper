@@ -600,7 +600,7 @@ const chanName = (sid, c) => (c === "online" ? (ST[sid].online && ST[sid].online
 function storeChip(sid, c = null) {
   const s = ST[sid];
   const extra = c === "online" && !isApp(sid) ? ' <span class="tag b sm">online</span>' : "";
-  return `<span class="store">${badge("s", sid, s.name, s.color, s.sigla)}${esc(s.name)}${extra}</span>`;
+  return `<span class="store">${badge("s", sid, s.name, s.color, s.sigla)}<span class="snm">${esc(s.name)}</span>${extra}</span>`;
 }
 /* búsqueda en la tienda: cada cadena carga el producto con otro nombre ("Deo REXONA v8 250ml" en una es
    "Antitranspirante masculino Rexona V8 250 ml" en otra), así que se busca por marca + 1 o 2 palabras clave */

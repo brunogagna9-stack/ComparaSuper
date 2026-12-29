@@ -1701,6 +1701,16 @@ html.baja .fabs:not(.abierto):not(:focus-within){transform:translateX(calc(100% 
 .grid:not(.v-s) .prod .tags:empty{display:flex}
 .grid:not(.v-s) .prod h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 .grid:not(.v-s) .prod .from .store{display:flex;margin-top:2px}
+/* 29/12: en la PC la tarjeta de un comercio de logo ancho (ChangoMás, sobre todo con «online») se salía del borde derecho:
+   la fila del comercio no se partía y estiraba la columna de la tarjeta. Ahora la columna no pasa del ancho de la tarjeta
+   y la etiqueta «online» baja al renglón de abajo si no entra (en el celular ya era así) */
+.grid:not(.v-s) .prod{grid-template-columns:minmax(0,1fr)}
+.grid:not(.v-s) .prod>*{min-width:0}
+.grid:not(.v-s) .prod .from .store{flex-wrap:wrap;white-space:normal;row-gap:4px}
+/* y en la tarjeta, cuando el logo es ancho ya trae el nombre escrito: no se repite al lado (queda para los lectores de
+   pantalla), así «online» entra en el mismo renglón también en el celular. Si el logo no carga, el nombre se ve como siempre */
+.grid:not(.v-s) .prod .from .store:has(>.logo-img.wide)>.snm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.grid:not(.v-s) .prod .from .store>.logo-img.wide{flex:0 1 auto;min-width:0}
 .grid:not(.v-s) .prod .meta{flex-direction:column;align-items:stretch}
 .grid:not(.v-s) .prod .meta .add,.grid:not(.v-s) .prod .meta .qmini{width:100%;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;font-size:20px}
 .grid:not(.v-s) .prod .meta .add .addt{display:inline;font-size:16px}

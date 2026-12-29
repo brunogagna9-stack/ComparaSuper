@@ -765,3 +765,22 @@ test("celular angosto: el precio a la misma altura en cada fila aunque el nombre
   });
   expect(malas).toBe(0);
 });
+
+// Revisión del 29/12/2026: en la PC, las tarjetas donde el más barato era ChangoMás (logo ancho + «online») se salían
+// del borde derecho (foto, «online» y el botón Agregar quedaban afuera). Nada de la tarjeta puede pasar de su borde.
+test("las tarjetas de un comercio de logo ancho (ChangoMás) no se salen del borde", async ({ page }) => {
+  await page.goto("#buscar"); await listo(page);
+  // como texto: S y vBuscar son de la web (igual que la prueba de las fichas)
+  await page.evaluate(`S.stores = new Set(["changomas"]); S.bpage = 1; vBuscar()`);
+  await expect(page.locator("#view .grid .prod .logo-img.wide").first()).toBeVisible();
+  const fuera = () => page.evaluate(() => [...document.querySelectorAll("#view .grid .prod")].slice(0, 9).flatMap(c => {
+    const r = c.getBoundingClientRect();
+    return [...c.querySelectorAll("*")].filter(e => { const x = e.getBoundingClientRect(); return x.width > 1 && (x.right > r.right + 1 || x.left < r.left - 1); })
+      .map(e => `${innerWidth}px ${c.getAttribute("aria-label")}: ${e.className || e.tagName}`);
+  }));
+  expect(await fuera()).toEqual([]);
+  // «online» queda a la vista, y el nombre sigue en la tarjeta para los lectores de pantalla
+  await expect(page.locator("#view .grid .prod .from .tag.b").first()).toBeVisible();
+  await expect(page.locator("#view .grid .prod .from").first()).toContainText("ChangoMás");
+  if (esCelular(page)) { await page.setViewportSize({ width: 360, height: 780 }); await page.waitForTimeout(300); expect(await fuera()).toEqual([]); }
+});
