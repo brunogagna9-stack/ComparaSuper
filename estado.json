@@ -11,30 +11,18 @@
    "proceso": "provincias",
    "fecha_base": "2026-12-23",
    "nivel_actual": "advertencia"
-  },
-  "CONTROL_precios": {
-   "id": "CONTROL_precios-2026-12-28",
-   "desde": "2026-12-29T01:17:30+00:00",
-   "corridas": 1,
-   "avisado": "2026-12-29T01:17:30+00:00",
-   "nivel": "crítico",
-   "ultima": "2026-12-29T01:17:30+00:00",
-   "detalle": "El control antes de publicar frenó los datos nuevos: diarco: pasó de 1070 a 0 ofertas (perdió más de la mitad en un día); makro: pasó de 8127 a 0 ofertas (perdió más de la mitad en un día).",
-   "proceso": "precios",
-   "fecha_base": "2026-12-28",
-   "nivel_actual": "crítico"
   }
  },
  "ultima_corrida": {
-  "precios": "2026-12-29T01:17:30+00:00",
+  "precios": "2026-12-29T03:20:04+00:00",
   "provincias": "2026-12-29T02:05:49+00:00"
  },
  "ultima_importacion": {
   "precios": {
    "fecha": "2026-12-28",
-   "cuando": "2026-12-29T01:17:30+00:00",
-   "precios": 150483,
-   "guardado": false
+   "cuando": "2026-12-29T03:20:04+00:00",
+   "precios": 162592,
+   "guardado": true
   },
   "provincias": {
    "fecha": "2026-12-23",
@@ -2174,6 +2162,38 @@
    "notas": [
     "sin correo: CONSULTA_sin_respuesta_provincias ya avisado el 25/12/2026 20:10"
    ]
+  },
+  {
+   "cuando": "2026-12-29T03:20:04+00:00",
+   "proceso": "precios",
+   "estados": [
+    "FUENTE_DISPONIBLE",
+    "CONSULTA_EXITOSA",
+    "FUENTE_ACTUALIZADA",
+    "PROCESAMIENTO_EXITOSO",
+    "IMPORTACION_EXITOSA",
+    "SIN_DATOS_NUEVOS",
+    "BASE_ACTUALIZADA",
+    "RECUPERADO"
+   ],
+   "resultado": "ok",
+   "consulta": "2026-12-28T16:19:25.950516",
+   "precios": 162592,
+   "fecha_base": "2026-12-28",
+   "fecha_web": "2026-12-28",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "success",
+    "armar": "success",
+    "control": "success",
+    "nutricion": "success",
+    "guardar": "success"
+   },
+   "correos": [
+    "SuperBarato — Actualización de precios recuperada · era: el control de datos frenó la actualización"
+   ],
+   "notas": []
   }
  ],
  "correos": [
@@ -2215,6 +2235,11 @@
   {
    "cuando": "2026-12-29T01:17:30+00:00",
    "asunto": "SuperBarato — Actualización de precios recuperada · era: el portal SEPA no responde a nuestro servidor",
+   "enviado": true
+  },
+  {
+   "cuando": "2026-12-29T03:20:04+00:00",
+   "asunto": "SuperBarato — Actualización de precios recuperada · era: el control de datos frenó la actualización",
    "enviado": true
   }
  ],
