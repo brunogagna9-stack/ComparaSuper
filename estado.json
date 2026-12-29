@@ -3,10 +3,10 @@
   "CONSULTA_sin_respuesta_provincias": {
    "id": "CONSULTA_sin_respuesta_provincias-2026-12-24",
    "desde": "2026-12-24T23:13:44+00:00",
-   "corridas": 4,
+   "corridas": 5,
    "avisado": "2026-12-25T23:10:53+00:00",
    "nivel": "advertencia",
-   "ultima": "2026-12-27T22:37:11+00:00",
+   "ultima": "2026-12-29T02:05:49+00:00",
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "provincias",
    "fecha_base": "2026-12-23",
@@ -27,7 +27,7 @@
  },
  "ultima_corrida": {
   "precios": "2026-12-29T01:17:30+00:00",
-  "provincias": "2026-12-27T22:37:11+00:00"
+  "provincias": "2026-12-29T02:05:49+00:00"
  },
  "ultima_importacion": {
   "precios": {
@@ -2151,6 +2151,29 @@
     "SuperBarato — Actualización de precios recuperada · era: el portal SEPA no responde a nuestro servidor"
    ],
    "notas": []
+  },
+  {
+   "cuando": "2026-12-29T02:05:49+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "DATOS_DESACTUALIZADOS"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-23",
+   "fecha_web": "2026-12-23",
+   "pasos": {
+    "armar_prov": "skipped",
+    "modo": "skipped",
+    "promos_prov": "skipped",
+    "guardar_prov": "skipped"
+   },
+   "correos": [],
+   "notas": [
+    "sin correo: CONSULTA_sin_respuesta_provincias ya avisado el 25/12/2026 20:10"
+   ]
   }
  ],
  "correos": [
