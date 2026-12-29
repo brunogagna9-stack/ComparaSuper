@@ -34,6 +34,7 @@ REGION = "CABA y provincia de Buenos Aires"
 UA = {"User-Agent": "SuperBarato/0.1 (comparador independiente de precios)"}
 MIN_SUCURSALES = 2
 EXTRA_DIAS = 2       # cuántos días anteriores se revisan para completar cadenas que faltan en el archivo de hoy
+MAX_DIAS_CONSERVAR = 10   # una cadena que no vino se conserva de la lectura anterior solo si sus precios tienen hasta 10 días
 MAYORISTAS = set()   # se completa con data/stores.json (tipo "mayorista")              # un precio informado por una sola sucursal no se publica
 
 
@@ -318,6 +319,42 @@ def summarize(zip_path, stores, provincias=PROVINCIAS, seen=None, only=None):
     return items
 
 
+def conservar_faltantes(items, fechas, date, stores, raw_dir=None, max_dias=MAX_DIAS_CONSERVAR):
+    """Suma a `items` los precios de las cadenas con banderas SEPA que no vinieron hoy, tomados de la lectura anterior
+    (data/raw/sepa-AAAA-MM-DD.json de un día anterior a `date`), con la fecha que ya tenían. Si esos precios tienen más
+    de `max_dias` días, no se conservan (que el control avise que la cadena dejó de informar). Devuelve lo conservado."""
+    raw_dir = raw_dir or ROOT / "data" / "raw"
+    ant_files = [r for r in sorted(raw_dir.glob("sepa-*.json")) if r.stem[5:] < date]
+    tengo = {i["store"] for i in items if i.get("price")}
+    faltan = {s["id"] for s in stores if s.get("sepa_banderas")} - tengo
+    if not ant_files or not faltan:
+        return {}
+    ant = json.loads(ant_files[-1].read_text(encoding="utf-8"))
+    ONLINE = ("price_online", "url", "promo_online", "sku", "seller")
+    conservadas, viejas = Counter(), {}
+    for i in ant["items"]:
+        if i["store"] not in faltan or not i.get("price"):
+            continue
+        f = (ant.get("fechas") or {}).get(i["store"], ant["date"])
+        try:
+            dias = (dt.date.fromisoformat(date) - dt.date.fromisoformat(f)).days
+        except ValueError:
+            continue
+        if dias > max_dias:
+            viejas[i["store"]] = f
+            continue
+        items.append({k: v for k, v in i.items() if k not in ONLINE})
+        fechas[i["store"]] = f
+        conservadas[i["store"]] += 1
+    if conservadas:
+        print(f"Se conservan precios de la lectura del {ant['date']} para cadenas que no vinieron hoy: "
+              + ", ".join(f"{k} {n} (del {fechas[k]})" for k, n in sorted(conservadas.items())))
+        ESTADO.setdefault("avisos", []).append("conservadas de la lectura anterior: " + ", ".join(sorted(conservadas)))
+    for k, f in sorted(viejas.items()):
+        print(f"AVISO: {k} no vino hoy y sus últimos precios son del {f} (más de {max_dias} días): no se conservan")
+    return dict(conservadas)
+
+
 def main():
     stores = json.loads((ROOT / "data" / "stores.json").read_text(encoding="utf-8"))["stores"]
     items, seen, date = [], set(), dt.date.today().isoformat()
@@ -394,6 +431,10 @@ def main():
                     print(f"AVISO: no se pudo leer {res['url']} ({e}); se sigue")
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
+        # 28/12/2026: Diarco y Makro no vinieron en el archivo del lunes y los del domingo y sábado estaban vacíos; quedaron
+        # en 0 y el control frenó toda la publicación. Ahora una cadena que no vino en ningún archivo se conserva de la
+        # lectura anterior (data/raw), con SU fecha, como en la carga manual. La web muestra de cuándo es cada una.
+        conservar_faltantes(items, fechas, date, stores)
     # cadenas configuradas que no aparecieron en el archivo: hay que revisar su nombre en stores.json
     for s in stores:
         if s["sepa_banderas"] and not any(norm(b) in seen for b in s["sepa_banderas"]):

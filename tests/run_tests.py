@@ -963,6 +963,32 @@ def test_mejoras_27_12_marca_en_mayusculas():
     assert m("Yerba Taragui 1kg", "Taragui") == "Yerba Taragui 1kg"   # ya bien escrita: igual
     assert m("Té INTI ZEN en saquitos", "INTI ZEN") == "Té Inti Zen en saquitos"
 
+
+def test_cadena_que_no_vino_se_conserva_con_su_fecha():
+    """28/12/2026: Diarco y Makro no vinieron en ningún archivo del día y el control frenó toda la publicación.
+    Ahora se conservan de la lectura anterior con SU fecha (sin la parte online), salvo que tengan más de 10 días."""
+    with tempfile.TemporaryDirectory() as t:
+        raw = Path(t)
+        ant = {"date": "2026-12-23", "fechas": {"makro": "2026-12-22"}, "items": [
+            {"store": "makro", "ean": "1", "price": 100, "price_online": 90, "url": "x"},
+            {"store": "diarco", "ean": "1", "price": 110},
+            {"store": "dia", "ean": "1", "price": 120},
+            {"store": "coto", "ean": "1", "price_online": 130}]}
+        (raw / "sepa-2026-12-23.json").write_text(json.dumps(ant), encoding="utf-8")
+        (raw / "sepa-2026-12-28.json").write_text(json.dumps({"date": "2026-12-28", "items": []}), encoding="utf-8")  # la de hoy no cuenta
+        st = [{"id": "makro", "sepa_banderas": ["MAKRO"]}, {"id": "diarco", "sepa_banderas": ["DIARCO"]},
+              {"id": "dia", "sepa_banderas": ["DIA"]}, {"id": "coto", "sepa_banderas": ["COTO"]}, {"id": "web", "sepa_banderas": []}]
+        items, fechas = [{"store": "dia", "ean": "1", "price": 125}], {"dia": "2026-12-28"}
+        c = sf.conservar_faltantes(items, fechas, "2026-12-28", st, raw_dir=raw)
+        assert c == {"makro": 1, "diarco": 1}, c
+        assert fechas == {"dia": "2026-12-28", "makro": "2026-12-22", "diarco": "2026-12-23"}, fechas
+        mk = next(i for i in items if i["store"] == "makro")
+        assert mk == {"store": "makro", "ean": "1", "price": 100}, mk   # sin precio online ni enlace
+        assert [i["price"] for i in items if i["store"] == "dia"] == [125]   # la que vino hoy no se toca
+        # más de 10 días: no se conserva (que el control avise)
+        items2, f2 = [], {}
+        assert sf.conservar_faltantes(items2, f2, "2027-01-03", st, raw_dir=raw) == {} and items2 == []
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
