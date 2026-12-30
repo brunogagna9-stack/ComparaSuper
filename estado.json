@@ -12,22 +12,22 @@
    "fecha_base": "2026-12-28",
    "nivel_actual": "advertencia"
   },
-  "CONSULTA_bloqueado_waf_provincias": {
-   "id": "CONSULTA_bloqueado_waf_provincias-2026-12-29",
-   "desde": "2026-12-29T23:50:01+00:00",
+  "CONSULTA_sin_respuesta_provincias": {
+   "id": "CONSULTA_sin_respuesta_provincias-2026-12-30",
+   "desde": "2026-12-30T23:56:10+00:00",
    "corridas": 1,
    "avisado": null,
    "nivel": null,
-   "ultima": "2026-12-29T23:50:01+00:00",
-   "detalle": "Respuesta del portal: HTTP 403 Forbidden (firewall BunkerWeb del portal) (tras 2 intento(s); etapa: lista de archivos).",
+   "ultima": "2026-12-30T23:56:10+00:00",
+   "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "provincias",
    "fecha_base": "2026-12-23",
-   "nivel_actual": "advertencia"
+   "nivel_actual": "crítico"
   }
  },
  "ultima_corrida": {
   "precios": "2026-12-30T23:41:37+00:00",
-  "provincias": "2026-12-29T23:50:01+00:00"
+  "provincias": "2026-12-30T23:56:10+00:00"
  },
  "ultima_importacion": {
   "precios": {
@@ -2284,6 +2284,30 @@
     "SuperBarato — [Aviso] El portal SEPA rechaza a nuestro servidor (el portal está en línea) · precios y provincias"
    ],
    "notas": []
+  },
+  {
+   "cuando": "2026-12-30T23:56:10+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "DATOS_DESACTUALIZADOS"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-23",
+   "fecha_web": "2026-12-28",
+   "pasos": {
+    "armar_prov": "skipped",
+    "modo": "skipped",
+    "promos_prov": "skipped",
+    "guardar_prov": "skipped"
+   },
+   "correos": [],
+   "notas": [
+    "alerta descartada: CONSULTA_sin_respuesta_provincias sin confirmar (1 corrida(s), 0 h)",
+    "alerta descartada: CONSULTA_bloqueado_waf_provincias se resolvió solo antes de confirmarse"
+   ]
   }
  ],
  "correos": [
