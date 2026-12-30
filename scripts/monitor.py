@@ -348,6 +348,26 @@ def evaluar(prev, corrida, ahora):
     activos = set()
     for p in problemas:
         activos.add(p["causa"])
+    # 29/12/2026: el portal pasó de no responder (timed out) a rechazar con un 403. Era el mismo problema (no se pueden
+    # bajar precios), pero el incidente viejo "se resolvió" porque ya no aparecía y salió un falso "recuperada".
+    # Ahora, si la consulta sigue fallando con otro tipo de error, el incidente sigue abierto con el tipo nuevo
+    # (mismo "desde", mismas corridas, mismo aviso): ni falso "recuperado" ni volver a confirmar desde cero.
+    for p in problemas:
+        c = p["causa"]
+        base_c, proc_c = partir(c)
+        if not base_c.startswith("CONSULTA_") or c in est["incidentes"]:
+            continue
+        viejo = next((k for k in est["incidentes"] if k not in activos and partir(k)[0].startswith("CONSULTA_")
+                      and partir(k)[1] == proc_c), None)
+        if viejo:
+            inc = est["incidentes"].pop(viejo)
+            inc["tipo_anterior"] = partir(viejo)[0][len("CONSULTA_"):]
+            inc["cambio_pendiente"] = bool(inc.get("avisado"))   # se avisa una vez que cambió el tipo de error
+            est["incidentes"][c] = inc
+            for x in est["incidentes"].values():   # los agrupados con el viejo pasan al nuevo
+                if x.get("agrupado_con") == viejo:
+                    x["agrupado_con"] = c
+            notas.append(f"sigue el mismo problema con otro error: {viejo} pasa a {c} (no se da por recuperado)")
     for p in problemas:
         c = p["causa"]
         inc = est["incidentes"].get(c)
@@ -367,10 +387,13 @@ def evaluar(prev, corrida, ahora):
             notas.append(f"alerta descartada: {c} sin confirmar ({inc['corridas']} corrida(s), {horas:.0f} h)")
             continue
         motivo = None
+        cambio = inc.pop("cambio_pendiente", False)
         if not inc["avisado"]:
             motivo = "nuevo"
         elif nivel == "crítico" and inc["nivel"] != "crítico":
             motivo = "agravado"
+        elif cambio:
+            motivo = "cambio"
         elif (ahora - dt.datetime.fromisoformat(inc["avisado"])).days >= RECORDAR_DIAS:
             motivo = "recordatorio"
         # el mismo problema en el otro proceso ya se avisó: no se manda otro correo (salvo que este se agrave)
@@ -596,7 +619,7 @@ def html_base(titulo, que_paso, desde, web, accion, filas, inc, enlace):
 
 def correo_incidente(c, inc, nivel, motivo, corrida, codigos, ahora, est=None):
     t, causa, accion = titulo_y_textos(c)
-    pref = {"nuevo": "", "agravado": "se agravó: ", "recordatorio": "sigue: "}[motivo]
+    pref = {"nuevo": "", "agravado": "se agravó: ", "recordatorio": "sigue: ", "cambio": "cambió: "}[motivo]
     af = afectados(est, c) if est is not None else []
     etq = f" · {' y '.join(CORTO[p] for p in af)}" if af else ""
     asunto = f"SuperBarato — [{'Crítico' if nivel == 'crítico' else 'Aviso'}] {pref}{t}{etq}"

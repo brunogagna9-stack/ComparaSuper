@@ -367,6 +367,34 @@ def test_consulta_clasifica_errores():
         srv.shutdown(); S.ESPERAS = (20, 60)
 
 
+# 21. 29/12/2026: el portal pasa de no responder (timed out) a rechazar con un 403. Sigue sin poder bajarse nada:
+#     no puede llegar un "recuperada". Se avisa una vez que cambió el error y el incidente conserva su "desde".
+def test_21_cambia_el_error_no_es_recuperado():
+    caida = sepa_err("sin_respuesta", None, "timed out")
+    est, _, _ = M.evaluar({}, corrida(caida, base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-24T23:13:00"))
+    est, c, _ = M.evaluar(est, corrida(caida, base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-25T22:09:00"))
+    assert len(c) == 1 and "no responde" in c[0]["asunto"], asuntos(c)
+    desde = est["incidentes"]["CONSULTA_sin_respuesta_provincias"]["desde"]
+    est, c, reg = M.evaluar(est, corrida(sepa_err(), base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-29T23:50:00"))
+    assert not any("recuperad" in x["asunto"] for x in c), asuntos(c)
+    assert "RECUPERADO" not in reg["estados"], reg["estados"]
+    assert len(c) == 1 and "cambió" in c[0]["asunto"] and "rechaza" in c[0]["asunto"], asuntos(c)
+    inc = est["incidentes"]["CONSULTA_bloqueado_waf_provincias"]
+    assert inc["desde"] == desde and inc["tipo_anterior"] == "sin_respuesta" and "CONSULTA_sin_respuesta_provincias" not in est["incidentes"]
+    # la corrida siguiente con el mismo 403: sin "recuperada"; como los precios cumplen una semana, solo "se agravó"
+    est, c, _ = M.evaluar(est, corrida(sepa_err(), base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-30T23:50:00"))
+    assert len(c) == 1 and "se agravó" in c[0]["asunto"] and "recuperad" not in c[0]["asunto"], asuntos(c)
+    est, c, _ = M.evaluar(est, corrida(sepa_err(), base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-31T00:30:00"))
+    assert c == [], asuntos(c)
+    est, c, _ = M.evaluar(est, corrida(sepa_ok(publicado="2026-12-31T16:00:00", fecha="2026-12-31"), base="2026-12-31", proceso="provincias",
+                                       guardar_prov="success"), T("2026-12-31T23:50:00"))
+    assert len(c) == 1 and "recuperada" in c[0]["asunto"] and not est["incidentes"], asuntos(c)
+    # si el problema no se había avisado todavía, el cambio de error no manda correo propio (se confirma y avisa como nuevo)
+    est, _, _ = M.evaluar({}, corrida(caida, base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-24T23:13:00"))
+    est, c, _ = M.evaluar(est, corrida(sepa_err(), base="2026-12-23", proceso="provincias", guardar_prov="skipped"), T("2026-12-25T23:13:00"))
+    assert len(c) == 1 and "rechaza" in c[0]["asunto"] and "cambió" not in c[0]["asunto"] and "recuperad" not in asuntos(c), asuntos(c)
+
+
 if __name__ == "__main__":
     fallas = 0
     for nombre, fn in list(globals().items()):

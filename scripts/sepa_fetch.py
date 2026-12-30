@@ -352,6 +352,11 @@ def conservar_faltantes(items, fechas, date, stores, raw_dir=None, max_dias=MAX_
         ESTADO.setdefault("avisos", []).append("conservadas de la lectura anterior: " + ", ".join(sorted(conservadas)))
     for k, f in sorted(viejas.items()):
         print(f"AVISO: {k} no vino hoy y sus últimos precios son del {f} (más de {max_dias} días): no se conservan")
+    if viejas:
+        # 30/12/2026: sin esto, el día que los precios conservados pasan los 10 días la cadena queda en 0 y el control
+        # (scripts/check_data.py) frena TODA la actualización, como el 28/12. Se anota acá para que el control sepa que
+        # la cadena sale a propósito (dejó de informar a SEPA) y la deje pasar como aviso.
+        ESTADO.setdefault("sin_informar", {}).update(viejas)
     return dict(conservadas)
 
 

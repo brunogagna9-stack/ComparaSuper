@@ -72,6 +72,14 @@ if _ap.exists():
 for _f in list((ROOT / "site" / "data").rglob("*.json")) + list((ROOT / "data").glob("*.json")):
     if _f.stat().st_size > 80 * 1024 * 1024:
         errors.append(f"{_f.relative_to(ROOT)} pesa {_f.stat().st_size / 1048576:.0f} MB (el límite de GitHub es 100 MB)")
+# cadenas que sepa_fetch.py sacó porque sus últimos precios tienen más de 10 días (dejaron de informar a SEPA)
+# (solo si ese estado es de la lectura que se está publicando: un estado viejo no disculpa nada)
+try:
+    _es = json.loads((ROOT / "data/estado_sepa.json").read_text(encoding="utf-8"))
+    _f_es = str(((_es.get("etapas") or {}).get("importacion") or {}).get("fecha") or "")
+    SIN_INFORMAR = (_es.get("sin_informar") or {}) if _f_es and _f_es == str(d.get("updated") or "") else {}
+except (OSError, ValueError, AttributeError):
+    SIN_INFORMAR = {}
 # comparación con los datos de ayer (auditoría 18/12 · S12)
 def _comparar(ant_dir):
     try:
@@ -93,6 +101,10 @@ def _comparar(ant_dir):
     ayer = Counter(o["s"] for p in a_prods for o in p["offers"])
     for st, n in sorted(ayer.items()):
         if st in all_ids and n >= MIN_OFERTAS_COMERCIO and hoy.get(st, 0) < n * (1 - CAIDA_COMERCIO):
+            if st in SIN_INFORMAR:   # dejó de informar a SEPA hace más de 10 días: sale a propósito (scripts/sepa_fetch.py)
+                avisos.append(f"{st}: pasó de {n} a {hoy.get(st, 0)} ofertas porque no informa a SEPA desde el "
+                              f"{SIN_INFORMAR[st]} (más de 10 días); vuelve sola cuando SEPA la traiga")
+                continue
             probs.append(f"{st}: pasó de {n} a {hoy.get(st, 0)} ofertas (perdió más de la mitad en un día)")
     f_hoy, f_ayer = str(d.get("updated") or ""), str(am.get("updated") or "")
     if f_hoy and f_ayer and f_hoy < f_ayer:

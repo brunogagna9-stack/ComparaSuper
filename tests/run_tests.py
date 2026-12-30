@@ -289,6 +289,16 @@ def test_control_compara_con_ayer():
         assert cod == 1 and any("va para atrás" in e for e in est["errores"]), est
         cod, est = control(prods(300, tiendas=("dia",)), aceptar=True)        # cambio a propósito, aceptado a mano
         assert cod == 0 and est["avisos"] and not est["errores"], est
+        # 30/12/2026: una cadena que sepa_fetch.py sacó por no informar a SEPA hace más de 10 días no frena la actualización
+        (t / "data/estado_sepa.json").write_text(json.dumps({"etapas": {"importacion": {"ok": True, "fecha": "2026-12-17"}},
+                                                             "sin_informar": {"coto": "2026-12-06"}}), encoding="utf-8")
+        cod, est = control(prods(300, tiendas=("dia",)))
+        assert cod == 0 and not est["errores"] and any("no informa a SEPA desde el 2026-12-06" in a for a in est["avisos"]), est
+        # un estado de otra lectura (viejo) no disculpa nada
+        (t / "data/estado_sepa.json").write_text(json.dumps({"etapas": {"importacion": {"ok": True, "fecha": "2026-12-01"}},
+                                                             "sin_informar": {"coto": "2026-11-20"}}), encoding="utf-8")
+        cod, est = control(prods(300, tiendas=("dia",)))
+        assert cod == 1 and any(e.startswith("coto: pasó de 300 a 0") for e in est["errores"]), est
 
 
 def test_exclusiones():
@@ -999,6 +1009,13 @@ def test_cadena_que_no_vino_se_conserva_con_su_fecha():
         # más de 10 días: no se conserva (que el control avise)
         items2, f2 = [], {}
         assert sf.conservar_faltantes(items2, f2, "2027-01-03", st, raw_dir=raw) == {} and items2 == []
+        # y quedan anotadas para que el control (check_data.py) no frene toda la actualización por ellas (30/12/2026)
+        (raw / "sepa-2026-12-28.json").unlink()   # la lectura anterior es la del 23/12, con Diarco y Makro
+        sf.ESTADO.pop("sin_informar", None)
+        items3, f3 = [], {}
+        assert sf.conservar_faltantes(items3, f3, "2027-01-03", st, raw_dir=raw) == {} and items3 == [], items3
+        assert sf.ESTADO.get("sin_informar", {}).get("diarco") == "2026-12-23", sf.ESTADO.get("sin_informar")
+        assert sf.ESTADO["sin_informar"].get("makro") == "2026-12-22", sf.ESTADO["sin_informar"]
 
 if __name__ == "__main__":
     fails = 0
