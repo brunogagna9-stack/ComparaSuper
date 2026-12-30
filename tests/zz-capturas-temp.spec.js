@@ -9,6 +9,7 @@ test("en enero se ven los descuentos de enero y no los de diciembre", async ({ p
   const r = await page.evaluate(`({ ids: P.promos.map(p => p.id), dic: P.promos.filter(p => p.hasta < "2027-01-01").length })`);
   console.log("Descuentos visibles el 5/1/2027:", r.ids.length, r.ids.join(" "));
   expect(r.dic).toBe(0);
+  await expect(page.locator("#view")).toContainText("Descuentos reales de enero 2027");
   for (const id of ["e002", "e003", "e004", "e005"]) expect(r.ids).toContain(id);
 });
 test("capturas descuentos enero", async ({ page }, info) => { await enero(page); await pre(page); await page.goto("#pagos"); await listo(page); await page.waitForTimeout(2500); await foto(page, info, "1-descuentos-enero", true); });
