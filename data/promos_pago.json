@@ -1,6 +1,6 @@
 {
  "_comentario": "Descuentos por medio de pago. Se cargan A MANO desde la página oficial del banco, billetera o súper, con 'fuente' (enlace) y 'verificado' (fecha). check_data.py rechaza promos reales sin fuente. dias: 0=domingo ... 6=sábado. tope en pesos (null = sin tope). periodo_tope: dia|semana|mes|compra. canal: tienda|online|ambos. pago: claves de 'formas_pago' (cómo hay que pagar para que aplique). ejemplo=true: promo inventada del prototipo, reemplazar antes de publicar. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa. requiere: otros medios o condiciones que hay que tener además del principal (por ejemplo, ser jubilado); esas promos solo se usan en los cálculos si la persona los marcó en 'Mis medios'. fuente_tipo: oficial | relevamiento | prensa.",
- "relevado": "2026-12-03",
+ "relevado": "2026-12-30",
  "tipos": {
   "banco": "Bancos",
   "billetera": "Billeteras virtuales",
@@ -137,11 +137,6 @@
    "tipo": "banco"
   },
   {
-   "id": "cencopay",
-   "name": "CencoPay",
-   "tipo": "billetera"
-  },
-  {
    "id": "cuentacarrefour",
    "name": "Carrefour Banco (cuenta digital)",
    "tipo": "billetera"
@@ -182,19 +177,9 @@
    "tipo": "tarjeta"
   },
   {
-   "id": "tci",
-   "name": "Tarjeta Coto TCI",
-   "tipo": "tarjeta"
-  },
-  {
    "id": "credito",
    "name": "Cualquier tarjeta de crédito",
    "tipo": "tarjeta"
-  },
-  {
-   "id": "ciudadania",
-   "name": "Ciudadanía Porteña",
-   "tipo": "programa"
   },
   {
    "id": "clublanacion",
@@ -202,18 +187,8 @@
    "tipo": "programa"
   },
   {
-   "id": "comunidadcoto",
-   "name": "Comunidad Coto",
-   "tipo": "programa"
-  },
-  {
    "id": "jubilados",
    "name": "Jubilados y pensionados (ANSES)",
-   "tipo": "programa"
-  },
-  {
-   "id": "masclub",
-   "name": "MasClub (ChangoMás)",
    "tipo": "programa"
   },
   {
@@ -228,100 +203,6 @@
   }
  ],
  "promos": [
-  {
-   "id": "n001",
-   "medio": "tcarrefour",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    0,
-    1,
-    3,
-    4,
-    5,
-    6
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n002",
-   "medio": "tcarrefour",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n003",
-   "medio": "cuentacarrefour",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    5
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "cuenta_digital"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
   {
    "id": "n004",
    "medio": "cuentacarrefour",
@@ -354,64 +235,6 @@
    "bancos": []
   },
   {
-   "id": "n005",
-   "medio": "cuentacarrefour",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": 10000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "online",
-   "pago": [
-    "online_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n006",
-   "medio": "clublanacion",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
    "id": "n007",
    "medio": "clublanacion",
    "stores": [
@@ -435,68 +258,6 @@
    ],
    "reintegro": "en la caja",
    "nota": "Solo entrega inmediata, según la zona. Hay que registrarse 24 horas antes.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n008",
-   "medio": "micarrefour",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    1,
-    2,
-    3
-   ],
-   "pct": 10,
-   "tope": 35000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Para socios de Mi Carrefour que cobran por ANSES o tienen más de 60 años.",
-   "cuotas": null,
-   "requiere": [
-    "jubilados"
-   ],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n009",
-   "medio": "patagonia",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    3
-   ],
-   "pct": 15,
-   "tope": 10000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "online",
-   "pago": [
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con cuenta sueldo o carteras Plus/Singular el descuento sube hasta 35%.",
    "cuotas": null,
    "requiere": [],
    "desde": "2026-11-01",
@@ -568,647 +329,6 @@
    "bancos": []
   },
   {
-   "id": "n012",
-   "medio": "mp",
-   "stores": [
-    "carrefour",
-    "carrefourmaxi"
-   ],
-   "dias": [
-    5
-   ],
-   "pct": 10,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_billetera",
-    "qr_billetera_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n013",
-   "medio": "todos",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 10,
-   "tope": 8000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "online",
-   "pago": [
-    "online_tarjeta",
-    "online_billetera"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Exclusivo compra online.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/carrefour",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n014",
-   "medio": "mp",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "pct": 0,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 150000,
-   "canal": "tienda",
-   "pago": [
-    "qr_billetera_tarjeta"
-   ],
-   "reintegro": null,
-   "nota": "3 cuotas sin interés pagando con el QR de Mercado Pago.",
-   "cuotas": 3,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/?p=16402",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n015",
-   "medio": "naranjax",
-   "stores": [
-    "carrefour"
-   ],
-   "dias": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "pct": 0,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "credito_fisica"
-   ],
-   "reintegro": null,
-   "nota": "Con tarjeta Naranja X, solo en tiendas físicas.",
-   "cuotas": 4,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/?p=16402",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n016",
-   "medio": "ciudad",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 25,
-   "tope": 30000,
-   "periodo_tope": "compra",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "En sucursal pagando con MODO desde la app del Ciudad; online con crédito Visa, Mastercard o Cabal.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n017",
-   "medio": "icbc",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 20,
-   "tope": 15000,
-   "periodo_tope": "compra",
-   "minimo": 0,
-   "canal": "online",
-   "pago": [
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con Plan Sueldo ICBC: 30%, tope $20.000.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n018",
-   "medio": "icbc",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "debito_fisica"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con débito Visa ICBC.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n019",
-   "medio": "jubilados",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    1,
-    2,
-    3,
-    4
-   ],
-   "pct": 10,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "credito_fisica",
-    "debito_fisica"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Beneficios ANSES, con tarjeta de crédito o débito. No vale en Coto Digital.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n020",
-   "medio": "jubilados",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Presentando el DNI; cualquier medio de pago.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n021",
-   "medio": "comafi",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 35,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Online: 35% con tope $15.000 por compra.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n022",
-   "medio": "supervielle",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 30,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Online: 20% con crédito o débito Visa.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n023",
-   "medio": "supervielle",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    6,
-    0
-   ],
-   "pct": 20,
-   "tope": 10000,
-   "periodo_tope": "compra",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con crédito, pagando con MODO desde la app de Supervielle. Clientes Identité: 25%, tope $15.000.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n024",
-   "medio": "columbia",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 30,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n025",
-   "medio": "columbia",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 30,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n026",
-   "medio": "credicoop",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 30,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "En sucursal con MODO desde la app Credicoop (Cabal o Visa Credicoop); online con Cabal.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n027",
-   "medio": "tci",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "online",
-   "pago": [
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n028",
-   "medio": "ciudadania",
-   "stores": [
-    "dia"
-   ],
-   "dias": [
-    1,
-    4
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Solo en sucursales de CABA.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n029",
-   "medio": "ciudadania",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2,
-    4
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Solo en sucursales de CABA.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n030",
-   "medio": "naranjax",
-   "stores": [
-    "coto",
-    "jumbo",
-    "disco",
-    "vea",
-    "dia",
-    "changomas"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 20,
-   "tope": 3000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "debito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Plan Inicial. Con Plan Turbo: 25% (tope $9.500); con Plan Épico: 30% (tope $12.000).",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n031",
-   "medio": "comunidadcoto",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    3
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Para socios de Comunidad Coto (es gratis).",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n032",
-   "medio": "patagonia",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": 25000,
-   "periodo_tope": "compra",
-   "minimo": 0,
-   "canal": "online",
-   "pago": [
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
    "id": "n033",
    "medio": "mp",
    "stores": [
@@ -1270,606 +390,6 @@
    "bancos": []
   },
   {
-   "id": "n035",
-   "medio": "ciudad",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    6,
-    0
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "debito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con débito Visa o Maestro.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/coto",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n036",
-   "medio": "modo",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 25,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Reintegro sin tope en las sucursales, pagando con el QR de MODO o de la app del banco. Tiene productos excluidos.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.losandes.com.ar/economia/coto-ofrece-25-reintegro-tope-que-bancos-permiten-ahorrar-25000-compra-n6013527",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-09",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n037",
-   "medio": "santander",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 30,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "nfc"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con Visa de Santander pagando sin contacto desde el celular (NFC, Apple Pay o Google Pay). Sin tope.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://mariovadillo.com.ar/nacion-macro-y-santander-descuentos-de-hasta-30-en-noviembre-dias-topes-y-que-revisar-antes/",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-09",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n038",
-   "medio": "bna",
-   "stores": [
-    "coto"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 25,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con Visa crédito o débito del Nación, en BNA+ MODO.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16394/supermercados-banco-nacion-renueva-descuentos-en-tus-compras-de-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-01",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n039",
-   "medio": "galicia",
-   "stores": [
-    "coto",
-    "changomas"
-   ],
-   "dias": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "pct": 0,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": null,
-   "nota": "Hasta 18 cuotas con Mastercard Galicia; hasta 12 con Visa o American Express.",
-   "cuotas": 18,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16396/descuentos-supermercados-galicia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n040",
-   "medio": "cencopay",
-   "stores": [
-    "jumbo",
-    "disco",
-    "vea"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 25,
-   "tope": 15000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "credito_fisica"
-   ],
-   "reintegro": "en la caja",
-   "nota": "CencoPay Cuenta, con crédito.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/jumbo",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n041",
-   "medio": "cencopay",
-   "stores": [
-    "jumbo",
-    "disco",
-    "vea"
-   ],
-   "dias": [
-    3
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/jumbo",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n042",
-   "medio": "hipotecario",
-   "stores": [
-    "jumbo",
-    "disco"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 25,
-   "tope": 15000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/jumbo",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n043",
-   "medio": "modo",
-   "stores": [
-    "jumbo"
-   ],
-   "dias": [
-    2,
-    4
-   ],
-   "pct": 20,
-   "tope": 25000,
-   "periodo_tope": "mes",
-   "minimo": 100000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_billetera"
-   ],
-   "reintegro": "reintegro",
-   "nota": "El tope es por banco: con tarjetas de dos bancos distintos podés sumar dos topes.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/jumbo",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n044",
-   "medio": "modo",
-   "stores": [
-    "disco"
-   ],
-   "dias": [
-    5,
-    6
-   ],
-   "pct": 20,
-   "tope": 25000,
-   "periodo_tope": "mes",
-   "minimo": 100000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_billetera"
-   ],
-   "reintegro": "reintegro",
-   "nota": "El tope es por banco.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/disco",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n045",
-   "medio": "modo",
-   "stores": [
-    "vea"
-   ],
-   "dias": [
-    5
-   ],
-   "pct": 20,
-   "tope": 25000,
-   "periodo_tope": "mes",
-   "minimo": 100000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_billetera"
-   ],
-   "reintegro": "reintegro",
-   "nota": "El tope es por banco.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/vea",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n046",
-   "medio": "supervielle",
-   "stores": [
-    "jumbo",
-    "disco",
-    "vea"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 25,
-   "tope": 25000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "debito_fisica"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Solo jubilados que cobran en Supervielle. No aplica a todos los productos.",
-   "cuotas": null,
-   "requiere": [
-    "jubilados"
-   ],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/jumbo",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n047",
-   "medio": "jubilados",
-   "stores": [
-    "vea"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 10,
-   "tope": 5000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "debito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/vea",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-07",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n048",
-   "medio": "mp",
-   "stores": [
-    "vea"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_billetera",
-    "qr_billetera_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16359/supermercados-mercado-pago-la-guia-completa-de-descuentos-y-cuotas-por-dia.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-10-30",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n049",
-   "medio": "modo",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 20,
-   "tope": 25000,
-   "periodo_tope": "mes",
-   "minimo": 75000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_billetera"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n050",
-   "medio": "bna",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 10,
-   "tope": 7500,
-   "periodo_tope": "mes",
-   "minimo": 75000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "BNA+ MODO.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n051",
-   "medio": "modo",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    0
-   ],
-   "pct": 20,
-   "tope": 20000,
-   "periodo_tope": "mes",
-   "minimo": 30000,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
    "id": "n052",
    "medio": "hipotecario",
    "stores": [
@@ -1896,68 +416,6 @@
    "hasta": "2026-11-30",
    "fuente": "https://www.hipotecario.com.ar/alianzas-bh/changomas/",
    "fuente_tipo": "oficial",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n053",
-   "medio": "comafi",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 20,
-   "tope": 12000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "debito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n054",
-   "medio": "columbia",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    2,
-    6
-   ],
-   "pct": 20,
-   "tope": 10000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
    "verificado": "2026-11-08",
    "ejemplo": false,
    "bancos": []
@@ -2026,187 +484,6 @@
    "bancos": []
   },
   {
-   "id": "n057",
-   "medio": "supervielle",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    2
-   ],
-   "pct": 20,
-   "tope": 25000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "debito_fisica"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Solo jubilados, con débito Visa.",
-   "cuotas": null,
-   "requiere": [
-    "jubilados"
-   ],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n058",
-   "medio": "bna",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    3
-   ],
-   "pct": 35,
-   "tope": 15000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Con crédito Visa o Mastercard del Nación en BNA+ MODO. No aplica a todos los productos.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n059",
-   "medio": "masclub",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    3,
-    4
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "presentar"
-   ],
-   "reintegro": "en la caja",
-   "nota": "En Más GO: 20%.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n060",
-   "medio": "ciudad",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 35,
-   "tope": 20000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "ver_condiciones"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con crédito Mastercard a través de Buepp y la App Ciudad.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n061",
-   "medio": "credicoop",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 30,
-   "tope": 9000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "debito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con Cabal.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n062",
-   "medio": "icbc",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": 10000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "debito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con Plan Sueldo ICBC: 30%, tope $15.000.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
    "id": "n063",
    "medio": "cuentadni",
    "stores": [
@@ -2267,36 +544,6 @@
    "bancos": [
     "provincia"
    ]
-  },
-  {
-   "id": "n065",
-   "medio": "patagonia",
-   "stores": [
-    "changomas"
-   ],
-   "dias": [
-    6
-   ],
-   "pct": 15,
-   "tope": 10000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con carteras Plus o Singular: 20% o 30%.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.convi.ar/promos-bancarias/masonline",
-   "fuente_tipo": "relevamiento",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
   },
   {
    "id": "n066",
@@ -2361,35 +608,6 @@
    ]
   },
   {
-   "id": "n068",
-   "medio": "jubilados",
-   "stores": [
-    "dia"
-   ],
-   "dias": [
-    1
-   ],
-   "pct": 10,
-   "tope": 2000,
-   "periodo_tope": "compra",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "debito_fisica"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
    "id": "n069",
    "medio": "mp",
    "stores": [
@@ -2416,238 +634,6 @@
    "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
    "fuente_tipo": "prensa",
    "verificado": "2026-11-13",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n070",
-   "medio": "personalpay",
-   "stores": [
-    "dia"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "nfc",
-    "qr_billetera_tarjeta",
-    "online_tarjeta"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con la Visa de Personal Pay.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n071",
-   "medio": "modo",
-   "stores": [
-    "dia"
-   ],
-   "dias": [
-    5,
-    6
-   ],
-   "pct": 20,
-   "tope": 20000,
-   "periodo_tope": "mes",
-   "minimo": 35000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo",
-    "online_billetera"
-   ],
-   "reintegro": "reintegro",
-   "nota": "El tope es por banco.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n072",
-   "medio": "bna",
-   "stores": [
-    "dia"
-   ],
-   "dias": [
-    5,
-    6
-   ],
-   "pct": 10,
-   "tope": 7500,
-   "periodo_tope": "mes",
-   "minimo": 35000,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "BNA+ MODO.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n073",
-   "medio": "credito",
-   "stores": [
-    "dia"
-   ],
-   "dias": [
-    6
-   ],
-   "pct": 0,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": null,
-   "nota": "3 cuotas sin interés con Visa, Mastercard, American Express o Cabal.",
-   "cuotas": 3,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n074",
-   "medio": "naranja",
-   "stores": [
-    "dia",
-    "nini"
-   ],
-   "dias": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "pct": 0,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "credito_fisica",
-    "online_tarjeta"
-   ],
-   "reintegro": null,
-   "nota": "Plan Z: 3 cuotas sin interés.",
-   "cuotas": 3,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16411/promos-dia-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-02",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n075",
-   "medio": "cuentadni",
-   "stores": [
-    "josimar"
-   ],
-   "dias": [
-    3
-   ],
-   "pct": 10,
-   "tope": 6000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_billetera"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16379/supermercados-cuenta-dni-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-10-30",
-   "ejemplo": false,
-   "bancos": [
-    "provincia"
-   ]
-  },
-  {
-   "id": "n076",
-   "medio": "bna",
-   "stores": [
-    "josimar"
-   ],
-   "dias": [
-    5
-   ],
-   "pct": 20,
-   "tope": 6000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "ambos",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16394/supermercados-banco-nacion-renueva-descuentos-en-tus-compras-de-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-01",
    "ejemplo": false,
    "bancos": []
   },
@@ -2681,243 +667,6 @@
    "bancos": [
     "provincia"
    ]
-  },
-  {
-   "id": "n078",
-   "medio": "credicoop",
-   "stores": [
-    "nini"
-   ],
-   "dias": [
-    6
-   ],
-   "pct": 30,
-   "tope": 13500,
-   "periodo_tope": "dia",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Solo el sábado 28/11. Con tarjetas Cabal Credicoop por QR de MODO; si cobrás el sueldo en Credicoop el reintegro es mayor (hasta $18.000).",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-28",
-   "hasta": "2026-11-28",
-   "fuente": "https://www.nini.com.ar/promociones",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n079",
-   "medio": "bna",
-   "stores": [
-    "nini"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": 20000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-05",
-   "hasta": "2026-11-26",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16394/supermercados-banco-nacion-renueva-descuentos-en-tus-compras-de-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-01",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n080",
-   "medio": "modo",
-   "stores": [
-    "diarco"
-   ],
-   "dias": [
-    5,
-    6,
-    0
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "en la caja",
-   "nota": "Solo sucursales Diarco Mayorista seleccionadas (en AMBA: Martínez, Mercado Central y San Martín). No incluye carnes, embutidos ni pollo.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.diarco.com.ar/promociones/",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-14",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n081",
-   "medio": "modo",
-   "stores": [
-    "diarcobarrio"
-   ],
-   "dias": [
-    5,
-    6,
-    0
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 35000,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "en la caja",
-   "nota": "No incluye carnes, embutidos ni pollo.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.diarco.com.ar/promociones/",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-14",
-   "ejemplo": false,
-   "bancos": [
-    "bna",
-    "santander",
-    "bbva",
-    "galicia",
-    "credicoop",
-    "supervielle",
-    "comafi",
-    "icbc",
-    "macro",
-    "ciudad",
-    "hipotecario",
-    "columbia"
-   ]
-  },
-  {
-   "id": "n084",
-   "medio": "bna",
-   "stores": [
-    "diarco"
-   ],
-   "dias": [
-    5,
-    6,
-    0
-   ],
-   "pct": 15,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Diarco Mayorista.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-07",
-   "hasta": "2026-11-29",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16394/supermercados-banco-nacion-renueva-descuentos-en-tus-compras-de-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-01",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n085",
-   "medio": "bna",
-   "stores": [
-    "diarcobarrio"
-   ],
-   "dias": [
-    5,
-    6,
-    0
-   ],
-   "pct": 20,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 35000,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Diarco Barrio y Diarco Pueblo.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-07",
-   "hasta": "2026-11-29",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16394/supermercados-banco-nacion-renueva-descuentos-en-tus-compras-de-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-01",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n086",
-   "medio": "bna",
-   "stores": [
-    "makro"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": 20000,
-   "periodo_tope": "mes",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16394/supermercados-banco-nacion-renueva-descuentos-en-tus-compras-de-noviembre-2026.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-11-01",
-   "ejemplo": false,
-   "bancos": []
   },
   {
    "id": "n087",
@@ -2958,37 +707,6 @@
    ]
   },
   {
-   "id": "n088",
-   "medio": "mp",
-   "stores": [
-    "makro"
-   ],
-   "dias": [
-    5,
-    6
-   ],
-   "pct": 10,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_billetera",
-    "qr_billetera_tarjeta"
-   ],
-   "reintegro": "en la caja",
-   "nota": null,
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://calcularsueldo.com.ar/finanzas/16359/supermercados-mercado-pago-la-guia-completa-de-descuentos-y-cuotas-por-dia.html",
-   "fuente_tipo": "prensa",
-   "verificado": "2026-10-30",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
    "id": "n089",
    "medio": "mp",
    "stores": [
@@ -3014,99 +732,6 @@
    "reintegro": "en la caja",
    "nota": "QR de Mercado Pago o transferencia, con dinero en cuenta. Solo compras en el salón; no se acumula con otras promos.",
    "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.maxiconsumo.com/promociones",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n090",
-   "medio": "bna",
-   "stores": [
-    "maxiconsumo"
-   ],
-   "dias": [
-    3
-   ],
-   "pct": 30,
-   "tope": 12000,
-   "periodo_tope": "dia",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con crédito Visa o Mastercard del Nación por QR de MODO BNA+ (no con saldo en cuenta). Reintegro dentro de los 30 días.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.maxiconsumo.com/promociones",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n091",
-   "medio": "credicoop",
-   "stores": [
-    "maxiconsumo"
-   ],
-   "dias": [
-    4
-   ],
-   "pct": 20,
-   "tope": 7000,
-   "periodo_tope": "semana",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Con débito o crédito Cabal Credicoop por QR de MODO. Si cobrás el sueldo en Credicoop: 30%, tope $10.500.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-11-01",
-   "hasta": "2026-11-30",
-   "fuente": "https://www.maxiconsumo.com/promociones",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-08",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
-   "id": "n092",
-   "medio": "naranja",
-   "stores": [
-    "maxiconsumo"
-   ],
-   "dias": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "pct": 0,
-   "tope": null,
-   "periodo_tope": null,
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "credito_fisica"
-   ],
-   "reintegro": null,
-   "nota": "Plan Z de Naranja X.",
-   "cuotas": 3,
    "requiere": [],
    "desde": "2026-11-01",
    "hasta": "2026-11-30",
@@ -4548,35 +2173,6 @@
    ]
   },
   {
-   "id": "d043",
-   "medio": "credicoop",
-   "stores": [
-    "nini"
-   ],
-   "dias": [
-    6
-   ],
-   "pct": 30,
-   "tope": 13500,
-   "periodo_tope": "dia",
-   "minimo": 0,
-   "canal": "tienda",
-   "pago": [
-    "qr_modo"
-   ],
-   "reintegro": "reintegro",
-   "nota": "Solo el sábado 26/12. Con tarjetas Cabal Credicoop por QR de MODO; si cobrás el sueldo en Credicoop: 40%, tope $18.000.",
-   "cuotas": null,
-   "requiere": [],
-   "desde": "2026-12-26",
-   "hasta": "2026-12-26",
-   "fuente": "https://www.nini.com.ar/promociones",
-   "fuente_tipo": "oficial",
-   "verificado": "2026-11-26",
-   "ejemplo": false,
-   "bancos": []
-  },
-  {
    "id": "d090",
    "medio": "tcarrefour",
    "stores": [
@@ -4737,6 +2333,191 @@
    "fuente": "https://www.iprofesional.com/actualidad/470789-jubilados-los-supermercados-con-descuentos-de-hasta-35-en-diciembre",
    "fuente_tipo": "prensa",
    "verificado": "2026-12-06",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "e001",
+   "medio": "modo",
+   "stores": [
+    "coto"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 25,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Sin tope, solo en sucursales pagando con el QR de MODO o de la app del banco (no NFC, no online, no American Express). Excluye productos con otras promociones, carnes, pollo y otros productos. Vigente hasta el 28/02/2027.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2027-01-01",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.modo.com.ar/promos/coto-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-30",
+   "ejemplo": false,
+   "bancos": [
+    "bna",
+    "santander",
+    "bbva",
+    "galicia",
+    "credicoop",
+    "supervielle",
+    "comafi",
+    "icbc",
+    "macro",
+    "ciudad",
+    "hipotecario",
+    "columbia"
+   ]
+  },
+  {
+   "id": "e002",
+   "medio": "modo",
+   "stores": [
+    "jumbo"
+   ],
+   "dias": [
+    2,
+    4
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "mes",
+   "minimo": 100000,
+   "canal": "ambos",
+   "pago": [
+    "qr_modo"
+   ],
+   "reintegro": "reintegro",
+   "nota": "El tope es por banco. Con el QR de MODO o de la app del banco. Supervielle también la publica hasta el 31/01/2027.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2027-01-01",
+   "hasta": "2027-01-31",
+   "fuente": "https://modo.com.ar/promos/jumbo-noviembre26",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-30",
+   "ejemplo": false,
+   "bancos": [
+    "bna",
+    "santander",
+    "bbva",
+    "galicia",
+    "credicoop",
+    "supervielle",
+    "comafi",
+    "icbc",
+    "macro",
+    "ciudad",
+    "hipotecario",
+    "columbia"
+   ]
+  },
+  {
+   "id": "e003",
+   "medio": "supervielle",
+   "stores": [
+    "disco"
+   ],
+   "dias": [
+    2
+   ],
+   "pct": 20,
+   "tope": 25000,
+   "periodo_tope": "compra",
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "debito_fisica"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Exclusivo para jubilados clientes de Supervielle, con tarjeta de débito.",
+   "cuotas": null,
+   "requiere": [
+    "jubilados"
+   ],
+   "desde": "2027-01-01",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.supervielle.com.ar/personas/beneficios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-30",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "e004",
+   "medio": "supervielle",
+   "stores": [
+    "changomas",
+    "disco",
+    "jumbo",
+    "vea"
+   ],
+   "dias": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "pct": 0,
+   "tope": null,
+   "periodo_tope": null,
+   "minimo": 0,
+   "canal": "tienda",
+   "pago": [
+    "credito_fisica"
+   ],
+   "reintegro": null,
+   "nota": "3 cuotas sin interés con tarjeta de crédito Supervielle.",
+   "cuotas": 3,
+   "requiere": [],
+   "desde": "2027-01-01",
+   "hasta": "2027-01-31",
+   "fuente": "https://www.supervielle.com.ar/personas/beneficios",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-30",
+   "ejemplo": false,
+   "bancos": []
+  },
+  {
+   "id": "e005",
+   "medio": "columbia",
+   "stores": [
+    "dia"
+   ],
+   "dias": [
+    1,
+    5
+   ],
+   "pct": 20,
+   "tope": 10000,
+   "periodo_tope": "compra",
+   "minimo": 0,
+   "canal": "ambos",
+   "pago": [
+    "credito_fisica",
+    "online_tarjeta"
+   ],
+   "reintegro": "reintegro",
+   "nota": "Con tarjeta de crédito Visa o Mastercard de Banco Columbia, en 1 pago. No se acumula con otros descuentos. Online: el pago tiene que ser lunes o viernes. Vigente hasta el 31/03/2027.",
+   "cuotas": null,
+   "requiere": [],
+   "desde": "2027-01-01",
+   "hasta": "2027-01-31",
+   "fuente": "https://secure.bancocolumbia.com.ar/web/Dia-Dia-Online-App-Dia--10391.note.aspx",
+   "fuente_tipo": "oficial",
+   "verificado": "2026-12-30",
    "ejemplo": false,
    "bancos": []
   }

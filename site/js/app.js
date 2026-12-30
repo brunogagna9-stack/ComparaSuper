@@ -1516,7 +1516,7 @@ function vPagos() {
     <div class="toolbar"><div><h1>${ic("credit-card")} Descuentos por día y medio de pago</h1><span class="sub">Bancos, billeteras virtuales, tarjetas y clubes de cada comercio, con cómo hay que pagar para que el descuento aplique.</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sec sm" data-medios>${ic("credit-card")} ${MEDIOS ? `Mis medios (${MEDIOS.length})` : "Elegir mis medios"}</button>${misChip()}</div></div>
     ${ej ? `<div class="note" style="margin-bottom:14px">Estos descuentos son <b>de ejemplo</b>. En la versión real cada uno lleva el enlace a la página oficial y la fecha en que lo verificamos.</div>`
-      : `<div class="note ok" style="margin-bottom:14px">${ic("check")} Descuentos reales de ${esc(mesTxt(P.relevado))}, relevados el ${esc((P.relevado || "").split("-").reverse().join("/"))} de páginas oficiales, relevamientos y notas periodísticas (cada uno dice su fuente). Cambian seguido: confirmalos antes de pagar.</div>`}
+      : `<div class="note ok" style="margin-bottom:14px">${ic("check")} Descuentos reales de ${esc(mesTxt(hoyAR()))}, relevados el ${esc((P.relevado || "").split("-").reverse().join("/"))} de páginas oficiales, relevamientos y notas periodísticas (cada uno dice su fuente). Cambian seguido: confirmalos antes de pagar.</div>`}
     ${anuncio("descuentos")}
     <details class="box legend-pay"><summary><b>¿QR, tarjeta física, MODO o celular? Cómo no confundirse</b> <span class="sub">— tocá para ver</span></summary>
       <p class="sub">Muchas promos aplican solo con una forma de pago. Pagar con la misma tarjeta pero de otra manera (por ejemplo, con QR en vez del plástico) puede dejarte sin el descuento.</p>

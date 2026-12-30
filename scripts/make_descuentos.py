@@ -100,13 +100,18 @@ def _relacionados(a, b):
     return a["medio"] == b["medio"] or a["medio"] in (b.get("bancos") or []) or b["medio"] in (a.get("bancos") or [])
 
 
+def _se_cruzan(a, b):
+    """¿Valen en algún día en común? (la de enero cargada a mano no se une con la misma de MODO que vence el 31/12)."""
+    return (a.get("desde") or "") <= (b.get("hasta") or "9999") and (b.get("desde") or "") <= (a.get("hasta") or "9999")
+
+
 def juntar_repetidos(promos):
     """Une los descuentos repetidos (el mismo descuento cargado desde dos fuentes, o una vez por MODO y otra por el banco).
     Queda uno solo, con la fuente oficial primero, y en las páginas de cada banco sigue apareciendo."""
     grupos = []
     for p in promos:
         for g in grupos:
-            if _clave(g[0]) == _clave(p) and any(_relacionados(p, q) for q in g):
+            if _clave(g[0]) == _clave(p) and any(_relacionados(p, q) for q in g) and all(_se_cruzan(p, q) for q in g):
                 g.append(p)
                 break
         else:
