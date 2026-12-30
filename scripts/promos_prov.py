@@ -49,12 +49,14 @@ def mismo_medio(manual, modo):
 
 
 def sacar_repetidas(manual, modo_promos):
-    """Las manuales que MODO ya trae se descartan; si la manual vale más días, se queda con los que MODO no cubre."""
+    """Las manuales que MODO ya trae se descartan; si la manual vale más días, se queda con los que MODO no cubre.
+    Solo cuenta la de MODO que sigue vigente hasta que termina la manual (si MODO la trae vencida antes, por ejemplo
+    la de Jumbo cargada a mano para enero que MODO todavía trae hasta el 31/12, la manual se queda)."""
     out = []
     for pr in manual:
         cubre = set()
         for m in modo_promos:
-            if clave(m) == clave(pr) and mismo_medio(pr, m):
+            if clave(m) == clave(pr) and mismo_medio(pr, m) and (m.get("hasta") or "9999") >= (pr.get("hasta") or "9999"):
                 cubre |= set(m["dias"])
         dias = [d for d in pr["dias"] if d not in cubre]
         if not dias:
