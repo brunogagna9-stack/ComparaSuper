@@ -436,6 +436,12 @@ def test_descuentos_unificados():
     m_ene = [dict(pr("e2", medio="modo"), dias=[2, 4], desde="2027-01-01", hasta="2027-01-31")]
     assert [q["id"] for q in pp.sacar_repetidas(m_ene, m_dic)] == ["e2"]
     assert pp.sacar_repetidas(m_ene, [dict(m_dic[0], hasta="2027-02-28")]) == []
+    # y al unir repetidos para la web, la de enero no se junta con la de MODO que vence el 31/12 (si no, desaparecía el 1/1)
+    from make_descuentos import juntar_repetidos as jr
+    uno = dict(pr("m3", medio="modo", bancos=["bna"]), dias=[2, 4], desde="2026-11-01", hasta="2026-12-31", fuente_tipo="oficial")
+    dos = dict(pr("e3", medio="modo", bancos=["bna"]), dias=[2, 4], desde="2027-01-01", hasta="2027-01-31", fuente_tipo="oficial")
+    assert sorted(p["id"] for p in jr([uno, dos])) == ["e3", "m3"]
+    assert [p["id"] for p in jr([uno, dict(dos, desde="2026-12-01")])] == ["e3"]
     # la web usa la misma regla para contar (sin requisitos = con porcentaje y sin pedir nada más)
     app = (ROOT / "site/js/app.js").read_text(encoding="utf-8")
     assert "const sinReq = pr => pr.pct > 0 && !needs(pr).length;" in app and "con requisitos o en cuotas" in app
