@@ -3,10 +3,10 @@
   "CONSULTA_sin_respuesta_provincias": {
    "id": "CONSULTA_sin_respuesta_provincias-2026-12-30",
    "desde": "2026-12-30T23:56:10+00:00",
-   "corridas": 1,
-   "avisado": null,
-   "nivel": null,
-   "ultima": "2026-12-30T23:56:10+00:00",
+   "corridas": 2,
+   "avisado": "2026-12-31T23:52:12+00:00",
+   "nivel": "crítico",
+   "ultima": "2026-12-31T23:52:12+00:00",
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "provincias",
    "fecha_base": "2026-12-23",
@@ -27,7 +27,7 @@
  },
  "ultima_corrida": {
   "precios": "2026-12-31T23:30:24+00:00",
-  "provincias": "2026-12-30T23:56:10+00:00"
+  "provincias": "2026-12-31T23:52:12+00:00"
  },
  "ultima_importacion": {
   "precios": {
@@ -2336,6 +2336,29 @@
    "notas": [
     "alerta descartada: CONSULTA_sin_respuesta_precios sin confirmar (1 corrida(s), 0 h)"
    ]
+  },
+  {
+   "cuando": "2026-12-31T23:52:12+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "DATOS_DESACTUALIZADOS"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-23",
+   "fecha_web": "2026-12-28",
+   "pasos": {
+    "armar_prov": "skipped",
+    "modo": "skipped",
+    "promos_prov": "skipped",
+    "guardar_prov": "skipped"
+   },
+   "correos": [
+    "SuperBarato — [Crítico] El portal SEPA no responde a nuestro servidor (GitHub) · precios y provincias"
+   ],
+   "notas": []
   }
  ],
  "correos": [
@@ -2397,6 +2420,11 @@
   {
    "cuando": "2026-12-31T23:30:24+00:00",
    "asunto": "SuperBarato — Actualización de precios recuperada · era: el portal SEPA rechaza a nuestro servidor",
+   "enviado": true
+  },
+  {
+   "cuando": "2026-12-31T23:52:12+00:00",
+   "asunto": "SuperBarato — [Crítico] El portal SEPA no responde a nuestro servidor (GitHub) · precios y provincias",
    "enviado": true
   }
  ],
