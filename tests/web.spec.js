@@ -269,6 +269,14 @@ test("micrófono: escribir mientras escucha lo corta y el botón no queda trabad
 });
 
 test("Mis comercios: se eligen, limitan ofertas, descuentos y ¿Dónde conviene?, y se ven todos con un toque", async ({ page }) => {
+  // 1/1/2027: esta prueba mira «Mis comercios», no la fecha de los datos. Cuando la base SEPA queda más de 3 días detrás de
+  // los precios online (portal caído), todas las cadenas quedan «desactualizadas», no hay comercios para elegir y la prueba
+  // frenaba la publicación sin que la web tuviera un error (29/12). Se iguala la fecha online a la de SEPA solo en esta prueba.
+  await page.route(/\/data\/(meta|products|products-top)\.json/, async route => {
+    const r = await route.fetch(); const j = await r.json();
+    if (j && j.updated && j.online_updated) j.online_updated = j.updated;
+    await route.fulfill({ response: r, json: j });
+  });
   await page.goto("#ofertas"); await listo(page);
   const tiendas = await page.evaluate("D.stores.filter(s => !s.viejo && (s.tipo || 'super') === 'super').slice(0, 2).map(s => s.id)");
   // elegir desde el menú / la ventana
