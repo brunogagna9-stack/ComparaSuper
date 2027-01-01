@@ -15,18 +15,19 @@
   "CONSULTA_sin_respuesta_precios": {
    "id": "CONSULTA_sin_respuesta_precios-2026-12-31",
    "desde": "2026-12-31T23:30:24+00:00",
-   "corridas": 1,
-   "avisado": null,
-   "nivel": null,
-   "ultima": "2026-12-31T23:30:24+00:00",
+   "corridas": 2,
+   "avisado": "2027-01-01T23:36:11+00:00",
+   "nivel": "advertencia",
+   "ultima": "2027-01-01T23:36:11+00:00",
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "precios",
    "fecha_base": "2026-12-28",
-   "nivel_actual": "advertencia"
+   "nivel_actual": "advertencia",
+   "agrupado_con": "CONSULTA_sin_respuesta_provincias"
   }
  },
  "ultima_corrida": {
-  "precios": "2026-12-31T23:30:24+00:00",
+  "precios": "2027-01-01T23:36:11+00:00",
   "provincias": "2026-12-31T23:52:12+00:00"
  },
  "ultima_importacion": {
@@ -2359,6 +2360,32 @@
     "SuperBarato — [Crítico] El portal SEPA no responde a nuestro servidor (GitHub) · precios y provincias"
    ],
    "notas": []
+  },
+  {
+   "cuando": "2027-01-01T23:36:11+00:00",
+   "proceso": "precios",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "DATOS_DESACTUALIZADOS"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-28",
+   "fecha_web": "2026-12-28",
+   "pasos": {
+    "pruebas": "success",
+    "online": "success",
+    "fotos": "cancelled",
+    "armar": "skipped",
+    "control": "skipped",
+    "nutricion": "skipped",
+    "guardar": "skipped"
+   },
+   "correos": [],
+   "notas": [
+    "sin correo: CONSULTA_sin_respuesta_precios es el mismo problema que CONSULTA_sin_respuesta_provincias, ya avisado (el correo dice a qué afecta)"
+   ]
   }
  ],
  "correos": [
