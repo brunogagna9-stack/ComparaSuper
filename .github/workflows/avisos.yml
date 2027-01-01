@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - name: ¿Están los secretos?
         id: sec
@@ -47,7 +47,7 @@ jobs:
     if: failure()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, sparse-checkout: scripts/alerta.py, sparse-checkout-cone-mode: false }
       - run: python3 scripts/alerta.py "el envío de correos a usuarios" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         env: { BREVO_API_KEY: "${{ secrets.BREVO_API_KEY }}" }
