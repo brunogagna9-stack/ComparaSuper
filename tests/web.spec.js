@@ -236,7 +236,8 @@ test("asistente: entiende preguntas naturales, usa la ficha abierta y no inventa
   expect(await pregunta("¿Cuánto está la leche?")).toContain("Precios de los locales del");
   const hel = await pregunta("¿Cuánto sale una heladera?");
   expect(hel).toContain("#c-e-heladeras"); expect(hel).not.toMatch(/[Dd]esodorante/);
-  expect(await pregunta("¿Qué descuentos hay con Mercado Pago?")).toContain('href="descuentos/mercado-pago.html"');
+  // 2/1/2027: la única promo de Mercado Pago terminó el 31/12; mientras no haya una nueva, alcanza con que no invente descuentos
+  expect(await pregunta("¿Qué descuentos hay con Mercado Pago?")).toMatch(/href="descuentos\/mercado-pago\.html"|no tengo descuentos cargados con/);
   expect(await pregunta("¿Qué descuentos hay con Cuenta DNI?")).toMatch(/descuentos\/cuenta-dni\.html|no tengo descuentos cargados con/);   // en CABA no hay
   expect(await pregunta("¿Qué es el tope de reintegro?")).toContain("lo máximo que te devuelven");
   expect(await pregunta("¿Los precios son de hoy?")).toContain("SEPA");
