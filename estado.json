@@ -3,10 +3,10 @@
   "CONSULTA_sin_respuesta_provincias": {
    "id": "CONSULTA_sin_respuesta_provincias-2026-12-30",
    "desde": "2026-12-30T23:56:10+00:00",
-   "corridas": 2,
+   "corridas": 3,
    "avisado": "2026-12-31T23:52:12+00:00",
    "nivel": "crítico",
-   "ultima": "2026-12-31T23:52:12+00:00",
+   "ultima": "2027-01-02T00:00:12+00:00",
    "detalle": "Respuesta del portal: timed out (tras 3 intento(s); etapa: lista de archivos).",
    "proceso": "provincias",
    "fecha_base": "2026-12-23",
@@ -28,7 +28,7 @@
  },
  "ultima_corrida": {
   "precios": "2027-01-01T23:36:11+00:00",
-  "provincias": "2026-12-31T23:52:12+00:00"
+  "provincias": "2027-01-02T00:00:12+00:00"
  },
  "ultima_importacion": {
   "precios": {
@@ -2385,6 +2385,29 @@
    "correos": [],
    "notas": [
     "sin correo: CONSULTA_sin_respuesta_precios es el mismo problema que CONSULTA_sin_respuesta_provincias, ya avisado (el correo dice a qué afecta)"
+   ]
+  },
+  {
+   "cuando": "2027-01-02T00:00:12+00:00",
+   "proceso": "provincias",
+   "estados": [
+    "ERROR_DE_CONSULTA",
+    "DATOS_DESACTUALIZADOS"
+   ],
+   "resultado": "error_consulta",
+   "consulta": "timed out",
+   "precios": null,
+   "fecha_base": "2026-12-23",
+   "fecha_web": "2026-12-28",
+   "pasos": {
+    "armar_prov": "skipped",
+    "modo": "skipped",
+    "promos_prov": "skipped",
+    "guardar_prov": "skipped"
+   },
+   "correos": [],
+   "notas": [
+    "sin correo: CONSULTA_sin_respuesta_provincias ya avisado el 31/12/2026 20:52"
    ]
   }
  ],
